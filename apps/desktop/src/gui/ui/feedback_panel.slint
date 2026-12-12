@@ -33,7 +33,7 @@ export component FeedbackPanel inherits SettingsDialog {
     title: FeedbackStrings.title;
     close-label: FeedbackStrings.close;
     ScrollView {
-        x: 24px; y: root.content-top;
+        x: UiDirection.mx(parent.width, self.width, 24px); y: root.content-top;
         width: parent.width - 48px + 22px;
         height: footer.y - self.y - 16px;
         content-width: self.visible-width;
@@ -70,7 +70,7 @@ export component FeedbackPanel inherits SettingsDialog {
                 background: root.succeeded ? #e9f6ef : #fef2f2;
                 border-radius: UiRadius.control;
                 result := VerticalLayout {
-                    x: 12px; y: 12px; width: parent.width - 24px;
+                    x: UiDirection.mx(parent.width, self.width, 12px); y: 12px; width: parent.width - 24px;
                     height: self.preferred-height; padding: 0px; spacing: 6px;
                     Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         text: root.status;
@@ -87,7 +87,7 @@ export component FeedbackPanel inherits SettingsDialog {
         }
     }
     footer := VerticalLayout {
-        x: 24px; y: parent.height - self.height - 24px;
+        x: UiDirection.mx(parent.width, self.width, 24px); y: parent.height - self.height - 24px;
         width: parent.width - 48px; height: self.preferred-height;
         spacing: 16px;
         SurfaceSeparator { height: 1px; outline-color: UiSurface.separator; }

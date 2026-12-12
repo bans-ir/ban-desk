@@ -42,7 +42,7 @@ export component FileTransferNotification inherits Window {
             clicked => { root.open-requested(); }
         }
         Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-            x: 16px; y: 8px;
+            x: UiDirection.mx(parent.width, self.width, 16px); y: 8px;
             width: parent.width - 64px - (root.remote-id == "" ? 0px : 108px);
             height: 28px;
             text: root.heading; color: WorkbenchStyle.text;
@@ -50,14 +50,14 @@ export component FileTransferNotification inherits Window {
             vertical-alignment: center; overflow: elide;
         }
         if root.remote-id != "": Text {
-            x: parent.width - 148px; y: 8px; width: 100px; height: 28px;
+            x: UiDirection.mx(parent.width, self.width, parent.width - 148px); y: 8px; width: 100px; height: 28px;
             text: root.remote-id;
             color: WorkbenchStyle.muted;
             font-size: ImGuiFontStyle.body;
             horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.left : TextHorizontalAlignment.right; vertical-alignment: center; overflow: elide;
         }
         IconButton {
-            x: parent.width - 40px; y: 8px; width: 28px; height: 28px;
+            x: UiDirection.mx(parent.width, self.width, parent.width - 40px); y: 8px; width: 28px; height: 28px;
             icon: FontAwesomeIcons.xmark; icon-size: 14px;
             icon-color: WorkbenchStyle.muted;
             hover-background: WorkbenchStyle.hover-surface;
@@ -65,16 +65,16 @@ export component FileTransferNotification inherits Window {
             clicked => { root.dismissed(); }
         }
         SurfaceSeparator {
-            x: 16px; y: 40px; width: parent.width - 32px; height: 1px;
+            x: UiDirection.mx(parent.width, self.width, 16px); y: 40px; width: parent.width - 32px; height: 1px;
             outline-color: UiSurface.separator;
         }
         Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-            x: 16px; y: 47px; width: parent.width - 32px; height: 18px;
+            x: UiDirection.mx(parent.width, self.width, 16px); y: 47px; width: parent.width - 32px; height: 18px;
             text: root.entry.name; color: WorkbenchStyle.text;
             font-size: ImGuiFontStyle.base; vertical-alignment: center; overflow: elide;
         }
         HorizontalLayout {
-            x: 16px; y: 68px; width: parent.width - 32px; height: 16px; spacing: 8px;
+            x: UiDirection.mx(parent.width, self.width, 16px); y: 68px; width: parent.width - 32px; height: 16px; spacing: 8px;
             Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 text: root.entry.status;
                 color: root.failed ? #d92d20 : root.completed ? WorkbenchStyle.success
@@ -88,10 +88,10 @@ export component FileTransferNotification inherits Window {
             }
         }
         Rectangle {
-            x: 16px; y: 90px; width: parent.width - 32px; height: 6px;
+            x: UiDirection.mx(parent.width, self.width, 16px); y: 90px; width: parent.width - 32px; height: 6px;
             background: WorkbenchStyle.separator; border-radius: 3px;
             Rectangle {
-                x: 0px; y: 0px;
+                x: UiDirection.mx(parent.width, self.width, 0px); y: 0px;
                 width: parent.width * max(0, min(1, root.entry.progress)); height: parent.height;
                 background: root.failed ? #d92d20 : root.completed ? WorkbenchStyle.success
                     : root.cancelled ? WorkbenchStyle.muted : WorkbenchStyle.accent;
@@ -99,7 +99,7 @@ export component FileTransferNotification inherits Window {
             }
         }
         HorizontalLayout {
-            x: 16px; y: 100px; width: parent.width - 32px; height: 24px; spacing: 12px;
+            x: UiDirection.mx(parent.width, self.width, 16px); y: 100px; width: parent.width - 32px; height: 24px; spacing: 12px;
             Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 text: root.entry.size; color: WorkbenchStyle.muted;
                 font-size: ImGuiFontStyle.body; vertical-alignment: center; overflow: elide;

@@ -139,7 +139,7 @@ export component GroupFilter inherits FlatSurface {
         return reject;
     }
     Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-        x: root.embedded ? 8px : 10px;
+        x: UiDirection.mx(parent.width, self.width, root.embedded ? 8px : 10px);
         width: parent.width - (root.show-indicator
             ? (root.embedded ? 26px : 36px) : (root.embedded ? 16px : 20px));
         height: parent.height;
@@ -150,7 +150,7 @@ export component GroupFilter inherits FlatSurface {
         accessible-role: none;
     }
     if root.show-indicator: Text {
-        x: parent.width - (root.embedded ? 16px : 25px);
+        x: UiDirection.mx(parent.width, self.width, parent.width - (root.embedded ? 16px : 25px));
         width: root.embedded ? 10px : 16px; height: parent.height;
         text: popup.is-open ? FontAwesomeIcons.angle-up : FontAwesomeIcons.angle-down; font-family: "Font Awesome 6 Free";
         font-weight: 900; font-size: 11px; color: popup.is-open ? root.focus-outline-color : ControlStyle.icon;
@@ -181,7 +181,7 @@ export component GroupFilter inherits FlatSurface {
                 clip: true;
                 outline-color: root.normal-outline-color; border-radius: UiRadius.menu;
                 list := ScrollView {
-                    x: 4px; y: 4px; width: parent.width - 8px; height: parent.height - 8px;
+                    x: UiDirection.mx(parent.width, self.width, 4px); y: 4px; width: parent.width - 8px; height: parent.height - 8px;
                     content-width: self.visible-width;
                     content-height: root.list-height;
                     content-y <=> root.scroll-y;
@@ -191,7 +191,7 @@ export component GroupFilter inherits FlatSurface {
                         x: 0px; y: 0px;
                         width: max(0px, list.content-width - root.scrollbar-gutter); height: root.list-height;
                         if root.has-divider: SurfaceSeparator {
-                            x: 6px; y: root.system-count * 26px + 3px;
+                            x: UiDirection.mx(parent.width, self.width, 6px); y: root.system-count * 26px + 3px;
                             width: parent.width - 12px; height: 1px; outline-color: UiSurface.separator;
                         }
                         for choice[index] in root.model: Rectangle {
@@ -211,7 +211,7 @@ export component GroupFilter inherits FlatSurface {
                             accessible-item-selected: index == root.current-index;
                             accessible-action-default => { option-touch.clicked(); }
                             Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                                x: 8px;
+                                x: UiDirection.mx(parent.width, self.width, 8px);
                                 width: max(0px, parent.width - (index == root.current-index ? 30px : 12px) - parent.actions-width);
                                 height: parent.height;
                                 text: choice; color: index == root.current-index ? ControlStyle.selected-text : #30343b; font-size: 12px;
@@ -220,7 +220,7 @@ export component GroupFilter inherits FlatSurface {
                                 accessible-role: none;
                             }
                             if index == root.current-index: Text {
-                                x: parent.width - 20px - parent.actions-width; width: 16px; height: parent.height;
+                                x: UiDirection.mx(parent.width, self.width, parent.width - 20px - parent.actions-width); width: 16px; height: parent.height;
                                 text: FontAwesomeIcons.check; font-family: "Font Awesome 6 Free";
                                 font-weight: 900; font-size: 10px; color: ControlStyle.selected-text;
                                 horizontal-alignment: center; vertical-alignment: center;
@@ -231,7 +231,7 @@ export component GroupFilter inherits FlatSurface {
                                 clicked => { root.choose(index); popup.close(); }
                             }
                             if self.renamable: IconButton {
-                                x: parent.width - (parent.deletable ? 48px : 24px);
+                                x: UiDirection.mx(parent.width, self.width, parent.width - (parent.deletable ? 48px : 24px));
                                 width: 24px; height: parent.height;
                                 icon: FontAwesomeIcons.pen; icon-size: 11px;
                                 hover-background: index == root.current-index ? ControlStyle.selected-pressed : ControlStyle.hover;
@@ -243,7 +243,7 @@ export component GroupFilter inherits FlatSurface {
                                 clicked => { let target = choice; root.rename-requested(target); popup.close(); }
                             }
                             if self.deletable: IconButton {
-                                x: parent.width - self.width; width: 24px; height: parent.height;
+                                x: UiDirection.mx(parent.width, self.width, parent.width - self.width); width: 24px; height: parent.height;
                                 icon: FontAwesomeIcons.trash-can; icon-size: 11px; danger: true;
                                 accessible-role: button;
                                 accessible-label: root.delete-label + " " + choice;

@@ -24,8 +24,8 @@ export component ScrollingText inherits Rectangle {
         triggered => { root.phase = mod(root.phase + 0.48, root.distance / 1px + 60); }
     }
     label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-        x: root.distance > 0px ? -min(root.distance, max(0, root.phase - 30) * 1px)
-            : root.align-right ? root.width - self.preferred-width : 0px;
+        x: UiDirection.mx(parent.width, self.width, root.distance > 0px ? -min(root.distance, max(0, root.phase - 30) * 1px)
+            : root.align-right ? root.width - self.preferred-width : 0px);
         width: self.preferred-width; height: root.height;
         text: root.text; color: root.text-color;
         font-size: root.font-size; font-weight: root.font-weight;
@@ -45,7 +45,7 @@ export component HoverTooltip inherits Rectangle {
         visible: false; text: root.text; font-size: ImGuiFontStyle.body;
     }
     contents := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-        x: 8px; y: 6px; width: parent.width - 16px;
+        x: UiDirection.mx(parent.width, self.width, 8px); y: 6px; width: parent.width - 16px;
         text: root.text; color: white; font-size: ImGuiFontStyle.body;
         wrap: root.wrap; overflow: root.wrap == TextWrap.no-wrap ? elide : clip;
     }
@@ -192,7 +192,7 @@ export component IconButton inherits Rectangle {
     }
 
     if touch.has-hover && root.tooltip != "": Rectangle {
-        x: min(root.width - self.width, 0px);
+        x: UiDirection.mx(parent.width, self.width, min(root.width - self.width, 0px));
         y: root.tooltip-above ? -self.height - 3px : root.height + 3px;
         width: tip.preferred-width + 12px;
         height: 24px;
@@ -227,7 +227,7 @@ export component ImageButton inherits Rectangle {
     border-radius: UiRadius.control;
 
     Image {
-        x: (parent.width - self.width) / 2;
+        x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
         y: (parent.height - self.height) / 2;
         width: root.icon-width;
         height: root.icon-height;
@@ -240,7 +240,7 @@ export component ImageButton inherits Rectangle {
     }
 
     if touch.has-hover && root.tooltip != "": Rectangle {
-        x: min(root.width - self.width, 0px);
+        x: UiDirection.mx(parent.width, self.width, min(root.width - self.width, 0px));
         y: root.height + 3px;
         width: tip.preferred-width + 12px;
         height: 24px;
@@ -377,7 +377,7 @@ export component CompactComboBox inherits FlatSurface {
             border-radius: UiRadius.menu;
             clip: true;
             Flickable {
-                x: 4px; y: 4px;
+                x: UiDirection.mx(parent.width, self.width, 4px); y: 4px;
                 width: parent.width - 8px;
                 height: max(0px, parent.height - 8px);
                 content-width: self.width;
@@ -396,14 +396,14 @@ export component CompactComboBox inherits FlatSurface {
                         ? (option-touch.pressed ? ButtonStyle.pressed : ButtonStyle.hover)
                         : option-touch.pressed ? ButtonStyle.pressed : option-touch.has-hover ? ButtonStyle.hover : white;
                     Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                        x: 6px; width: parent.width - 28px; height: parent.height; text: choice;
+                        x: UiDirection.mx(parent.width, self.width, 6px); width: parent.width - 28px; height: parent.height; text: choice;
                         color: !parent.selectable ? #8b8f95 : index == root.current-index ? ControlStyle.selected-text : #202124;
                         accessible-role: none;
                         font-weight: index == root.current-index ? 600 : 400;
                         font-size: root.subtle ? 12px : ImGuiFontStyle.body; overflow: elide; vertical-alignment: center;
                     }
                     if index == root.current-index: Text {
-                        x: parent.width - 20px; width: 14px; height: parent.height;
+                        x: UiDirection.mx(parent.width, self.width, parent.width - 20px); width: 14px; height: parent.height;
                         text: FontAwesomeIcons.check; color: parent.selectable ? UiSurface.focus : #8b8f95;
                         font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 10px;
                         horizontal-alignment: center; vertical-alignment: center;
@@ -475,7 +475,7 @@ export component MiniToggleSwitch inherits Rectangle {
               : root.checked ? #2463c7 : #9a9a9a;
     border-radius: 8px;
     Rectangle {
-        x: root.checked ? parent.width - self.width - 2px : 2px;
+        x: UiDirection.mx(parent.width, self.width, root.checked ? parent.width - self.width - 2px : 2px);
         y: 2px;
         width: 12px;
         height: 12px;
@@ -597,7 +597,7 @@ export component ToggleSwitch inherits Rectangle {
     border-radius: self.height / 2;
 
     Rectangle {
-        x: root.checked ? parent.width - self.width - 3px : 3px;
+        x: UiDirection.mx(parent.width, self.width, root.checked ? parent.width - self.width - 3px : 3px);
         y: 3px;
         width: 14px;
         height: 14px;

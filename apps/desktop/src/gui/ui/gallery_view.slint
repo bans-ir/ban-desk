@@ -296,7 +296,7 @@ export component GalleryView inherits Rectangle {
         x: 29px; y: 12px; width: parent.width - 58px - root.view-controls-space; height: 24px;
         visible: root.focused.id == "" && !root.simplified;
         HorizontalLayout {
-            x: 0px; y: 0px; width: parent.width - selection-toggle.width - 6px; height: parent.height;
+            x: UiDirection.mx(parent.width, self.width, 0px); y: 0px; width: parent.width - selection-toggle.width - 6px; height: parent.height;
             visible: !root.batch; spacing: 6px;
             group-filter := GroupFilter { width: 155px; height: 24px; system-count: 1; model: root.groups; current-index <=> root.group-index;
                 rename-label: GalleryStrings.texts[220];
@@ -330,7 +330,7 @@ export component GalleryView inherits Rectangle {
             }
         }
         selection-actions := HorizontalLayout {
-            x: 0px; y: 0px; height: parent.height;
+            x: UiDirection.mx(parent.width, self.width, 0px); y: 0px; height: parent.height;
             visible: root.batch; width: parent.width - selection-toggle.width - 6px; spacing: 6px;
             Rectangle {
                 horizontal-stretch: 1; min-width: 0px;
@@ -374,7 +374,7 @@ export component GalleryView inherits Rectangle {
             }
         }
         selection-toggle := GalleryToolbarButton {
-            x: parent.width - self.width; y: 0px;
+            x: UiDirection.mx(parent.width, self.width, parent.width - self.width); y: 0px;
             horizontal-padding: root.toolbar-button-padding;
             primary: root.batch;
             alternate-text: GalleryStrings.texts[163];
@@ -541,7 +541,7 @@ export component GalleryView inherits Rectangle {
                 private property <bool> over-actions: grid.mouse-y - tile-card.y >= tile-card.height - 30px;
                 changed over-actions => { if self.has-hover { self.show-details(); } }
                 if tile-touch.has-hover && !root.dragging && !root.resizing && !root.batch && !root.simplified: DeviceCardActions {
-                    x: parent.width - self.width; y: parent.height - 23px;
+                    x: UiDirection.mx(parent.width, self.width, parent.width - self.width); y: parent.height - 23px;
                     remove-label: GalleryStrings.texts[168];
                     connected: tile.connected;
                     edit-alias => { root.action("release", ""); root.edit-alias(tile.id, tile.name); }
@@ -587,7 +587,7 @@ export component GalleryView inherits Rectangle {
         x: 29px; y: toolbar.y; width: parent.width - 58px;
         height: footer.y - 12px - self.y;
         HorizontalLayout {
-            x: 0px; y: 0px; width: parent.width - root.view-controls-space; height: 24px; spacing: 8px;
+            x: UiDirection.mx(parent.width, self.width, 0px); y: 0px; width: parent.width - root.view-controls-space; height: 24px; spacing: 8px;
             GalleryButton { width: 52px; text: GalleryStrings.texts[135]; clicked => { root.action("focus", ""); } }
             Rectangle {
                 horizontal-stretch: 1; min-width: 0px;
@@ -598,7 +598,7 @@ export component GalleryView inherits Rectangle {
                 border-radius: UiRadius.control;
                 background: root.controlling ? #e7f1fd : #f0f2f5;
                 focus-state := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                    x: 8px; width: parent.width - 16px; height: parent.height;
+                    x: UiDirection.mx(parent.width, self.width, 8px); width: parent.width - 16px; height: parent.height;
                     text: root.group-controlling ? GalleryStrings.texts[171]
                         : root.controlling ? GalleryStrings.texts[172]
                         : root.focused.connected && root.focused.has-frame && !root.focused.stale
@@ -625,7 +625,7 @@ export component GalleryView inherits Rectangle {
             background: root.focused.online ? #eff1f4 : DeviceCardStyle.offline-background; border-radius: UiRadius.surface;
             outline-color: root.controlling ? UiSurface.focus : UiSurface.edge;
             video := Rectangle {
-                x: 4px; y: 4px; width: parent.width - 8px; height: parent.height - 8px;
+                x: UiDirection.mx(parent.width, self.width, 4px); y: 4px; width: parent.width - 8px; height: parent.height - 8px;
                 background: root.focused.online ? #24272d : DeviceCardStyle.offline-preview;
                 if root.focused.has-frame && root.focused.online: Image {
                     width: parent.width; height: parent.height; source: root.focused.frame; image-fit: contain;
@@ -698,7 +698,7 @@ export component GalleryView inherits Rectangle {
             }
             changed viewport-x => { root.device-tooltip-id = ""; }
             HorizontalLayout {
-                x: 0px; y: 0px; height: root.rail-card-height; spacing: 0px; padding: 0px;
+                x: UiDirection.mx(parent.width, self.width, 0px); y: 0px; height: root.rail-card-height; spacing: 0px; padding: 0px;
                 for tile in root.tiles: rail-slot := Rectangle {
                     // Collapse the focused tile and its gap without changing the page model.
                     width: tile.id == root.focused.id ? 0px : root.rail-slot-width;
@@ -714,7 +714,7 @@ export component GalleryView inherits Rectangle {
                         accessible-action-default => { root.action("focus", tile.id); }
                         changed details => { if rail-touch.has-hover { rail-touch.show-details(); } }
                         Rectangle {
-                            x: 5px; y: 5px; width: root.rail-preview-width; height: root.rail-preview-height; background: tile.online ? #24272d : DeviceCardStyle.offline-preview;
+                            x: UiDirection.mx(parent.width, self.width, 5px); y: 5px; width: root.rail-preview-width; height: root.rail-preview-height; background: tile.online ? #24272d : DeviceCardStyle.offline-preview;
                             if tile.has-frame && tile.online: Image { width: parent.width; height: parent.height; source: tile.frame; image-fit: contain; opacity: tile.stale || !tile.connected ? 0.4 : 1; }
                             if !root.simplified && (!tile.has-frame || tile.stale || !tile.connected): Text {
                                 text: tile.status; color: tile.online ? #e2e6ed : DeviceCardStyle.offline-placeholder; font-size: 10px; overflow: elide;
@@ -723,7 +723,7 @@ export component GalleryView inherits Rectangle {
                         }
                         Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                             visible: !root.simplified;
-                            x: 7px; y: root.rail-preview-height + 6px; width: parent.width - 14px; height: 16px;
+                            x: UiDirection.mx(parent.width, self.width, 7px); y: root.rail-preview-height + 6px; width: parent.width - 14px; height: 16px;
                             text: tile.name; color: tile.online ? #303943 : DeviceCardStyle.offline-text; font-size: 11px;
                             overflow: elide; vertical-alignment: center;
                         }
@@ -754,7 +754,7 @@ export component GalleryView inherits Rectangle {
                 outline-color: focus-divider.highlighted ? UiSurface.focus : UiSurface.separator;
             }
             Rectangle {
-                x: (parent.width - self.width) / 2; y: 4px; width: 36px; height: 3px; border-radius: 1.5px;
+                x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2); y: 4px; width: 36px; height: 3px; border-radius: 1.5px;
                 background: focus-divider.highlighted ? #6dabea : #bcc4ce;
             }
             divider-focus := FocusScope {
@@ -814,19 +814,19 @@ export component GalleryView inherits Rectangle {
     }
     // Connection status and pagination remain available in every selection state.
     footer := Rectangle {
-        x: root.simplified ? 12px : toolbar.x; y: parent.height - 34px;
+        x: root.simplified ? 12px : 29px; y: parent.height - 34px;
         width: parent.width - self.x * 2; height: 24px;
         status-area := Rectangle {
-            x: 0px; y: 0px; width: parent.width - 124px; height: parent.height;
+            x: UiDirection.mx(parent.width, self.width, 0px); y: 0px; width: parent.width - 124px; height: parent.height;
             connection-count := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                x: 0px; width: min(self.preferred-width, parent.width - network-button.width - 12px); height: parent.height;
+                x: UiDirection.mx(parent.width, self.width, 0px); width: min(self.preferred-width, parent.width - network-button.width - 12px); height: parent.height;
                 text: root.group-controlling
                     ? GalleryStrings.texts[180]
                     : root.connected-summary;
                 color: #62666d; vertical-alignment: center; font-size: 11px; overflow: elide;
             }
             network-button := SecondaryButton {
-                x: connection-count.x + connection-count.width + 12px;
+                x: UiDirection.rtl ? connection-count.x - 12px - self.width : connection-count.x + connection-count.width + 12px;
                 width: 64px; height: parent.height;
                 outline-color: UiSurface.edge; border-radius: UiRadius.control;
                 text: GalleryStrings.texts[181];
@@ -836,11 +836,11 @@ export component GalleryView inherits Rectangle {
                 clicked => { root.device-tooltip-id = ""; root.network-open(); }
             }
         }
-        pager := HorizontalLayout {
-            x: parent.width - self.width; y: 0px; width: 112px; height: 24px; spacing: 6px;
-            previous-page := GalleryButton { primary: root.drag-page-direction < 0; width: 24px; text: "‹"; text-size: 16px; enabled: root.page > 0; clicked => { root.action("page", "previous"); } }
-            Text { text: (root.page + 1) + " / " + root.pages; min-width: 0px; overflow: elide; horizontal-alignment: center; vertical-alignment: center; }
-            next-page := GalleryButton { primary: root.drag-page-direction > 0; width: 24px; text: "›"; text-size: 16px; enabled: root.page + 1 < root.pages; clicked => { root.action("page", "next"); } }
+        pager := Rectangle {
+            x: UiDirection.mx(parent.width, self.width, parent.width - self.width); y: 0px; width: 112px; height: 24px;
+            previous-page := GalleryButton { x: UiDirection.rtl ? parent.width - 24px : 0px; height: 24px; primary: root.drag-page-direction < 0; width: 24px; text: UiDirection.rtl ? "›" : "‹"; text-size: 16px; enabled: root.page > 0; clicked => { root.action("page", "previous"); } }
+            Text { x: 30px; width: parent.width - 60px; height: 24px; text: (root.page + 1) + " / " + root.pages; min-width: 0px; overflow: elide; horizontal-alignment: center; vertical-alignment: center; }
+            next-page := GalleryButton { x: UiDirection.rtl ? 0px : parent.width - 24px; height: 24px; primary: root.drag-page-direction > 0; width: 24px; text: UiDirection.rtl ? "‹" : "›"; text-size: 16px; enabled: root.page + 1 < root.pages; clicked => { root.action("page", "next"); } }
         }
     }
     // Paint the fullscreen tooltip above the grid/rail, below modal overlays.
@@ -882,16 +882,16 @@ export component GalleryView inherits Rectangle {
         width: 224px; height: max(54px, drag-hint.y + drag-hint.height + 9px); z: 10;
         background: white; outline-color: UiSurface.focus; border-radius: UiRadius.surface;
         Rectangle {
-            x: 8px; y: 9px; width: 64px; height: 36px;
+            x: UiDirection.mx(parent.width, self.width, 8px); y: 9px; width: 64px; height: 36px;
             background: root.dragged-tile.online ? #24272d : DeviceCardStyle.offline-preview;
             if root.dragged-tile.has-frame && root.dragged-tile.online: Image {
                 x: 0px; y: 0px; width: parent.width; height: parent.height;
                 source: root.dragged-tile.frame; image-fit: contain;
             }
         }
-        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 80px; y: 8px; width: parent.width - 88px; height: 18px; text: root.dragged-tile.name; font-size: 12px; color: #303943; overflow: elide; }
+        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: UiDirection.mx(parent.width, self.width, 80px); y: 8px; width: parent.width - 88px; height: 18px; text: root.dragged-tile.name; font-size: 12px; color: #303943; overflow: elide; }
         drag-hint := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-            x: 80px; y: 29px; width: parent.width - 88px; height: max(16px, self.preferred-height);
+            x: UiDirection.mx(parent.width, self.width, 80px); y: 29px; width: parent.width - 88px; height: max(16px, self.preferred-height);
             text: root.drag-page-direction != 0 ? GalleryStrings.texts[186]
                 : root.drag-target >= 0 ? GalleryStrings.texts[187]
                 : GalleryStrings.texts[188];
@@ -902,7 +902,7 @@ export component GalleryView inherits Rectangle {
         x: (parent.width - self.width) / 2; y: footer.y - self.height - 14px;
         width: min(420px, parent.width - 32px); height: 36px; z: 10;
         background: #fff2f0; outline-color: UiSurface.edge; border-radius: UiRadius.surface;
-        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 12px; y: 0px; width: parent.width - 24px; height: parent.height; font-size: 12px; color: #9d4339; vertical-alignment: center;
+        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: UiDirection.mx(parent.width, self.width, 12px); y: 0px; width: parent.width - 24px; height: parent.height; font-size: 12px; color: #9d4339; vertical-alignment: center;
             text: GalleryStrings.texts[189]; overflow: elide;
         }
     }
@@ -913,7 +913,7 @@ export component GalleryView inherits Rectangle {
         width: min(320px, parent.width - 16px); height: device-tooltip-label.preferred-height + 16px;
         background: #22252bf2; outline-color: UiSurface.edge; border-radius: UiRadius.control;
         device-tooltip-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-            x: 8px; y: 8px; width: parent.width - 16px;
+            x: UiDirection.mx(parent.width, self.width, 8px); y: 8px; width: parent.width - 16px;
             text: root.device-tooltip-text; color: white; font-size: 11px; wrap: word-wrap;
         }
     }
@@ -921,7 +921,7 @@ export component GalleryView inherits Rectangle {
         background: #00000042;
         TouchArea {}
         add-dialog := FlatSurface {
-            x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2); y: (parent.height - self.height) / 2;
             width: 400px; height: 306px;
             background: white; border-radius: UiRadius.surface; outline-color: UiSurface.edge;
             // Measure both target labels so switching connection types preserves field alignment.
@@ -974,19 +974,19 @@ export component GalleryView inherits Rectangle {
         background: #00000042;
         TouchArea {}
         FlatSurface {
-            x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2; width: 440px; height: 378px;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2); y: (parent.height - self.height) / 2; width: 440px; height: 378px;
             background: white; border-radius: UiRadius.surface; outline-color: UiSurface.edge;
-            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 18px; y: 16px; height: 24px; text: GalleryStrings.texts[155]; font-size: 16px; }
-            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 18px; y: 44px; width: 404px; height: 18px; text: GalleryStrings.texts[198]; color: #62666d; font-size: 11px; }
-            ImGuiCheckBox { x: 18px; y: 74px; enabled: root.recent-available > 0; checked: root.recent-devices.length > 0 && root.recent-selected == root.recent-available; }
-            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 45px; y: 74px; height: 21px; text: GalleryStrings.texts[159]; color: root.recent-available > 0 ? #24272d : #92969e; font-size: 12px; vertical-alignment: center; }
-            TouchArea { x: 18px; y: 74px; width: 144px; height: 21px; enabled: root.recent-available > 0; clicked => { root.action("recent-all", ""); } }
-            Text { x: 224px; y: 74px; width: 198px; height: 21px; text: GalleryStrings.texts[199] + root.recent-selected + " / " + root.recent-available; horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.left : TextHorizontalAlignment.right; vertical-alignment: center; font-size: 12px; color: #62666d; }
+            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: UiDirection.mx(parent.width, self.width, 18px); y: 16px; height: 24px; text: GalleryStrings.texts[155]; font-size: 16px; }
+            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: UiDirection.mx(parent.width, self.width, 18px); y: 44px; width: 404px; height: 18px; text: GalleryStrings.texts[198]; color: #62666d; font-size: 11px; }
+            ImGuiCheckBox { x: UiDirection.mx(parent.width, self.width, 18px); y: 74px; enabled: root.recent-available > 0; checked: root.recent-devices.length > 0 && root.recent-selected == root.recent-available; }
+            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: UiDirection.mx(parent.width, self.width, 45px); y: 74px; height: 21px; text: GalleryStrings.texts[159]; color: root.recent-available > 0 ? #24272d : #92969e; font-size: 12px; vertical-alignment: center; }
+            TouchArea { x: UiDirection.mx(parent.width, self.width, 18px); y: 74px; width: 144px; height: 21px; enabled: root.recent-available > 0; clicked => { root.action("recent-all", ""); } }
+            Text { x: UiDirection.mx(parent.width, self.width, 224px); y: 74px; width: 198px; height: 21px; text: GalleryStrings.texts[199] + root.recent-selected + " / " + root.recent-available; horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.left : TextHorizontalAlignment.right; vertical-alignment: center; font-size: 12px; color: #62666d; }
             FlatSurface {
-                x: 18px; y: 102px; width: 404px; height: 160px;
+                x: UiDirection.mx(parent.width, self.width, 18px); y: 102px; width: 404px; height: 160px;
                 outline-color: UiSurface.edge; border-radius: UiRadius.surface; clip: true;
                 recent-list := ScrollView {
-                    x: 1px; y: 1px; width: parent.width - 2px; height: parent.height - 2px;
+                    x: UiDirection.mx(parent.width, self.width, 1px); y: 1px; width: parent.width - 2px; height: parent.height - 2px;
                     content-width: self.width - 12px;
                     content-height: max(self.height, root.recent-devices.length * 44px);
                     for device[index] in root.recent-devices: Rectangle {
@@ -994,12 +994,12 @@ export component GalleryView inherits Rectangle {
                         background: device.added ? ControlStyle.disabled
                             : device.selected ? (row-touch.pressed ? ControlStyle.selected-pressed : row-touch.has-hover ? ControlStyle.selected-hover : ControlStyle.selected)
                             : row-touch.pressed ? ControlStyle.pressed : row-touch.has-hover ? ControlStyle.hover : white;
-                        ImGuiCheckBox { x: 8px; y: 11px; enabled: !device.added; checked: device.added || device.selected; }
-                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 36px; y: 3px; width: parent.width - 126px; height: 20px; text: device.name; color: device.added ? #92969e : #24272d; font-size: 12px; overflow: elide; vertical-alignment: center; }
-                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 36px; y: 23px; width: parent.width - 126px; height: 16px; text: device.endpoint == "" ? device.id : device.endpoint; overflow: elide; font-size: 11px; color: device.added ? #92969e : #808080; }
-                        Rectangle { x: parent.width - 74px; y: 19px; width: 6px; height: 6px; border-radius: 3px; background: !device.added && device.online ? #21b567 : #92969e; }
+                        ImGuiCheckBox { x: UiDirection.mx(parent.width, self.width, 8px); y: 11px; enabled: !device.added; checked: device.added || device.selected; }
+                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: UiDirection.mx(parent.width, self.width, 36px); y: 3px; width: parent.width - 126px; height: 20px; text: device.name; color: device.added ? #92969e : #24272d; font-size: 12px; overflow: elide; vertical-alignment: center; }
+                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: UiDirection.mx(parent.width, self.width, 36px); y: 23px; width: parent.width - 126px; height: 16px; text: device.endpoint == "" ? device.id : device.endpoint; overflow: elide; font-size: 11px; color: device.added ? #92969e : #808080; }
+                        Rectangle { x: UiDirection.mx(parent.width, self.width, parent.width - 74px); y: 19px; width: 6px; height: 6px; border-radius: 3px; background: !device.added && device.online ? #21b567 : #92969e; }
                         Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                            x: parent.width - 61px; y: 12px; width: 57px; height: 20px;
+                            x: UiDirection.mx(parent.width, self.width, parent.width - 61px); y: 12px; width: 57px; height: 20px;
                             text: device.added ? GalleryStrings.texts[200] : device.online ? GalleryStrings.texts[166] : device.endpoint != "" ? GalleryStrings.texts[100] : GalleryStrings.texts[167];
                             color: device.added ? #92969e : device.online ? #17854c : #808080; font-size: 11px; vertical-alignment: center;
                         }
@@ -1008,7 +1008,7 @@ export component GalleryView inherits Rectangle {
                 }
                 if root.recent-devices.length == 0: Text { text: GalleryStrings.texts[89]; color: #808080; font-size: 12px; horizontal-alignment: center; vertical-alignment: center; }
                 Rectangle {
-                    x: -UiRadius.surface; y: -UiRadius.surface;
+                    x: UiDirection.mx(parent.width, self.width, -UiRadius.surface); y: -UiRadius.surface;
                     width: parent.width + 2 * UiRadius.surface;
                     height: parent.height + 2 * UiRadius.surface;
                     border-width: UiRadius.surface; border-radius: 2 * UiRadius.surface;
@@ -1020,55 +1020,55 @@ export component GalleryView inherits Rectangle {
                     outline-color: UiSurface.edge;
                 }
             }
-            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 18px; y: 274px; width: 60px; height: 30px; text: GalleryStrings.texts[101]; font-size: 12px; vertical-alignment: center; }
-            import-group := RoundedLineEdit { x: 84px; y: 274px; width: 338px; height: 30px; text: root.import-group; placeholder-text: GalleryStrings.texts[195]; }
-            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 18px; y: 309px; width: 404px; height: 20px; text: root.notice; font-size: 11px; color: #8e4740; overflow: elide; }
-            GalleryButton { x: 192px; y: 336px; width: 72px; text: GalleryStrings.texts[33]; clicked => { root.importing = false; } }
-            GalleryButton { x: 274px; y: 336px; width: 148px; primary: true; text: GalleryStrings.texts[201]; enabled: root.recent-selected > 0; clicked => { if root.import-recent(import-group.text) { root.importing = false; } } }
+            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: UiDirection.mx(parent.width, self.width, 18px); y: 274px; width: 60px; height: 30px; text: GalleryStrings.texts[101]; font-size: 12px; vertical-alignment: center; }
+            import-group := RoundedLineEdit { x: UiDirection.mx(parent.width, self.width, 84px); y: 274px; width: 338px; height: 30px; text: root.import-group; placeholder-text: GalleryStrings.texts[195]; }
+            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: UiDirection.mx(parent.width, self.width, 18px); y: 309px; width: 404px; height: 20px; text: root.notice; font-size: 11px; color: #8e4740; overflow: elide; }
+            GalleryButton { x: UiDirection.mx(parent.width, self.width, 192px); y: 336px; width: 72px; text: GalleryStrings.texts[33]; clicked => { root.importing = false; } }
+            GalleryButton { x: UiDirection.mx(parent.width, self.width, 274px); y: 336px; width: 148px; primary: true; text: GalleryStrings.texts[201]; enabled: root.recent-selected > 0; clicked => { if root.import-recent(import-group.text) { root.importing = false; } } }
         }
     }
     if root.confirming: Rectangle {
         background: #00000042; TouchArea {}
         FlatSurface {
-            x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2); y: (parent.height - self.height) / 2;
             width: 360px; height: confirmation-list.height + 118px;
             background: white; border-radius: UiRadius.surface; outline-color: UiSurface.edge;
             Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                x: 20px; y: 18px; width: parent.width - 132px; height: 24px;
+                x: UiDirection.mx(parent.width, self.width, 20px); y: 18px; width: parent.width - 132px; height: 24px;
                 text: root.action-code == "disconnect" ? GalleryStrings.texts[96] : root.action-name;
                 color: #24272d; font-size: 16px; font-weight: 600; vertical-alignment: center;
             }
             Rectangle {
-                x: parent.width - 108px; y: 20px; width: 88px; height: 22px;
+                x: UiDirection.mx(parent.width, self.width, parent.width - 108px); y: 20px; width: 88px; height: 22px;
                 background: #eff3f8; border-radius: UiRadius.surface;
                 Text { text: GalleryStrings.device-count(root.selected-count); color: #626e7d; font-size: 11px; horizontal-alignment: center; vertical-alignment: center; }
             }
             confirmation-list := FlatSurface {
-                x: 20px; y: 58px; width: parent.width - 40px;
+                x: UiDirection.mx(parent.width, self.width, 20px); y: 58px; width: parent.width - 40px;
                 height: clamp(root.selected-devices.length * 52px + 2px, 54px, 210px);
                 background: #fcfdfe; outline-color: UiSurface.edge; border-radius: UiRadius.surface; clip: true;
                 confirmation-scroll := ScrollView {
-                    x: 1px; y: 1px; width: parent.width - 2px; height: parent.height - 2px;
+                    x: UiDirection.mx(parent.width, self.width, 1px); y: 1px; width: parent.width - 2px; height: parent.height - 2px;
                     content-width: self.width - 12px;
                     content-height: max(self.height, root.selected-devices.length * 52px);
                     for device[index] in root.selected-devices: Rectangle {
                         y: index * 52px; width: confirmation-scroll.content-width; height: 52px;
-                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 12px; y: 8px; width: parent.width - 32px - connection-badge.width; height: 18px; text: device.name; color: #303740; font-size: 12px; font-weight: 600; overflow: elide; vertical-alignment: center; }
-                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 12px; y: 29px; width: parent.width - 32px - connection-badge.width; height: 16px; text: device.endpoint == "" ? "ID  " + device.id : device.endpoint; overflow: elide; color: #8a929e; font-size: 11px; vertical-alignment: center; }
+                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: UiDirection.mx(parent.width, self.width, 12px); y: 8px; width: parent.width - 32px - connection-badge.width; height: 18px; text: device.name; color: #303740; font-size: 12px; font-weight: 600; overflow: elide; vertical-alignment: center; }
+                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: UiDirection.mx(parent.width, self.width, 12px); y: 29px; width: parent.width - 32px - connection-badge.width; height: 16px; text: device.endpoint == "" ? "ID  " + device.id : device.endpoint; overflow: elide; color: #8a929e; font-size: 11px; vertical-alignment: center; }
                         connection-badge := Rectangle {
-                            x: parent.width - self.width - 12px; y: 16px;
+                            x: UiDirection.mx(parent.width, self.width, parent.width - self.width - 12px); y: 16px;
                             width: GalleryStrings.language == 0 ? 68px : 104px; height: 20px; border-radius: 10px;
                             background: device.connected ? #eaf6ee : #f0f2f5;
-                            Rectangle { x: 9px; y: 7px; width: 6px; height: 6px; border-radius: 3px; background: device.connected ? #27a762 : #a0a6b0; }
-                            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 21px; width: parent.width - 27px; height: parent.height; text: device.connected ? GalleryStrings.texts[202] : GalleryStrings.texts[203]; color: device.connected ? #348259 : #858d98; font-size: 10px; vertical-alignment: center; }
+                            Rectangle { x: UiDirection.mx(parent.width, self.width, 9px); y: 7px; width: 6px; height: 6px; border-radius: 3px; background: device.connected ? #27a762 : #a0a6b0; }
+                            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: UiDirection.mx(parent.width, self.width, 21px); width: parent.width - 27px; height: parent.height; text: device.connected ? GalleryStrings.texts[202] : GalleryStrings.texts[203]; color: device.connected ? #348259 : #858d98; font-size: 10px; vertical-alignment: center; }
                         }
-                        if index + 1 < root.selected-devices.length: SurfaceSeparator { x: 12px; y: parent.height - 1px; width: parent.width - 24px; height: 1px; outline-color: UiSurface.separator; }
+                        if index + 1 < root.selected-devices.length: SurfaceSeparator { x: UiDirection.mx(parent.width, self.width, 12px); y: parent.height - 1px; width: parent.width - 24px; height: 1px; outline-color: UiSurface.separator; }
                     }
                 }
             }
-            GalleryButton { x: parent.width - 208px; y: parent.height - 46px; width: 72px; height: 28px; text: GalleryStrings.texts[33]; clicked => { root.confirming = false; } }
+            GalleryButton { x: UiDirection.mx(parent.width, self.width, parent.width - 208px); y: parent.height - 46px; width: 72px; height: 28px; text: GalleryStrings.texts[33]; clicked => { root.confirming = false; } }
             GalleryButton {
-                x: parent.width - 126px; y: parent.height - 46px; width: 108px; height: 28px; primary: true;
+                x: UiDirection.mx(parent.width, self.width, parent.width - 126px); y: parent.height - 46px; width: 108px; height: 28px; primary: true;
                 text: root.action-code == "disconnect" ? GalleryStrings.texts[204] : GalleryStrings.texts[205];
                 clicked => { root.confirming = false; root.action(root.action-code, ""); }
             }

@@ -88,7 +88,7 @@ export component MessagePanel inherits SettingsDialog {
         visible: root.notice-text != "";
         border-radius: UiRadius.control; background: #fef2f2;
         notice-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-            x: 10px; y: 10px; width: parent.width - 20px;
+            x: UiDirection.mx(parent.width, self.width, 10px); y: 10px; width: parent.width - 20px;
             height: self.preferred-height;
             text: root.notice-text; font-size: 12px; wrap: word-wrap; color: #b3261e;
         }
@@ -124,19 +124,19 @@ export component MessagePanel inherits SettingsDialog {
                         border-radius: UiRadius.control;
                         outline-color: root.selected-id == item.id ? UiSurface.focus : UiSurface.edge;
                         Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                            x: 10px; y: 9px; width: parent.width - 30px; height: 20px;
+                            x: UiDirection.mx(parent.width, self.width, 10px); y: 9px; width: parent.width - 30px; height: 20px;
                             text: item.title; overflow: elide; font-size: 13px;
                             font-weight: item.read ? 400 : 600;
                             color: root.selected-id == item.id ? ControlStyle.selected-text : WorkbenchStyle.text;
                             vertical-alignment: center;
                         }
                         if !item.read: Rectangle {
-                            x: parent.width - 15px; y: 16px; width: 6px; height: 6px;
+                            x: UiDirection.mx(parent.width, self.width, parent.width - 15px); y: 16px; width: 6px; height: 6px;
                             border-radius: 3px; background: WorkbenchStyle.accent;
                             accessible-role: none;
                         }
                         Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                            x: 10px; y: 35px; width: parent.width - 20px; height: 18px;
+                            x: UiDirection.mx(parent.width, self.width, 10px); y: 35px; width: parent.width - 20px; height: 18px;
                             text: item.date; color: WorkbenchStyle.muted; font-size: 11px;
                             overflow: elide; vertical-alignment: center;
                         }
@@ -185,7 +185,7 @@ export component MessagePanel inherits SettingsDialog {
                     Rectangle {
                         height: max(28px, selected-heading.preferred-height);
                         selected-heading := VerticalLayout {
-                            x: 0px; y: 0px;
+                            x: UiDirection.mx(parent.width, self.width, 0px); y: 0px;
                             width: parent.width - 40px; height: self.preferred-height;
                             padding: 0px; spacing: 6px;
                             Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
@@ -199,7 +199,7 @@ export component MessagePanel inherits SettingsDialog {
                             }
                         }
                         IconButton {
-                            x: parent.width - self.width; y: 0px; width: 28px; height: 28px;
+                            x: UiDirection.mx(parent.width, self.width, parent.width - self.width); y: 0px; width: 28px; height: 28px;
                             icon: FontAwesomeIcons.trash-can; icon-size: 12px;
                             icon-color: WorkbenchStyle.muted; danger: true;
                             normal-background: ControlStyle.surface;
@@ -240,7 +240,7 @@ export component MessagePanel inherits SettingsDialog {
         background: #15223850; border-radius: root.border-radius; z: 30;
         TouchArea { clicked => { confirmation-keys.focus(); } }
         SettingsDialog {
-            x: (parent.width - self.width) / 2;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
             y: (parent.height - self.height) / 2;
             width: min(360px, root.width - 48px);
             height: self.content-top + confirmation-content.preferred-height + 24px;
@@ -248,7 +248,7 @@ export component MessagePanel inherits SettingsDialog {
             close-label: MessageStrings.cancel;
             close => { root.pending-delete-id = ""; }
             confirmation-content := VerticalLayout {
-                x: 24px; y: parent.content-top; width: parent.width - 48px;
+                x: UiDirection.mx(parent.width, self.width, 24px); y: parent.content-top; width: parent.width - 48px;
                 height: self.preferred-height;
                 padding: 0px; spacing: 24px;
                 Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: MessageStrings.delete-confirmation; font-size: 13px; color: WorkbenchStyle.text; wrap: word-wrap; }

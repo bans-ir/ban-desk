@@ -64,7 +64,7 @@ component NetworkRow inherits Rectangle {
                         max(0px, parent.width - encryption-badge.width - 8px));
                     background: #edf2f7; border-radius: 3px;
                     mode-text := Text {
-                        x: 6px; width: parent.width - 12px; height: parent.height;
+                        x: UiDirection.mx(parent.width, self.width, 6px); width: parent.width - 12px; height: parent.height;
                         text: root.device.mode; font-size: 10px; color: #586f87;
                         horizontal-alignment: center; vertical-alignment: center; overflow: elide;
                     }
@@ -79,7 +79,7 @@ component NetworkRow inherits Rectangle {
                         : root.device.encryption-enabled ? #e8f5ec : #fff3df;
                     border-radius: 3px;
                     encryption-text := Text {
-                        x: 6px; width: parent.width - 12px; height: parent.height;
+                        x: UiDirection.mx(parent.width, self.width, 6px); width: parent.width - 12px; height: parent.height;
                         text: !root.device.encryption-known
                             ? GalleryStrings.texts[38]
                             : root.device.encryption-enabled
@@ -119,20 +119,20 @@ component NetworkRow inherits Rectangle {
                 vertical-alignment: center; overflow: elide;
             }
             if !root.heading: Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                x: 0px; y: 8px; height: 20px; width: 14px;
+                x: UiDirection.mx(parent.width, self.width, 0px); y: 8px; height: 20px; width: 14px;
                 text: "↓"; color: #2676b9; font-size: 12px; vertical-alignment: center;
             }
             if !root.heading: Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                x: 17px; y: 8px; height: 20px; width: parent.width - 17px;
+                x: UiDirection.mx(parent.width, self.width, 17px); y: 8px; height: 20px; width: parent.width - 17px;
                 text: root.device.inbound; color: #293746; font-size: 12px;
                 vertical-alignment: center; overflow: elide;
             }
             if !root.heading: Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                x: 0px; y: 30px; height: 17px; width: 14px;
+                x: UiDirection.mx(parent.width, self.width, 0px); y: 30px; height: 17px; width: 14px;
                 text: "↑"; color: WorkbenchStyle.muted-text; font-size: 11px; vertical-alignment: center;
             }
             if !root.heading: Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                x: 17px; y: 30px; height: 17px; width: parent.width - 17px;
+                x: UiDirection.mx(parent.width, self.width, 17px); y: 30px; height: 17px; width: parent.width - 17px;
                 text: root.device.outbound; color: WorkbenchStyle.muted-text; font-size: 11px;
                 vertical-alignment: center; overflow: elide;
             }
@@ -156,12 +156,12 @@ component NetworkRow inherits Rectangle {
         }
     }
     if !root.heading && name-hover.has-hover && device-name.preferred-width > identity.width: HoverTooltip {
-        x: 12px; y: 32px; z: 10;
+        x: UiDirection.mx(parent.width, self.width, 12px); y: 32px; z: 10;
         available-width: root.width - 24px;
         text: root.device.name; wrap: no-wrap;
     }
     if !root.heading: VerticalLayout {
-        x: 12px; y: 50px; width: parent.width - 24px; height: 42px;
+        x: UiDirection.mx(parent.width, self.width, 12px); y: 50px; width: parent.width - 24px; height: 42px;
         for row in [
             { left-label: GalleryStrings.texts[290], left: root.device.host,
               right-label: GalleryStrings.texts[291], right: root.device.capture },
@@ -210,7 +210,7 @@ export component GalleryNetworkDialog inherits Rectangle {
     background: #00000042;
     TouchArea { clicked => { root.close(); } }
     FlatSurface {
-        x: (parent.width - self.width) / 2;
+        x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
         y: (parent.height - self.height) / 2;
         width: min(760px, parent.width - 32px);
         height: min(120px + root.list-height, parent.height - 32px);

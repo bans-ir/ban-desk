@@ -36,7 +36,7 @@ export component WorkbenchTooltip inherits Rectangle {
         triggered => { root.ready = true; }
     }
     tip := Text {
-        x: 10px; y: 6px;
+        x: UiDirection.mx(parent.width, self.width, 10px); y: 6px;
         width: parent.width - 20px;
         height: parent.height - 12px;
         text: root.text;
@@ -116,7 +116,7 @@ export component WorkbenchButton inherits FlatSurface {
 
     // Bound only the content. The tooltip can still extend beyond the button.
     Rectangle {
-        x: (parent.width - self.width) / 2;
+        x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
         width: min(parent.width, root.content-width); height: parent.height;
         clip: true;
         glyph := Text {
@@ -144,7 +144,7 @@ export component WorkbenchButton inherits FlatSurface {
         }
     }
     if root.show-focus && (root.primary || root.destructive): Rectangle {
-        x: 3px; y: 3px; width: parent.width - 6px; height: parent.height - 6px;
+        x: UiDirection.mx(parent.width, self.width, 3px); y: 3px; width: parent.width - 6px; height: parent.height - 6px;
         border-radius: max(0px, root.border-radius - 3px);
         border-width: 1px; border-color: white;
     }

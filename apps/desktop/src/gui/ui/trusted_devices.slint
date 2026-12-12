@@ -131,7 +131,7 @@ export component TrustedDevicesDialog inherits Rectangle {
     dialog := SettingsDialog {
         // Reserve the full 14px Fluent scrollbar plus an 8px content gap.
         private property <length> scrollbar-gutter: 22px;
-        x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+        x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2); y: (parent.height - self.height) / 2;
         width: min(540px, parent.width - 32px);
         height: min(400px, parent.height - 32px);
         min-width: 0px; max-width: parent.width - 32px;
@@ -139,7 +139,7 @@ export component TrustedDevicesDialog inherits Rectangle {
         title: TrustStrings.title; close-label: TrustStrings.close;
         close => { root.close(); }
         ScrollView {
-            x: 24px; y: 64px;
+            x: UiDirection.mx(parent.width, self.width, 24px); y: 64px;
             // Extend into the right margin to preserve the existing card width.
             width: parent.width - 56px + dialog.scrollbar-gutter;
             height: parent.height - 84px;
@@ -189,12 +189,12 @@ export component TrustedDevicesDialog inherits Rectangle {
                         private property <length> baseline: max(saved-title.font-metrics.ascent, saved-count.font-metrics.ascent);
                         height: max(saved-title.y + saved-title.preferred-height, saved-count.y + saved-count.preferred-height);
                         saved-title := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                            x: 0px; width: self.preferred-width; height: self.preferred-height;
+                            x: UiDirection.mx(parent.width, self.width, 0px); width: self.preferred-width; height: self.preferred-height;
                             y: parent.baseline - self.font-metrics.ascent;
                             text: TrustStrings.saved; font-size: 13px; font-weight: 600; color: WorkbenchStyle.text;
                         }
                         saved-count := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                            x: saved-title.preferred-width + 6px;
+                            x: UiDirection.mx(parent.width, self.width, saved-title.preferred-width + 6px);
                             width: self.preferred-width; height: self.preferred-height;
                             y: parent.baseline - self.font-metrics.ascent;
                             text: "" + root.devices.length; font-size: 12px; color: WorkbenchStyle.muted;
@@ -204,7 +204,7 @@ export component TrustedDevicesDialog inherits Rectangle {
                         height: 48px; background: white;
                         outline-color: UiSurface.edge; border-radius: UiRadius.control;
                         Text {
-                            x: 14px; width: parent.width - 28px; height: parent.height;
+                            x: UiDirection.mx(parent.width, self.width, 14px); width: parent.width - 28px; height: parent.height;
                             text: TrustStrings.empty; font-size: 12px; color: WorkbenchStyle.muted;
                             horizontal-alignment: center; vertical-alignment: center; wrap: word-wrap;
                         }

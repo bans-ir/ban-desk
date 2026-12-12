@@ -35,7 +35,7 @@ export component ClipboardFileNotification inherits Window {
         background: WorkbenchStyle.surface;
         outline-color: UiSurface.edge;
         Rectangle {
-            x: 14px; y: 14px; width: 32px; height: 32px;
+            x: UiDirection.mx(parent.width, self.width, 14px); y: 14px; width: 32px; height: 32px;
             border-radius: 8px;
             background: root.failed ? #fff0ee : root.completed ? #e9f6ef : #edf2ff;
             Text {
@@ -46,12 +46,12 @@ export component ClipboardFileNotification inherits Window {
             }
         }
         Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-            x: 56px; y: 14px; width: parent.width - 100px; height: 19px;
+            x: UiDirection.mx(parent.width, self.width, 56px); y: 14px; width: parent.width - 100px; height: 19px;
             text: root.heading; color: WorkbenchStyle.text;
             font-size: 13px; font-weight: 600; overflow: elide; vertical-alignment: center;
         }
         Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-            x: root.unavailable ? 16px : 56px;
+            x: UiDirection.mx(parent.width, self.width, root.unavailable ? 16px : 56px);
             y: root.unavailable ? 48px : 35px;
             width: parent.width - (root.unavailable ? 32px : 74px);
             height: root.unavailable ? 30px : 16px;
@@ -60,7 +60,7 @@ export component ClipboardFileNotification inherits Window {
             wrap: root.unavailable ? word-wrap : no-wrap;
         }
         IconButton {
-            x: parent.width - 38px; y: 10px; width: 26px; height: 26px;
+            x: UiDirection.mx(parent.width, self.width, parent.width - 38px); y: 10px; width: 26px; height: 26px;
             icon: FontAwesomeIcons.xmark; icon-size: 12px;
             tooltip: root.action-label;
             icon-color: WorkbenchStyle.muted;
@@ -73,24 +73,24 @@ export component ClipboardFileNotification inherits Window {
         }
         Rectangle {
             visible: !root.unavailable;
-            x: 16px; y: 65px; width: parent.width - 32px; height: 4px;
+            x: UiDirection.mx(parent.width, self.width, 16px); y: 65px; width: parent.width - 32px; height: 4px;
             border-radius: 2px; background: WorkbenchStyle.separator;
             Rectangle {
-                x: 0px; y: 0px;
+                x: UiDirection.mx(parent.width, self.width, 0px); y: 0px;
                 width: parent.width * max(0, min(1, root.progress)); height: parent.height;
                 border-radius: 2px; background: root.tone;
                 animate width { duration: 120ms; }
             }
         }
         Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-            x: 16px; y: 80px; width: parent.width - (root.unavailable ? 32px : 82px);
+            x: UiDirection.mx(parent.width, self.width, 16px); y: 80px; width: parent.width - (root.unavailable ? 32px : 82px);
             height: root.unavailable ? 28px : 16px;
             text: root.summary; color: WorkbenchStyle.muted;
             font-size: 11px; overflow: elide; vertical-alignment: center;
             wrap: root.unavailable ? word-wrap : no-wrap;
         }
         Text {
-            x: parent.width - 64px; y: 80px; width: 48px; height: 16px;
+            x: UiDirection.mx(parent.width, self.width, parent.width - 64px); y: 80px; width: 48px; height: 16px;
             text: root.active || root.completed ? round(root.progress * 100) + "%" : "";
             color: root.tone; font-size: 11px; font-weight: 600;
             horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.left : TextHorizontalAlignment.right; vertical-alignment: center;

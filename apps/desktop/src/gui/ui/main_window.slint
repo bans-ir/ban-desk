@@ -83,7 +83,7 @@ component ModeSwitch inherits WorkbenchButton {
     }
 
     Rectangle {
-        x: root.checked ? parent.width / 2 + 1px : 2px;
+        x: UiDirection.mx(parent.width, self.width, root.checked ? parent.width / 2 + 1px : 2px);
         y: 2px;
         width: (parent.width - 6px) / 2;
         height: parent.height - 4px;
@@ -102,7 +102,7 @@ component ModeSwitch inherits WorkbenchButton {
         text: root.right-label; font-size: 12px; font-weight: 600;
     }
     for right in [false, true]: Text {
-        x: (right ? parent.width / 2 + 1px : 2px) + root.label-inset;
+        x: UiDirection.mx(parent.width, self.width, (right ? parent.width / 2 + 1px : 2px) + root.label-inset);
         y: 2px;
         width: (parent.width - 6px) / 2 - 2 * root.label-inset;
         height: parent.height - 4px;
@@ -354,7 +354,7 @@ component ServicePromptDialog inherits DialogSurface {
     outline-color: UiSurface.edge;
     TouchArea { scroll-event(event) => { accept } }
     ScrollView {
-        x: 24px; y: 24px; width: parent.width - 40px;
+        x: UiDirection.mx(parent.width, self.width, 24px); y: 24px; width: parent.width - 40px;
         height: parent.height - 113px;
         horizontal-scrollbar-policy: always-off;
         vertical-scrollbar-policy: as-needed;
@@ -362,7 +362,7 @@ component ServicePromptDialog inherits DialogSurface {
         content-height: content.preferred-height;
         content := VerticalLayout {
             // Reserve the scrollbar gutter independently of its visibility.
-            x: 0px; y: 0px;
+            x: UiDirection.mx(parent.width, self.width, 0px); y: 0px;
             width: root.width - 64px; height: self.preferred-height;
             padding: 0px; spacing: 16px;
             Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
@@ -399,11 +399,11 @@ component ServicePromptDialog inherits DialogSurface {
         }
     }
     SurfaceSeparator {
-        x: 24px; y: parent.height - 73px; width: parent.width - 48px;
+        x: UiDirection.mx(parent.width, self.width, 24px); y: parent.height - 73px; width: parent.width - 48px;
         outline-color: UiSurface.separator;
     }
     HorizontalLayout {
-        x: 24px; y: parent.height - 56px;
+        x: UiDirection.mx(parent.width, self.width, 24px); y: parent.height - 56px;
         width: parent.width - 48px; height: 32px;
         alignment: end; spacing: 8px;
         if root.secondary-text != "": SettingsButton {
@@ -440,7 +440,7 @@ component PasswordInput inherits FlatSurface {
     init => { root.previous-text = root.text; }
 
     editor := TextInput { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-        x: 12px; y: 1px; width: parent.width - 24px; height: parent.height - 2px;
+        x: UiDirection.mx(parent.width, self.width, 12px); y: 1px; width: parent.width - 24px; height: parent.height - 2px;
         text <=> root.text;
         input-type: InputType.text;
         single-line: true;
@@ -1530,7 +1530,7 @@ export component MainWindow inherits Window {
             clicked => { root.gallery-action("release", ""); root.menu-open = !root.menu-open; }
         }
         if !root.gallery-mode && root.announcement-unread > 0: FlatSurface {
-            x: menu-button.x + menu-button.width - self.width + 4px;
+            x: UiDirection.rtl ? menu-button.x - 4px : menu-button.x + menu-button.width - self.width + 4px;
             y: menu-button.y - 1px;
             width: max(16px, unread-badge-label.preferred-width + 8px);
             height: 16px;
@@ -1715,7 +1715,7 @@ export component MainWindow inherits Window {
                                     return reject;
                                 }
                                 lan-port-editor := TextInput {
-                                    x: 2px; width: parent.width - 4px; height: parent.height;
+                                    x: UiDirection.mx(parent.width, self.width, 2px); width: parent.width - 4px; height: parent.height;
                                     text <=> root.lan-local-port;
                                     font-size: 18px * local-address-field.lan-font-scale; font-weight: 600;
                                     input-type: InputType.number; color: WorkbenchStyle.text;
@@ -1767,7 +1767,7 @@ export component MainWindow inherits Window {
                         height: max(28px, edit-hint-text.preferred-height + 12px);
                         background: #24324a; border-radius: UiRadius.control; z: 20;
                         edit-hint-text := Text {
-                            x: 10px; y: 6px; width: parent.width - 20px; height: parent.height - 12px;
+                            x: UiDirection.mx(parent.width, self.width, 10px); y: 6px; width: parent.width - 20px; height: parent.height - 12px;
                             text: local-address-field.edit-hint; font-size: 12px; color: white;
                             wrap: word-wrap; horizontal-alignment: center; vertical-alignment: center;
                         }
@@ -1876,10 +1876,10 @@ export component MainWindow inherits Window {
             }
             WorkbenchCard {
                 x: UiDirection.mx(parent.width, self.width, local-card.width + 16px); y: 0px; width: local-card.width; height: parent.height;
-                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 16px; y: 14px; width: parent.width - 32px; height: 24px; overflow: elide; text: UiStrings.remote-desktop; font-size: 16px; font-weight: 600; color: WorkbenchStyle.text; }
-                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 16px; y: 38px; width: parent.width - 32px; height: 29px; wrap: word-wrap; text: root.lan-mode ? GalleryStrings.texts[235] : GalleryStrings.texts[84]; font-size: 11px; color: WorkbenchStyle.muted-text; overflow: elide; }
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: UiDirection.mx(parent.width, self.width, 16px); y: 14px; width: parent.width - 32px; height: 24px; overflow: elide; text: UiStrings.remote-desktop; font-size: 16px; font-weight: 600; color: WorkbenchStyle.text; }
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: UiDirection.mx(parent.width, self.width, 16px); y: 38px; width: parent.width - 32px; height: 29px; wrap: word-wrap; text: root.lan-mode ? GalleryStrings.texts[235] : GalleryStrings.texts[84]; font-size: 11px; color: WorkbenchStyle.muted-text; overflow: elide; }
                 Rectangle {
-                    x: 16px; y: 65px; width: parent.width - 32px; height: 23px;
+                    x: UiDirection.mx(parent.width, self.width, 16px); y: 65px; width: parent.width - 32px; height: 23px;
                     Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         x: UiDirection.mx(parent.width, self.width, 0px); width: parent.width - view-option.width - 6px; height: parent.height;
                         min-width: 0px; vertical-alignment: center;
@@ -1914,19 +1914,19 @@ export component MainWindow inherits Window {
                     }
                 }
                 FlatSurface {
-                    x: 16px; y: 90px; width: parent.width - 32px; height: 40px;
+                    x: UiDirection.mx(parent.width, self.width, 16px); y: 90px; width: parent.width - 32px; height: 40px;
                     background: remote-id-editor.has-focus ? ControlStyle.input-focused : ControlStyle.input-surface;
                     border-radius: UiRadius.control;
                     outline-color: root.connection-input-error != "" ? UiSurface.error : remote-id-editor.has-focus ? UiSurface.focus : UiSurface.edge;
                     outline-focused: remote-id-editor.has-focus || root.connection-input-error != "";
                     animate outline-color { duration: 120ms; }
                     if root.remote-id-input == "": Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                        x: 12px; width: parent.width - 24px; height: parent.height;
+                        x: UiDirection.mx(parent.width, self.width, 12px); width: parent.width - 24px; height: parent.height;
                         text: root.lan-mode ? "home.example.net:52888" : GalleryStrings.texts[86];
                         font-size: 13px; color: ControlStyle.input-placeholder; vertical-alignment: center; overflow: elide;
                     }
                     remote-id-editor := TextInput { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                        x: 12px; width: parent.width - 24px; height: parent.height;
+                        x: UiDirection.mx(parent.width, self.width, 12px); width: parent.width - 24px; height: parent.height;
                         text <=> root.remote-id-input; font-size: root.lan-mode ? 18px : 24px; font-weight: 600; letter-spacing: root.lan-mode ? 0px : 1px;
                         input-type: root.lan-mode ? InputType.text : InputType.number; color: WorkbenchStyle.text;
                         accessible-label: root.lan-mode ? GalleryStrings.texts[234] : UiStrings.remote-id;
@@ -1947,13 +1947,13 @@ export component MainWindow inherits Window {
                     }
                 }
                 Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                    x: 16px; y: 133px; width: parent.width - 32px; height: 24px;
+                    x: UiDirection.mx(parent.width, self.width, 16px); y: 133px; width: parent.width - 32px; height: 24px;
                     text: root.connection-input-error != "" ? root.connection-input-error
                         : root.lan-mode ? GalleryStrings.texts[87] : "";
                     font-size: 11px; color: root.connection-input-error != "" ? #be3d42 : WorkbenchStyle.muted-text; wrap: word-wrap;
                 }
                 WorkbenchButton {
-                    x: 16px; y: 158px; width: parent.width - 32px; height: 36px;
+                    x: UiDirection.mx(parent.width, self.width, 16px); y: 158px; width: parent.width - 32px; height: 36px;
                     primary: true;
                     text: root.connection-pending || root.lan-connecting ? GalleryStrings.texts[56] : UiStrings.connect;
                     enabled: !root.connection-pending && !root.lan-connecting;
@@ -2032,19 +2032,19 @@ export component MainWindow inherits Window {
                 if root.recent-connections.length == 0: WorkbenchCard {
                     x: 0px; y: 6px; width: parent.width; height: 124px;
                     Rectangle {
-                        x: 20px; y: 38px; width: 48px; height: 48px;
+                        x: UiDirection.mx(parent.width, self.width, 20px); y: 38px; width: 48px; height: 48px;
                         background: #f0f4fb; border-radius: UiRadius.surface;
                         Text { text: FontAwesomeIcons.display; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 20px; color: #8297b9; horizontal-alignment: center; vertical-alignment: center; }
                     }
                     Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                        x: 84px; y: 36px; width: parent.width - 104px; height: 24px;
+                        x: UiDirection.mx(parent.width, self.width, 84px); y: 36px; width: parent.width - 104px; height: 24px;
                         text: root.recent-incoming ? GalleryStrings.texts[246]
                             : root.recent-group-index != 0 ? GalleryStrings.texts[90]
                             : root.lan-mode ? GalleryStrings.texts[88] : GalleryStrings.texts[89];
                         color: WorkbenchStyle.text; font-size: 14px; font-weight: 600;
                     }
                     Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                        x: 84px; y: 68px; width: parent.width - 104px; height: 20px;
+                        x: UiDirection.mx(parent.width, self.width, 84px); y: 68px; width: parent.width - 104px; height: 20px;
                         text: root.recent-incoming ? GalleryStrings.texts[244]
                             : root.recent-group-index != 0 ? GalleryStrings.texts[93]
                             : root.lan-mode ? GalleryStrings.texts[91] : GalleryStrings.texts[92];
@@ -2117,7 +2117,7 @@ export component MainWindow inherits Window {
                                     opacity: connection-card.available ? 1 : 0.16;
                                 }
                                 if !connection.has-thumbnail: Text {
-                                    x: 8px;
+                                    x: UiDirection.mx(parent.width, self.width, 8px);
                                     y: connection.incoming ? 19px : 0px;
                                     width: parent.width - 16px;
                                     height: connection.incoming ? 26px : parent.height;
@@ -2135,22 +2135,22 @@ export component MainWindow inherits Window {
                                     overflow: elide;
                                 }
                                 if connection.incoming && connection.last-connected != "": Text {
-                                    x: 8px; y: 47px; width: parent.width - 16px; height: 20px;
+                                    x: UiDirection.mx(parent.width, self.width, 8px); y: 47px; width: parent.width - 16px; height: 20px;
                                     text: connection.last-connected;
                                     color: white; font-size: 11px; horizontal-alignment: center;
                                     vertical-alignment: center; overflow: elide;
                                 }
                                 if !connection.incoming: Rectangle {
-                                    x: 8px; y: 8px;
+                                    x: UiDirection.mx(parent.width, self.width, 8px); y: 8px;
                                     width: presence-label.preferred-width + 24px; height: 20px;
                                     background: #fffffff0; border-radius: self.height / 2;
                                     Rectangle {
-                                        x: 8px; y: (parent.height - self.height) / 2;
+                                        x: UiDirection.mx(parent.width, self.width, 8px); y: (parent.height - self.height) / 2;
                                         width: 5px; height: 5px; border-radius: self.height / 2;
                                         background: connection-card.available ? WorkbenchStyle.success : WorkbenchStyle.muted;
                                     }
                                     presence-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                                        x: 17px; width: self.preferred-width; height: parent.height;
+                                        x: UiDirection.mx(parent.width, self.width, 17px); width: self.preferred-width; height: parent.height;
                                         text: connection.lan ? "LAN" : connection-card.available ? UiStrings.online : UiStrings.offline;
                                         color: connection-card.available ? WorkbenchStyle.success : WorkbenchStyle.muted-text;
                                         font-size: 10px; font-weight: 500; vertical-alignment: center;
@@ -2164,7 +2164,7 @@ export component MainWindow inherits Window {
                             // The software renderer only clips rectangular bounds.
                             // This outer border masks the four corners there too.
                             Rectangle {
-                                x: -parent.border-radius;
+                                x: UiDirection.mx(parent.width, self.width, -parent.border-radius);
                                 y: -parent.border-radius;
                                 width: parent.width + 2 * parent.border-radius;
                                 height: parent.height + 2 * parent.border-radius;
@@ -2253,7 +2253,7 @@ export component MainWindow inherits Window {
                                 accessible-role: text;
                                 accessible-label: connection.display-name;
                                 name-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                                    x: 0px;
+                                    x: UiDirection.mx(parent.width, self.width, 0px);
                                     width: parent.width - (suffix.visible ? suffix.width : 0px);
                                     height: parent.height; text: connection.display-name;
                                     color: WorkbenchStyle.text; font-size: 13px; font-weight: 600;
@@ -2261,13 +2261,13 @@ export component MainWindow inherits Window {
                                 }
                                 suffix := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                     visible: name-focus.enabled && self.text != "" && self.width < parent.width;
-                                    x: parent.width - self.width; width: self.preferred-width; height: parent.height;
+                                    x: UiDirection.mx(parent.width, self.width, parent.width - self.width); width: self.preferred-width; height: parent.height;
                                     text: connection.name-suffix; color: name-label.color;
                                     font-size: name-label.font-size; font-weight: name-label.font-weight;
                                     vertical-alignment: center; accessible-role: none;
                                 }
                                 if self.has-focus && root.window-active && root.main-unobstructed && !card-touch.has-hover: WorkbenchTooltip {
-                                    x: 0px; y: -self.height - self.anchor-gap;
+                                    x: UiDirection.mx(parent.width, self.width, 0px); y: -self.height - self.anchor-gap;
                                     width-limit: name-focus.width;
                                     text: connection.display-name;
                                 }
@@ -2287,7 +2287,7 @@ export component MainWindow inherits Window {
                                 y: parent.height - self.height - self.edge-inset;
                                 width: view-action.width + connect-action.width; height: view-action.height;
                                 view-action := RecentActionSegment {
-                                    x: 0px; y: 0px;
+                                    x: UiDirection.mx(parent.width, self.width, 0px); y: 0px;
                                     leading: true;
                                     icon: FontAwesomeIcons.play;
                                     tooltip: UiStrings.view-only;
@@ -2298,7 +2298,7 @@ export component MainWindow inherits Window {
                                     }
                                 }
                                 connect-action := RecentActionSegment {
-                                    x: view-action.width; y: 0px;
+                                    x: UiDirection.mx(parent.width, self.width, view-action.width); y: 0px;
                                     destructive: connection.connected;
                                     icon: connection.connected ? FontAwesomeIcons.xmark : "";
                                     tooltip: connection.connected ? GalleryStrings.texts[96] : UiStrings.connect;
@@ -2311,7 +2311,7 @@ export component MainWindow inherits Window {
                                         stroke-line-cap: round; stroke-line-join: round;
                                     }
                                     if !connection.connected: Rectangle {
-                                        x: 0px; y: 0px; width: 1px; height: parent.height;
+                                        x: UiDirection.mx(parent.width, self.width, 0px); y: 0px; width: 1px; height: parent.height;
                                         background: WorkbenchStyle.separator;
                                     }
                                     clicked => {
@@ -2400,7 +2400,7 @@ export component MainWindow inherits Window {
             height: self.visible ? max(36px, notice-text.preferred-height + 12px) : 0px;
             background: #fff5df;
             notice-text := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                x: 20px; y: 6px; width: parent.width - 80px;
+                x: UiDirection.mx(parent.width, self.width, 20px); y: 6px; width: parent.width - 80px;
                 height: self.preferred-height;
                 text: root.autostart-warning
                     + (root.autostart-warning != "" && root.config-warning != "" ? "\n" : "")
@@ -2408,7 +2408,7 @@ export component MainWindow inherits Window {
                 color: #674416; font-size: 12px; wrap: word-wrap;
             }
             WorkbenchButton {
-                x: parent.width - self.width - 20px; y: (parent.height - self.height) / 2;
+                x: UiDirection.mx(parent.width, self.width, parent.width - self.width - 20px); y: (parent.height - self.height) / 2;
                 width: 28px; height: 28px; quiet: true;
                 icon: FontAwesomeIcons.xmark;
                 tooltip: MessageStrings.close;
@@ -2441,10 +2441,10 @@ export component MainWindow inherits Window {
                 outline-color: UiSurface.separator;
             }
             Rectangle {
-                x: 20px; y: 11px; width: 6px; height: 6px; border-radius: 3px;
+                x: UiDirection.mx(parent.width, self.width, 20px); y: 11px; width: 6px; height: 6px; border-radius: 3px;
                 background: root.lan-mode ? (root.lan-message != "" || root.lan-listener-error != "" ? #d6932b : root.lan-listening ? WorkbenchStyle.success : WorkbenchStyle.muted) : status-bar.online ? WorkbenchStyle.success : root.host-presence == HostPresence.checking || root.signal-tls-error || root.signal-reconnecting || root.server-restarting ? #d6932b : #d65252;
             }
-            HorizontalLayout {
+            if !UiDirection.rtl: HorizontalLayout {
                 y: (parent.height - self.height) / 2;
                 height: self.preferred-height;
                 padding-left: 34px;
@@ -2494,6 +2494,60 @@ export component MainWindow inherits Window {
                         font-size: 11px;
                         font-weight: 500;
                     }
+                }
+            }
+            // RTL: same row in reverse order (status next to the dot on the right).
+            if UiDirection.rtl: HorizontalLayout {
+
+                y: (parent.height - self.height) / 2;
+                height: self.preferred-height;
+                padding-left: 20px;
+                padding-right: 34px;
+                spacing: 8px;
+                if !root.lan-mode && !status-bar.online: WorkbenchButton {
+                    width: max(64px, reconnect-label-metrics-rtl.preferred-width + 22px);
+                    height: 22px;
+                    text: UiStrings.signal-reconnect;
+                    text-size: 11px;
+                    text-color: WorkbenchStyle.accent;
+                    clicked => {
+                        root.copy-feedback = CopyFeedback.idle;
+                        if root.identity-rejected { root.confirm-registration = true; }
+                        else { root.signal-reconnect-requested(false); }
+                    }
+                    reconnect-label-metrics-rtl := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
+                        visible: false;
+                        text: UiStrings.signal-reconnect;
+                        font-size: 11px;
+                        font-weight: 500;
+                    }
+                }
+                if status-bar.show-version: Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
+                    text: root.current-version;
+                    horizontal-stretch: 0;
+                    font-size: 11px; color: WorkbenchStyle.muted-text; vertical-alignment: center;
+                }
+                if status-bar.show-version && root.update-available: WorkbenchButton {
+                    width: self.content-width;
+                    height: 18px; border-radius: 9px;
+                    icon-image: @image-url("icons/upgrade.svg"); icon-color: self.text-color;
+                    icon-gap: 2px;
+                    text: UiStrings.new-version; text-size: 11px; text-color: #1d4ed8;
+                    normal-background: #dbeafe; normal-outline-color: #dbeafe;
+                    hover-background: #c9e0ff; pressed-background: #b4d2ff;
+                    accessible-label: UiStrings.new-version + " · " + UiStrings.about;
+                    clicked => { root.about-open = true; }
+                }
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
+                    min-width: 0px;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                    text: root.ip-only-status == "" ? status-bar.connection-status
+                        : status-bar.connection-status == "" ? root.ip-only-status
+                        : root.ip-only-status + " · " + status-bar.connection-status;
+                    color: WorkbenchStyle.muted-text;
+                    font-size: 11px;
+                    vertical-alignment: center;
                 }
             }
         }
@@ -2552,7 +2606,7 @@ export component MainWindow inherits Window {
             background: device-tip.online ? #e9f6ef : WorkbenchStyle.field-surface;
             border-radius: self.height / 2;
             tooltip-status-text := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                x: 7px; width: parent.width - 14px; height: parent.height;
+                x: UiDirection.mx(parent.width, self.width, 7px); width: parent.width - 14px; height: parent.height;
                 text: device-tip.online ? UiStrings.online : device-tip.presence-known ? UiStrings.offline
                     : GalleryStrings.texts[100];
                 color: device-tip.status-color; font-size: 10px; font-weight: 600;
@@ -2645,7 +2699,7 @@ export component MainWindow inherits Window {
 
     // Expand downward from the application toolbar.
     if !root.gallery-mode && root.menu-open: FlatSurface {
-        x: menu-button.x + menu-button.width - self.width;
+        x: UiDirection.rtl ? menu-button.x : menu-button.x + menu-button.width - self.width;
         y: menu-button.y + menu-button.height + 6px;
         width: max(128px, max(menu-feedback-label.preferred-width, menu-settings-label.preferred-width,
                    menu-about-label.preferred-width, menu-messages-label.preferred-width
@@ -2671,7 +2725,7 @@ export component MainWindow inherits Window {
                 accessible-label: UiStrings.settings;
                 accessible-action-default => { settings-touch.clicked(); }
                 menu-settings-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                    x: 8px;
+                    x: UiDirection.mx(parent.width, self.width, 8px);
                     height: parent.height;
                     text: UiStrings.settings;
                     color: WorkbenchStyle.text; font-size: 12px;
@@ -2686,7 +2740,7 @@ export component MainWindow inherits Window {
             Rectangle {
                 height: 7px;
                 SurfaceSeparator {
-                    x: 8px; y: 3px; width: parent.width - 16px; height: 1px;
+                    x: UiDirection.mx(parent.width, self.width, 8px); y: 3px; width: parent.width - 16px; height: 1px;
                     outline-color: UiSurface.separator;
                 }
             }
@@ -2700,7 +2754,7 @@ export component MainWindow inherits Window {
                 accessible-label: MessageStrings.messages + (root.announcement-unread > 0 ? " · " + MessageStrings.unread + " " + root.announcement-unread : "");
                 accessible-action-default => { messages-touch.clicked(); }
                 menu-messages-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                    x: 8px;
+                    x: UiDirection.mx(parent.width, self.width, 8px);
                     height: parent.height;
                     text: MessageStrings.messages;
                     color: WorkbenchStyle.text; font-size: 12px;
@@ -2709,7 +2763,7 @@ export component MainWindow inherits Window {
                 }
                 menu-message-badge := Rectangle {
                     visible: root.announcement-unread > 0;
-                    x: parent.width - self.width - 7px;
+                    x: UiDirection.mx(parent.width, self.width, parent.width - self.width - 7px);
                     y: (parent.height - self.height) / 2;
                     width: max(18px, menu-message-count.preferred-width + 10px);
                     height: 18px;
@@ -2735,7 +2789,7 @@ export component MainWindow inherits Window {
             Rectangle {
                 height: 7px;
                 SurfaceSeparator {
-                    x: 8px; y: 3px; width: parent.width - 16px; height: 1px;
+                    x: UiDirection.mx(parent.width, self.width, 8px); y: 3px; width: parent.width - 16px; height: 1px;
                     outline-color: UiSurface.separator;
                 }
             }
@@ -2751,7 +2805,7 @@ export component MainWindow inherits Window {
                 accessible-label: UiStrings.about;
                 accessible-action-default => { about-touch.clicked(); }
                 menu-about-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                    x: 8px;
+                    x: UiDirection.mx(parent.width, self.width, 8px);
                     height: parent.height;
                     text: UiStrings.about;
                     color: WorkbenchStyle.text; font-size: 12px;
@@ -2766,7 +2820,7 @@ export component MainWindow inherits Window {
             Rectangle {
                 height: 7px;
                 SurfaceSeparator {
-                    x: 8px; y: 3px; width: parent.width - 16px; height: 1px;
+                    x: UiDirection.mx(parent.width, self.width, 8px); y: 3px; width: parent.width - 16px; height: 1px;
                     outline-color: UiSurface.separator;
                 }
             }
@@ -2780,7 +2834,7 @@ export component MainWindow inherits Window {
                 accessible-label: FeedbackStrings.title;
                 accessible-action-default => { feedback-touch.clicked(); }
                 menu-feedback-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                    x: 8px; height: parent.height;
+                    x: UiDirection.mx(parent.width, self.width, 8px); height: parent.height;
                     text: FeedbackStrings.title;
                     color: WorkbenchStyle.text; font-size: 12px;
                     vertical-alignment: center;
@@ -2799,7 +2853,7 @@ export component MainWindow inherits Window {
         z: 40;
         TouchArea { clicked => { focus-sink.focus(); } }
         FeedbackPanel {
-            x: (parent.width - self.width) / 2;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
             y: (parent.height - self.height) / 2;
             width: min(480px, parent.width - 40px);
             min-height: 0px; max-height: parent.height - 32px;
@@ -2819,7 +2873,7 @@ export component MainWindow inherits Window {
         z: 40;
         TouchArea { clicked => { focus-sink.focus(); } }
         MessagePanel {
-            x: (parent.width - self.width) / 2;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
             y: (parent.height - self.height) / 2;
             width: min(592px, parent.width - 32px);
             height: min(400px, parent.height - 24px);
@@ -2864,7 +2918,7 @@ export component MainWindow inherits Window {
         z: 40;
         TouchArea { clicked => { focus-sink.focus(); } }
         DialogSurface {
-            x: (parent.width - self.width) / 2;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
             y: (parent.height - self.height) / 2;
             width: root.compact-language ? 260px : 320px;
             height: reset-content.preferred-height;
@@ -2932,7 +2986,7 @@ export component MainWindow inherits Window {
         z: 40;
         TouchArea { clicked => { focus-sink.focus(); } }
         DialogSurface {
-            x: (parent.width - self.width) / 2;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
             y: (parent.height - self.height) / 2;
             width: root.compact-language ? 230px : 320px;
             height: 160px;
@@ -2966,7 +3020,7 @@ export component MainWindow inherits Window {
         }
         Rectangle { background: #00000042; TouchArea {} }
         DialogSurface {
-            x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2); y: (parent.height - self.height) / 2;
             width: min(380px, parent.width - 40px); height: password-form.preferred-height;
             password-form := VerticalLayout {
                 padding: 20px; spacing: 12px;
@@ -3017,7 +3071,7 @@ export component MainWindow inherits Window {
                 }
             }
             DialogSurface {
-                x: (parent.width - self.width) / 2;
+                x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
                 y: (parent.height - self.height) / 2;
                 width: min(360px, parent.width - 40px);
                 height: rename-group-content.preferred-height;
@@ -3078,7 +3132,7 @@ export component MainWindow inherits Window {
         Rectangle { background: #00000042; }
         TouchArea { scroll-event(event) => { accept } }
         DialogSurface {
-            x: (parent.width - self.width) / 2;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
             y: (parent.height - self.height) / 2;
             width: root.delete-group-name != "" ? 360px : root.compact-language ? 230px : 320px;
             height: root.delete-group-name != "" ? (root.delete-group-failed ? 210px : 170px) : 140px;
@@ -3146,7 +3200,7 @@ export component MainWindow inherits Window {
                 }
             }
             DialogSurface {
-                x: (parent.width - self.width) / 2;
+                x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
                 y: (parent.height - self.height) / 2;
                 width: min(420px, parent.width - 40px);
                 height: disconnect-content.preferred-height;
@@ -3229,7 +3283,7 @@ export component MainWindow inherits Window {
                 triggered => { self.running = false; cancel-register.focus(); }
             }
             dialog := DialogSurface {
-                x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+                x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2); y: (parent.height - self.height) / 2;
                 width: min(parent.width - 24px, 390px); height: layout.preferred-height;
                 TouchArea { scroll-event(event) => { accept } }
                 layout := VerticalLayout {
@@ -3259,7 +3313,7 @@ export component MainWindow inherits Window {
         TouchArea { clicked => { focus-sink.focus(); } }
         warning-dialog := DialogSurface {
             private property <bool> pairing: root.offline-warning == "";
-            x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2); y: (parent.height - self.height) / 2;
             width: min(self.pairing ? 360px : root.compact-language ? 270px : 320px, parent.width - 40px);
             height: warning-content.preferred-height;
             warning-content := VerticalLayout {
@@ -3306,28 +3360,28 @@ export component MainWindow inherits Window {
         z: 48;
         TouchArea { clicked => { if !root.lan-open { focus-sink.focus(); } } }
         WorkbenchCard {
-            x: (parent.width - self.width) / 2;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
             y: (parent.height - self.height) / 2;
             width: min(parent.width - 32px, max(340px, prompt-actions.preferred-width + 48px));
             height: (root.prompt-password-required && !root.prompt-validating ? 236px : 168px)
                 + max(0px, connection-prompt-text.preferred-height - 46px)
                 + max(0px, invite-notice.height - 30px);
             connection-prompt-text := Text {
-                x: 24px; y: 24px; width: parent.width - 48px; height: max(46px, self.preferred-height);
+                x: UiDirection.mx(parent.width, self.width, 24px); y: 24px; width: parent.width - 48px; height: max(46px, self.preferred-height);
                 text: root.gallery-mode && root.lan-open
                     ? root.lan-prompt-endpoint + "\n" + root.prompt-status-text : root.prompt-status-text;
                 color: WorkbenchStyle.text; font-size: 14px;
                 wrap: word-wrap; horizontal-alignment: center; vertical-alignment: center;
             }
             if !root.lan-open && root.connection-password-required && !root.connection-validating: PasswordInput {
-                x: (parent.width - self.width) / 2; y: connection-prompt-text.y + connection-prompt-text.height + 16px;
+                x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2); y: connection-prompt-text.y + connection-prompt-text.height + 16px;
                 width: 164px; height: 36px; text-size: 16px; max-length: 9;
                 border-radius: UiRadius.control;
                 text <=> root.connection-password;
                 accepted => { root.submit-connection-password(); }
             }
             if root.lan-open && !root.lan-connecting: PasswordInput {
-                x: (parent.width - self.width) / 2; y: connection-prompt-text.y + connection-prompt-text.height + 16px;
+                x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2); y: connection-prompt-text.y + connection-prompt-text.height + 16px;
                 width: 164px; height: 36px; text-size: 16px; max-length: 9;
                 border-radius: UiRadius.control;
                 text <=> root.lan-access-password;
@@ -3335,22 +3389,22 @@ export component MainWindow inherits Window {
             }
             invite-notice := Text {
                 visible: root.prompt-password-required && !root.prompt-validating && root.entering-invite;
-                x: 20px; y: connection-prompt-text.y + connection-prompt-text.height + 62px;
+                x: UiDirection.mx(parent.width, self.width, 20px); y: connection-prompt-text.y + connection-prompt-text.height + 62px;
                 width: parent.width - 40px; height: self.visible ? self.preferred-height : 0px; text: GalleryStrings.texts[269]; wrap: word-wrap;
                 font-size: 12px; color: WorkbenchStyle.muted-text; horizontal-alignment: center; vertical-alignment: center;
             }
             if root.prompt-password-required && !root.prompt-validating && !root.entering-invite: Rectangle {
-                x: (parent.width - self.width) / 2; y: connection-prompt-text.y + connection-prompt-text.height + 64px;
+                x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2); y: connection-prompt-text.y + connection-prompt-text.height + 64px;
                 width: remember-label.preferred-width + 29px; height: 21px;
-                if root.lan-open: ImGuiCheckBox { x: 0px; y: 0px; checked <=> root.lan-remember-password; }
-                if !root.lan-open: ImGuiCheckBox { x: 0px; y: 0px; checked <=> root.connection-remember-password; }
+                if root.lan-open: ImGuiCheckBox { x: UiDirection.mx(parent.width, self.width, 0px); y: 0px; checked <=> root.lan-remember-password; }
+                if !root.lan-open: ImGuiCheckBox { x: UiDirection.mx(parent.width, self.width, 0px); y: 0px; checked <=> root.connection-remember-password; }
                 remember-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                    x: 29px; height: parent.height;
+                    x: UiDirection.mx(parent.width, self.width, 29px); height: parent.height;
                     text: UiStrings.remember-password;
                     color: WorkbenchStyle.muted-text; font-size: 12px; vertical-alignment: center;
                 }
                 TouchArea {
-                    x: 29px; width: parent.width - 29px; height: parent.height;
+                    x: UiDirection.mx(parent.width, self.width, 29px); width: parent.width - 29px; height: parent.height;
                     clicked => {
                         if root.lan-open { root.lan-remember-password = !root.lan-remember-password; }
                         else { root.connection-remember-password = !root.connection-remember-password; }
@@ -3362,7 +3416,7 @@ export component MainWindow inherits Window {
                 text: GalleryStrings.texts[224]; font-size: 13px; font-weight: 500;
             }
             prompt-actions := HorizontalLayout {
-                x: 24px; y: parent.height - 60px; width: parent.width - 48px; height: 36px;
+                x: UiDirection.mx(parent.width, self.width, 24px); y: parent.height - 60px; width: parent.width - 48px; height: 36px;
                 spacing: 12px; alignment: center;
                 private property <length> available-width: root.width - 80px;
                 // Reserve room for Cancel, then share the remaining space between the two trust actions.
@@ -3406,7 +3460,7 @@ export component MainWindow inherits Window {
         z: 50;
         TouchArea { clicked => { focus-sink.focus(); } }
         DialogSurface {
-            x: (parent.width - self.width) / 2;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
             y: (parent.height - self.height) / 2;
             width: min(400px, parent.width - 40px);
             height: min(permission-content.preferred-height, parent.height - 32px);
@@ -3445,7 +3499,7 @@ export component MainWindow inherits Window {
                             ]: WorkbenchCard {
                                 height: max(68px, permission-labels.preferred-height + 24px);
                                 permission-labels := VerticalLayout {
-                                    x: 16px; y: 12px; width: parent.width - permission-action.width - 48px;
+                                    x: UiDirection.mx(parent.width, self.width, 16px); y: 12px; width: parent.width - permission-action.width - 48px;
                                     height: parent.height - 24px; spacing: 6px; alignment: center;
                                     Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                         text: permission.label; font-size: 13px; font-weight: 600;
@@ -3457,7 +3511,7 @@ export component MainWindow inherits Window {
                                     }
                                 }
                                 permission-action := Rectangle {
-                                    x: parent.width - self.width - 16px; y: (parent.height - self.height) / 2;
+                                    x: UiDirection.mx(parent.width, self.width, parent.width - self.width - 16px); y: (parent.height - self.height) / 2;
                                     width: max(96px, permission-action-metrics.preferred-width + 24px);
                                     height: 36px;
                                     permission-action-metrics := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
@@ -3538,7 +3592,7 @@ export component MainWindow inherits Window {
             private property <length> content-inset: 26px;
             private property <length> scrollbar-gutter: 22px;
             private property <length> error-space: settings-error.visible ? settings-error.height + 8px : 0px;
-            x: (parent.width - self.width) / 2;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
             y: (parent.height - self.height) / 2;
             width: min(400px, parent.width - 40px);
             height: min(446px, parent.height - 16px);
@@ -3558,13 +3612,13 @@ export component MainWindow inherits Window {
                 border-width: 1px; border-color: WorkbenchStyle.accent;
                 outline-color: UiSurface.edge;
                 Rectangle {
-                    x: root.settings-tab == 1 ? parent.width / 2 + 1px : 2px;
+                    x: UiDirection.mx(parent.width, self.width, root.settings-tab == 1 ? parent.width / 2 + 1px : 2px);
                     y: 2px; width: (parent.width - 6px) / 2; height: parent.height - 4px;
                     background: WorkbenchStyle.accent; border-radius: UiRadius.control;
                     animate x { duration: 180ms; easing: ease-in-out; }
                 }
                 for label[index] in [GalleryStrings.texts[113], GalleryStrings.texts[54]]: Rectangle {
-                    x: index == 1 ? parent.width / 2 + 1px : 2px;
+                    x: UiDirection.mx(parent.width, self.width, index == 1 ? parent.width / 2 + 1px : 2px);
                     y: 2px; width: (parent.width - 6px) / 2; height: parent.height - 4px;
                     accessible-role: button; accessible-label: label;
                     accessible-action-default => { tab-touch.clicked(); }
@@ -3605,7 +3659,7 @@ export component MainWindow inherits Window {
                             rows: 1 + (root.slint-backend-options.length > 0 ? 1 : 0) + (root.immersive-fullscreen-available ? 1 : 0);
                             SettingsRow {
                                 label: UiStrings.language; divider: root.immersive-fullscreen-available || root.slint-backend-options.length > 0;
-                                SettingsSelect { x: parent.width - 192px; y: 4px; width: 180px; model: root.language-options; current-index <=> root.language-index;
+                                SettingsSelect { x: UiDirection.mx(parent.width, self.width, parent.width - 192px); y: 4px; width: 180px; model: root.language-options; current-index <=> root.language-index;
                                     // 14 entries (Persian added) overflow the window; keep 13 rows visible and scroll.
                                     maximum-popup-height: 13 * 23px + 8px; }
                             }
@@ -3625,7 +3679,7 @@ export component MainWindow inherits Window {
                                     width: parent.width; label: UiStrings.slint-backend; divider: false;
                                     label-reserve: backend-select.width + 28px;
                                     backend-select := SettingsSelect {
-                                        x: parent.width - self.width - 12px; y: 4px; width: 150px;
+                                        x: UiDirection.mx(parent.width, self.width, parent.width - self.width - 12px); y: 4px; width: 150px;
                                         accessible-label: UiStrings.slint-backend;
                                         accessible-description: UiStrings.slint-backend-hint;
                                         model: root.slint-backend-options;
@@ -3641,7 +3695,7 @@ export component MainWindow inherits Window {
                                 label: UiStrings.codec; enabled: !root.settings-session-active;
                                 label-reserve: codec-select.width + 28px;
                                 codec-select := SettingsSelect {
-                                    x: parent.width - self.width - 12px; y: 4px; width: 104px;
+                                    x: UiDirection.mx(parent.width, self.width, parent.width - self.width - 12px); y: 4px; width: 104px;
                                     enabled: !root.settings-session-active;
                                     model: ["H.264", "H.265", "AV1"];
                                     current-index <=> root.codec-index;
@@ -3687,7 +3741,7 @@ export component MainWindow inherits Window {
                             SettingsRow {
                                 label: GalleryStrings.texts[257]; label-reserve: mode-select.width + 28px;
                                 mode-select := SettingsSelect {
-                                    x: parent.width - self.width - 12px; y: 4px; width: 180px;
+                                    x: UiDirection.mx(parent.width, self.width, parent.width - self.width - 12px); y: 4px; width: 180px;
                                     accessible-label: GalleryStrings.texts[257]; enabled: root.network-mode-editable;
                                     model: [GalleryStrings.texts[258], GalleryStrings.texts[247], GalleryStrings.texts[259]];
                                     enabled-options: [!root.ip-only-saved || root.can-change-ip-only,
@@ -3699,7 +3753,7 @@ export component MainWindow inherits Window {
                             if !root.can-change-ip-only: Rectangle {
                                 height: 72px;
                                 Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                                    x: 12px; width: parent.width - 24px; height: 70px;
+                                    x: UiDirection.mx(parent.width, self.width, 12px); width: parent.width - 24px; height: 70px;
                                     color: WorkbenchStyle.muted-text; font-size: 11px; wrap: word-wrap;
                                     text: GalleryStrings.texts[249];
                                 }
@@ -3724,7 +3778,7 @@ export component MainWindow inherits Window {
                                 label-reserve: self-host-edit.width + 84px;
                                 checked <=> root.self-hosted-enabled; enabled: !root.settings-session-active && !root.ip-only-draft;
                                 self-host-edit := SettingsButton {
-                                    x: parent.width - self.width - 60px; y: 4px;
+                                    x: UiDirection.mx(parent.width, self.width, parent.width - self.width - 60px); y: 4px;
                                     width: self-host-edit-metrics.preferred-width + 24px; height: 28px;
                                     text: GalleryStrings.texts[118];
                                     enabled: !root.settings-session-active && !root.ip-only-draft;
@@ -3738,7 +3792,7 @@ export component MainWindow inherits Window {
                             SettingsRow {
                                 label: UiStrings.network-proxy; label-reserve: 208px;
                                 SettingsSelect {
-                                    x: parent.width - self.width - 12px; y: 4px; width: 180px;
+                                    x: UiDirection.mx(parent.width, self.width, parent.width - self.width - 12px); y: 4px; width: 180px;
                                     enabled: !root.settings-session-active && !root.ip-only-draft;
                                     model: root.legacy-proxy-available ? [UiStrings.proxy-off, UiStrings.proxy-system, UiStrings.proxy-manual, UiStrings.proxy-legacy] : [UiStrings.proxy-off, UiStrings.proxy-system, UiStrings.proxy-manual];
                                     current-index <=> root.proxy-mode-index;
@@ -3751,7 +3805,7 @@ export component MainWindow inherits Window {
                                 private property <bool> stacked: proxy-label.preferred-width + self.field-width + 36px > self.width;
                                 height: !self.visible ? 0px : self.stacked ? 72px : 36px;
                                 proxy-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                                    x: 12px; y: parent.stacked ? 6px : 0px;
+                                    x: UiDirection.mx(parent.width, self.width, 12px); y: parent.stacked ? 6px : 0px;
                                     width: parent.width - 24px - (parent.stacked ? 0px : parent.field-width + 12px);
                                     height: parent.stacked ? 22px : parent.height;
                                     text: UiStrings.proxy-address; font-size: 12px;
@@ -3762,13 +3816,13 @@ export component MainWindow inherits Window {
                                     text: "socks5://proxy:1080"; font-size: 12px;
                                 }
                                 if root.proxy-mode-index == 1: Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                                    x: parent.width - self.width - 12px; y: parent.stacked ? 32px : 4px;
+                                    x: UiDirection.mx(parent.width, self.width, parent.width - self.width - 12px); y: parent.stacked ? 32px : 4px;
                                     width: parent.stacked ? parent.width - 24px : parent.field-width; height: 28px;
                                     text: root.system-proxy-display; font-size: 12px;
                                     vertical-alignment: center; overflow: elide;
                                 }
                                 if root.proxy-mode-index != 1: RoundedLineEdit {
-                                    x: parent.width - self.width - 12px; y: parent.stacked ? 32px : 4px;
+                                    x: UiDirection.mx(parent.width, self.width, parent.width - self.width - 12px); y: parent.stacked ? 32px : 4px;
                                     width: parent.stacked ? parent.width - 24px : parent.field-width; height: 28px;
                                     tint-opacity: 0.25;
                                     text <=> root.signaling-proxy; enabled: parent.editable;
@@ -3777,26 +3831,26 @@ export component MainWindow inherits Window {
                             }
                             if root.proxy-mode-index == 2: SettingsRow {
                                 label: UiStrings.proxy-user; label-reserve: 180px;
-                                RoundedLineEdit { x: parent.width - 172px; y: 4px; width: 160px; height: 28px;
+                                RoundedLineEdit { x: UiDirection.mx(parent.width, self.width, parent.width - 172px); y: 4px; width: 160px; height: 28px;
                                     enabled: !root.settings-session-active && !root.ip-only-draft;
                                     text <=> root.proxy-username; }
                             }
                             if root.proxy-mode-index == 2: SettingsRow {
                                 label: UiStrings.proxy-password; label-reserve: 180px;
-                                RoundedLineEdit { x: parent.width - 172px; y: 4px; width: 160px; height: 28px;
+                                RoundedLineEdit { x: UiDirection.mx(parent.width, self.width, parent.width - 172px); y: 4px; width: 160px; height: 28px;
                                     enabled: !root.settings-session-active && !root.ip-only-draft;
                                     placeholder-text: root.proxy-has-password ? "••••••••" : "";
                                     input-type: InputType.password; text <=> root.proxy-password; }
                             }
                             if root.proxy-mode-index == 2 && root.proxy-username != "": Rectangle {
                                 height: 72px;
-                                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 12px; width: parent.width - 24px; height: parent.height;
+                                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: UiDirection.mx(parent.width, self.width, 12px); width: parent.width - 24px; height: parent.height;
                                     wrap: word-wrap; vertical-alignment: center; font-size: 12px;
                                     text: UiStrings.proxy-credential-hint; color: WorkbenchStyle.text; }
                             }
                             if root.proxy-mode-index != 0: SettingsRow {
                                 SettingsButton {
-                                    x: parent.width - self.width - 12px; y: 4px; height: 28px;
+                                    x: UiDirection.mx(parent.width, self.width, parent.width - self.width - 12px); y: 4px; height: 28px;
                                     width: self.label-width + 16px; text: UiStrings.proxy-check;
                                     enabled: !root.proxy-check-pending && !root.ip-only-draft;
                                     clicked => { root.check-proxy(); }
@@ -3804,7 +3858,7 @@ export component MainWindow inherits Window {
                             }
                             if root.proxy-check-result != "": Rectangle {
                                 height: 72px;
-                                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 12px; width: parent.width - 24px; height: parent.height;
+                                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: UiDirection.mx(parent.width, self.width, 12px); width: parent.width - 24px; height: parent.height;
                                     wrap: word-wrap; vertical-alignment: center; font-size: 12px;
                                     text: root.proxy-check-result; color: WorkbenchStyle.text; }
                             }
@@ -3827,7 +3881,7 @@ export component MainWindow inherits Window {
                                 label: UiStrings.receive-microphone;
                                 label-reserve: cable-setup.width + 24px;
                                 cable-setup := SettingsButton {
-                                    x: parent.width - self.width - 12px; y: 4px;
+                                    x: UiDirection.mx(parent.width, self.width, parent.width - self.width - 12px); y: 4px;
                                     width: max(104px, self.label-width); height: 28px;
                                     text: root.vb-cable-action;
                                     enabled: root.vb-cable-action-enabled;
@@ -3839,7 +3893,7 @@ export component MainWindow inherits Window {
                                 label: UiStrings.privacy-mode;
                                 label-reserve: privacy-select.width + 28px;
                                 privacy-select := SettingsSelect {
-                                    x: parent.width - self.width - 12px; y: 4px; width: 228px;
+                                    x: UiDirection.mx(parent.width, self.width, parent.width - self.width - 12px); y: 4px; width: 228px;
                                     accessible-label: UiStrings.privacy-mode;
                                     model: root.privacy-mode-options;
                                     enabled-options: root.privacy-modes-enabled;
@@ -3852,7 +3906,7 @@ export component MainWindow inherits Window {
                             SettingsRow {
                                 label: TrustStrings.title; divider: root.mac-permission-settings-visible || root.portable-service-settings-visible;
                                 SettingsButton {
-                                    x: parent.width - self.width - 12px; y: 4px;
+                                    x: UiDirection.mx(parent.width, self.width, parent.width - self.width - 12px); y: 4px;
                                     width: max(104px, self.label-width); height: 28px;
                                     text: TrustStrings.manage;
                                     clicked => { root.trusted-devices-open = true; root.trust-action("open", "", ""); }
@@ -3862,7 +3916,7 @@ export component MainWindow inherits Window {
                                 label: UiStrings.system-permissions; divider: false;
                                 label-reserve: permissions-button.width + 24px;
                                 permissions-button := SettingsButton {
-                                    x: parent.width - self.width - 12px; y: 4px;
+                                    x: UiDirection.mx(parent.width, self.width, parent.width - self.width - 12px); y: 4px;
                                     width: max(104px, self.label-width); height: 28px;
                                     text: UiStrings.manage-system-permissions;
                                     clicked => { root.open-permissions(); }
@@ -3872,7 +3926,7 @@ export component MainWindow inherits Window {
                                 label: UiStrings.service-settings-label; divider: false;
                                 label-reserve: service-button.width + 24px;
                                 service-button := SettingsButton {
-                                    x: parent.width - self.width - 12px; y: 4px;
+                                    x: UiDirection.mx(parent.width, self.width, parent.width - self.width - 12px); y: 4px;
                                     width: max(104px, self.label-width); height: 28px;
                                     text: root.portable-service-installed || root.portable-service-needs-repair
                                         ? UiStrings.repair-service : UiStrings.install-service;
@@ -3886,7 +3940,7 @@ export component MainWindow inherits Window {
                             SettingsToggleRow { label: UiStrings.save-remote-previews; checked <=> root.save-remote-previews; }
                             SettingsRow {
                                 label: UiStrings.file-save-path; enabled: !root.settings-session-active; divider: false;
-                                SettingsButton { x: parent.width - 116px; y: 4px; width: 104px; height: 28px; text: root.file-save-path == "" ? UiStrings.default-desktop : root.file-save-path; enabled: !root.settings-session-active; clicked => { root.browse-save-path(); } }
+                                SettingsButton { x: UiDirection.mx(parent.width, self.width, parent.width - 116px); y: 4px; width: 104px; height: 28px; text: root.file-save-path == "" ? UiStrings.default-desktop : root.file-save-path; enabled: !root.settings-session-active; clicked => { root.browse-save-path(); } }
                             }
                         }
                         SettingsGroup {
@@ -3954,7 +4008,7 @@ export component MainWindow inherits Window {
                 background: #24324a;
                 border-radius: UiRadius.control; z: 20;
                 settings-toggle-hint-text := Text {
-                    x: 10px; y: 6px;
+                    x: UiDirection.mx(parent.width, self.width, 10px); y: 6px;
                     width: parent.width - 20px; height: parent.height - 12px;
                     text: root.settings-toggle-hint;
                     font-size: 12px; font-weight: 400; color: white; wrap: word-wrap;
@@ -3968,18 +4022,18 @@ export component MainWindow inherits Window {
         background: #15223835; z: 49;
         TouchArea { clicked => { focus-sink.focus(); } }
         DialogSurface {
-            x: (parent.width - self.width) / 2; y: (parent.height - self.height) / 2;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2); y: (parent.height - self.height) / 2;
             width: min(460px, parent.width - 32px);
             height: min(380px, parent.height - 24px);
             background: #f8fafc; outline-color: UiSurface.edge;
             TouchArea { clicked => { focus-sink.focus(); } }
             Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                x: 24px; y: 18px; width: parent.width - 48px; height: 26px;
+                x: UiDirection.mx(parent.width, self.width, 24px); y: 18px; width: parent.width - 48px; height: 26px;
                 text: GalleryStrings.texts[124];
                 font-size: 18px; font-weight: 600; color: WorkbenchStyle.text;
             }
             ScrollView {
-                x: 24px; y: 58px; width: parent.width - 48px; height: parent.height - 120px;
+                x: UiDirection.mx(parent.width, self.width, 24px); y: 58px; width: parent.width - 48px; height: parent.height - 120px;
                 content-width: self.visible-width;
                 horizontal-scrollbar-policy: always-off;
                 content-height: guide-content.preferred-height;
@@ -3999,13 +4053,13 @@ export component MainWindow inherits Window {
                 }
             }
             SettingsButton {
-                x: 24px; y: parent.height - 48px; width: max(112px, self.label-width);
+                x: UiDirection.mx(parent.width, self.width, 24px); y: parent.height - 48px; width: max(112px, self.label-width);
                 text: GalleryStrings.texts[129];
                 enabled: root.autostart-status != AutostartStatus.checking;
                 clicked => { root.refresh-autostart-status(); }
             }
             SettingsButton {
-                x: parent.width - 116px; y: parent.height - 48px; width: 92px; primary: true;
+                x: UiDirection.mx(parent.width, self.width, parent.width - 116px); y: parent.height - 48px; width: 92px; primary: true;
                 text: UiStrings.ok; clicked => { root.autostart-guide-open = false; }
             }
         }
@@ -4030,38 +4084,38 @@ export component MainWindow inherits Window {
         z: 49;
         TouchArea { clicked => { focus-sink.focus(); } }
         DialogSurface {
-            x: (parent.width - self.width) / 2;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
             y: (parent.height - self.height) / 2;
             width: min(parent.width - 32px, max(360px, self-host-title.preferred-width + 36px));
             height: root.self-host-settings-error == "" ? 266px : 322px;
             border-radius: UiRadius.surface; outline-color: UiSurface.edge; background: #f8fafc;
             TouchArea { clicked => { focus-sink.focus(); } }
             self-host-title := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                x: 18px; y: 18px; width: parent.width - 36px; height: 24px;
+                x: UiDirection.mx(parent.width, self.width, 18px); y: 18px; width: parent.width - 36px; height: 24px;
                 text: UiStrings.self-hosted-settings; font-size: 16px; font-weight: 600; color: #22324a;
                 overflow: elide;
             }
-            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 18px; y: 56px; width: parent.width - 36px; height: 20px; text: UiStrings.server-host; color: #34445a; font-size: 12px; overflow: elide; vertical-alignment: center; }
+            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: UiDirection.mx(parent.width, self.width, 18px); y: 56px; width: parent.width - 36px; height: 20px; text: UiStrings.server-host; color: #34445a; font-size: 12px; overflow: elide; vertical-alignment: center; }
             RoundedLineEdit {
-                x: 18px; y: 80px; width: parent.width - 36px; height: 30px;
+                x: UiDirection.mx(parent.width, self.width, 18px); y: 80px; width: parent.width - 36px; height: 30px;
                 surrounding-background: #f8fafc;
                 normal-outline-color: UiSurface.edge;
                 text <=> root.server-host;
             }
-            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 18px; y: 120px; width: parent.width - 36px; height: 20px; text: UiStrings.server-port; color: #34445a; font-size: 12px; overflow: elide; vertical-alignment: center; }
+            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: UiDirection.mx(parent.width, self.width, 18px); y: 120px; width: parent.width - 36px; height: 20px; text: UiStrings.server-port; color: #34445a; font-size: 12px; overflow: elide; vertical-alignment: center; }
             RoundedLineEdit {
-                x: 18px; y: 144px; width: parent.width - 36px; height: 30px;
+                x: UiDirection.mx(parent.width, self.width, 18px); y: 144px; width: parent.width - 36px; height: 30px;
                 surrounding-background: #f8fafc;
                 normal-outline-color: UiSurface.edge;
                 text <=> root.server-port; input-type: InputType.number;
             }
             if root.self-host-settings-error != "": Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
-                x: 18px; y: 186px; width: parent.width - 36px; height: 48px;
+                x: UiDirection.mx(parent.width, self.width, 18px); y: 186px; width: parent.width - 36px; height: 48px;
                 text: root.self-host-settings-error; color: #c53e3e; font-size: 11px; wrap: word-wrap;
             }
-            SurfaceSeparator { x: 18px; y: parent.height - 66px; width: parent.width - 36px; height: 1px; outline-color: UiSurface.separator; }
-            SettingsButton { x: parent.width - 114px; y: parent.height - 50px; width: 92px; primary: true; text: UiStrings.ok; clicked => { if root.save-self-hosted-settings() { root.self-host-settings-open = false; } } }
-            SettingsButton { x: parent.width - 124px - self.width; y: parent.height - 50px; width: max(80px, self.label-width); text: UiStrings.cancel; clicked => { root.cancel-self-hosted-settings(); root.self-host-settings-open = false; } }
+            SurfaceSeparator { x: UiDirection.mx(parent.width, self.width, 18px); y: parent.height - 66px; width: parent.width - 36px; height: 1px; outline-color: UiSurface.separator; }
+            SettingsButton { x: UiDirection.mx(parent.width, self.width, parent.width - 114px); y: parent.height - 50px; width: 92px; primary: true; text: UiStrings.ok; clicked => { if root.save-self-hosted-settings() { root.self-host-settings-open = false; } } }
+            SettingsButton { x: UiDirection.mx(parent.width, self.width, parent.width - 124px - self.width); y: parent.height - 50px; width: max(80px, self.label-width); text: UiStrings.cancel; clicked => { root.cancel-self-hosted-settings(); root.self-host-settings-open = false; } }
         }
     }
 
@@ -4070,7 +4124,7 @@ export component MainWindow inherits Window {
         z: 38;
         TouchArea { clicked => { focus-sink.focus(); } }
         SettingsDialog {
-            x: (parent.width - self.width) / 2;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
             y: (parent.height - self.height) / 2;
             width: min(480px, parent.width - 40px);
             height: min(416px, parent.height - 32px);
@@ -4079,7 +4133,7 @@ export component MainWindow inherits Window {
             close-label: MessageStrings.close;
             close => { root.dismiss-release-welcome(); }
             VerticalLayout {
-                x: 24px; y: parent.content-top;
+                x: UiDirection.mx(parent.width, self.width, 24px); y: parent.content-top;
                 width: parent.width - 48px; height: parent.height - self.y - 20px;
                 padding: 0px; spacing: 12px;
                 FlatSurface {
@@ -4088,7 +4142,7 @@ export component MainWindow inherits Window {
                     outline-color: UiSurface.edge;
                     border-radius: UiRadius.control;
                     notes-scroll := ScrollView {
-                        x: 12px; y: 10px;
+                        x: UiDirection.mx(parent.width, self.width, 12px); y: 10px;
                         width: parent.width - 24px; height: parent.height - 20px;
                         content-width: self.visible-width;
                         content-height: highlights.preferred-height;
@@ -4139,7 +4193,7 @@ export component MainWindow inherits Window {
         z: 46;
         TouchArea { clicked => { focus-sink.focus(); } }
         if root.about-page != AboutPage.overview: AboutPanel {
-            x: (parent.width - self.width) / 2;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
             y: (parent.height - self.height) / 2;
             width: parent.dialog-width;
             min-height: 0px; max-height: parent.height - 32px;
@@ -4155,7 +4209,7 @@ export component MainWindow inherits Window {
             open-link(url) => { root.open-about-link(url); }
         }
         if root.about-page == AboutPage.overview: SettingsDialog {
-            x: (parent.width - self.width) / 2;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
             y: (parent.height - self.height) / 2;
             width: parent.dialog-width;
             // The overlay excludes any custom titlebar on every platform.
@@ -4169,7 +4223,7 @@ export component MainWindow inherits Window {
             // Preserve section spacing and keep actions visible when longer
             // translations need scrolling inside a small window.
             about-scroll := ScrollView {
-                x: 24px; y: parent.content-top;
+                x: UiDirection.mx(parent.width, self.width, 24px); y: parent.content-top;
                 width: parent.width - 48px + 22px;
                 height: about-footer.y - self.y - 16px;
                 content-width: self.visible-width;
@@ -4189,7 +4243,7 @@ export component MainWindow inherits Window {
                         border-radius: UiRadius.surface;
                         outline-color: UiSurface.edge;
                         product-info := HorizontalLayout {
-                            x: 12px; y: 8px; width: parent.width - 24px;
+                            x: UiDirection.mx(parent.width, self.width, 12px); y: 8px; width: parent.width - 24px;
                             height: self.preferred-height; spacing: 10px;
                             Image {
                                 width: 32px; height: 32px;
@@ -4213,7 +4267,7 @@ export component MainWindow inherits Window {
                         border-radius: UiRadius.control;
                         outline-color: UiSurface.edge;
                         update-summary := VerticalLayout {
-                            x: 12px; y: 12px; width: parent.width - 24px;
+                            x: UiDirection.mx(parent.width, self.width, 12px); y: 12px; width: parent.width - 24px;
                             height: self.preferred-height;
                             padding: 0px; spacing: 10px;
                             if root.update-available: HorizontalLayout {
@@ -4289,7 +4343,7 @@ export component MainWindow inherits Window {
                 }
             }
             about-footer := VerticalLayout {
-                x: 24px; y: parent.height - self.height - 24px;
+                x: UiDirection.mx(parent.width, self.width, 24px); y: parent.height - self.height - 24px;
                 width: parent.width - 48px; height: self.preferred-height;
                 spacing: 16px;
                 SurfaceSeparator { height: 1px; outline-color: UiSurface.separator; }
@@ -4330,7 +4384,7 @@ export component MainWindow inherits Window {
         z: 47;
         TouchArea { clicked => { focus-sink.focus(); } }
         DialogSurface {
-            x: (parent.width - self.width) / 2;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
             y: (parent.height - self.height) / 2;
             width: min(480px, parent.width - 40px);
             // Use the same content area for sizing and centering the dialog.
@@ -4396,7 +4450,7 @@ export component MainWindow inherits Window {
                         // Inset the viewport so text and the scrollbar stay clear
                         // of the rounded frame, including at either scroll limit.
                         update-notes-scroll := ScrollView {
-                            x: 12px;
+                            x: UiDirection.mx(parent.width, self.width, 12px);
                             y: 12px;
                             width: parent.width - 24px;
                             height: parent.height - 24px;
@@ -4509,7 +4563,7 @@ export component MainWindow inherits Window {
                 }
             }
             DialogSurface {
-                x: (parent.width - self.width) / 2;
+                x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
                 y: (parent.height - self.height) / 2;
                 width: min(440px, parent.width - 40px);
                 height: update-confirm-content.preferred-height;
@@ -4563,7 +4617,7 @@ export component MainWindow inherits Window {
         z: 50;
         TouchArea { clicked => { focus-sink.focus(); } }
         DialogSurface {
-            x: (parent.width - self.width) / 2;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
             y: (parent.height - self.height) / 2;
             width: 512px;
             height: wayland-notice-content.preferred-height;
@@ -4659,7 +4713,7 @@ export component MainWindow inherits Window {
         z: 50;
         TouchArea { clicked => { focus-sink.focus(); } }
         ServicePromptDialog {
-            x: (parent.width - self.width) / 2;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
             y: (parent.height - self.height) / 2;
             width: min(480px, parent.width - 32px);
             available-height: parent.height - 32px;
@@ -4687,7 +4741,7 @@ export component MainWindow inherits Window {
         z: 51;
         TouchArea { clicked => { focus-sink.focus(); } }
         ServicePromptDialog {
-            x: (parent.width - self.width) / 2;
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
             y: (parent.height - self.height) / 2;
             width: min(440px, parent.width - 32px);
             available-height: parent.height - 32px;
@@ -4753,7 +4807,7 @@ export component MainWindow inherits Window {
                 }
             }
             DialogSurface {
-                x: (parent.width - self.width) / 2;
+                x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
                 y: (parent.height - self.height) / 2;
                 width: min(root.compact-language ? 270px : 320px, parent.width - 40px);
                 // Let short messages stay compact; longer translations grow

@@ -1,10 +1,14 @@
 {
+  "fa": [
+    "تازه‌های BanDesk 1.0.0",
+    "نخستین نسخهٔ BanDesk، بر پایهٔ CrossDesk 1.7.10.",
+    "رابط کاربری فارسی و راست‌به‌چپ با قلم وزیرمتن.",
+    "اتصال و رله از طریق سرور اختصاصی remotedesk.bans.ir."
+  ],
   "en-US": [
-    "What’s New in 1.7.10",
-    "Desktop hosts can issue temporary password invitations with an expiry and a connection limit. Device ID invitations require a compatible signaling server.",
-    "Drag files and folders out of a remote session to your computer or into a remote folder. Update both desktop clients to use two-way drag and drop. Large LAN transfers are faster.",
-    "Start a view-only session from a recent device. Desktop clients remember quality and frame rate per device, and detached monitor windows can go fullscreen independently.",
-    "On phones and tablets, scroll with two fingers or pan a zoomed view with three. Pin the virtual mouse pointer and move the desktop underneath to click small targets.",
-    "Fixed stale clipboard text after reconnecting or switching devices, frozen dual-monitor streams, and displays failing to recover after privacy mode on Windows and macOS."
+    "What's New in BanDesk 1.0.0",
+    "First BanDesk release, based on CrossDesk 1.7.10.",
+    "Persian right-to-left interface with the Vazirmatn font.",
+    "Connects and relays through the dedicated remotedesk.bans.ir server."
   ]
 }

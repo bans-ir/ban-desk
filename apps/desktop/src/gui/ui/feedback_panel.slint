@@ -4,6 +4,7 @@ import { AboutNavigationGroup, AboutNavigationRow, AboutRowSeparator } from "abo
 import { SurfaceSeparator, UiSurface } from "ui_surface.slint";
 import { UiRadius } from "ui_radius.slint";
 import { WorkbenchStyle } from "workbench_controls.slint";
+import { UiDirection } from "ui_direction.slint";
 
 export global FeedbackStrings {
     in-out property <string> title: "Feedback & suggestions";
@@ -59,7 +60,7 @@ export component FeedbackPanel inherits SettingsDialog {
                     clicked => { root.export-logs(); }
                 }
             }
-            Text {
+            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 text: FeedbackStrings.attachment-hint;
                 color: WorkbenchStyle.muted;
                 font-size: 12px; wrap: word-wrap;
@@ -71,13 +72,13 @@ export component FeedbackPanel inherits SettingsDialog {
                 result := VerticalLayout {
                     x: 12px; y: 12px; width: parent.width - 24px;
                     height: self.preferred-height; padding: 0px; spacing: 6px;
-                    Text {
+                    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         text: root.status;
                         color: root.succeeded ? WorkbenchStyle.success : #b3261e;
                         font-size: 12px; wrap: word-wrap;
                         accessible-role: text;
                     }
-                    if root.saved-path != "": Text {
+                    if root.saved-path != "": Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         text: root.saved-path; color: WorkbenchStyle.muted;
                         font-size: 11px; wrap: char-wrap;
                     }

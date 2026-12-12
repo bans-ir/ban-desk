@@ -5,6 +5,7 @@ import "../assets/fonts/Vazirmatn-FD-Regular.ttf";
 import "../assets/fonts/Vazirmatn-FD-Medium.ttf";
 import "../assets/fonts/Vazirmatn-FD-SemiBold.ttf";
 import "../assets/fonts/Vazirmatn-FD-Bold.ttf";
+import { UiDirection } from "ui_direction.slint";
 
 // One quiet, receiving-side card for the whole clipboard selection.
 export component ClipboardFileNotification inherits Window {
@@ -44,12 +45,12 @@ export component ClipboardFileNotification inherits Window {
                 horizontal-alignment: center; vertical-alignment: center;
             }
         }
-        Text {
+        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
             x: 56px; y: 14px; width: parent.width - 100px; height: 19px;
             text: root.heading; color: WorkbenchStyle.text;
             font-size: 13px; font-weight: 600; overflow: elide; vertical-alignment: center;
         }
-        Text {
+        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
             x: root.unavailable ? 16px : 56px;
             y: root.unavailable ? 48px : 35px;
             width: parent.width - (root.unavailable ? 32px : 74px);
@@ -81,7 +82,7 @@ export component ClipboardFileNotification inherits Window {
                 animate width { duration: 120ms; }
             }
         }
-        Text {
+        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
             x: 16px; y: 80px; width: parent.width - (root.unavailable ? 32px : 82px);
             height: root.unavailable ? 28px : 16px;
             text: root.summary; color: WorkbenchStyle.muted;
@@ -92,7 +93,7 @@ export component ClipboardFileNotification inherits Window {
             x: parent.width - 64px; y: 80px; width: 48px; height: 16px;
             text: root.active || root.completed ? round(root.progress * 100) + "%" : "";
             color: root.tone; font-size: 11px; font-weight: 600;
-            horizontal-alignment: right; vertical-alignment: center;
+            horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.left : TextHorizontalAlignment.right; vertical-alignment: center;
         }
     }
 }

@@ -1,5 +1,6 @@
 import { AboutNavigationRow, AboutStrings } from "about_panel.slint";
 import { WorkbenchStyle } from "workbench_controls.slint";
+import { UiDirection } from "ui_direction.slint";
 
 export struct Sponsor {
     name: string,
@@ -10,14 +11,14 @@ export struct Sponsor {
 export global SponsorDirectory {
     in-out property <[Sponsor]> special: [
         {
-            name: "HuaLongAI 华龙算力",
-            logo: @image-url("icons/sponsors/hualongai.png"),
-            url: "https://crossdesk.hualong-ai.com/",
+            name: "بان ERP",
+            logo: @image-url("icons/sponsors/bans.png"),
+            url: "https://bans.ir/",
         },
         {
-            name: "ZhenAPI.AI 真API",
-            logo: @image-url("icons/sponsors/zhenapi.png"),
-            url: "https://zhenapi.ai/p/crossdesk",
+            name: "عددسافت",
+            logo: @image-url("icons/sponsors/adadsoft.png"),
+            url: "https://adadsoft.ir/",
         },
     ];
 }
@@ -43,7 +44,7 @@ export component SpecialSponsorStrip inherits VerticalLayout {
         }
     }
 
-    Text {
+    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
         text: AboutStrings.special-sponsors;
         color: WorkbenchStyle.text; font-size: 12px; font-weight: 600;
         wrap: word-wrap;
@@ -56,7 +57,10 @@ export component SpecialSponsorStrip inherits VerticalLayout {
                 x: -root.offset; y: 0px;
                 width: max(root.width, self.min-width); height: parent.height;
                 padding: 0px; spacing: 8px;
-                for sponsor in SponsorDirectory.special: AboutNavigationRow {
+                // RTL reads right to left: show the first sponsor on the right.
+                for sponsor in (UiDirection.rtl && SponsorDirectory.special.length == 2
+                        ? [SponsorDirectory.special[1], SponsorDirectory.special[0]]
+                        : SponsorDirectory.special): AboutNavigationRow {
                     width: SponsorDirectory.special.length == 1 ? root.width : (root.width - cards.spacing) / 2;
                     title: sponsor.name;
                     logo: sponsor.logo;

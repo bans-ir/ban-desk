@@ -2,6 +2,7 @@ import { SurfaceSeparator, FlatSurface, UiSurface } from "ui_surface.slint";
 import { UiRadius } from "ui_radius.slint";
 import { CompactButton, FontAwesomeIcons, ControlStyle } from "common.slint";
 import { WorkbenchTooltip } from "workbench_controls.slint";
+import { UiDirection } from "ui_direction.slint";
 
 export struct GalleryMenuItem { label: string, enabled: bool, disabled-reason: string }
 
@@ -147,7 +148,7 @@ export component GalleryMenuButton inherits Rectangle {
                         font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: root.compact-menu ? 10px : 11px;
                         horizontal-alignment: center; vertical-alignment: center;
                     }
-                    Text {
+                    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         x: parent.has-icon ? (root.compact-menu ? 28px : 34px) : 10px;
                         width: parent.width - self.x - 10px; height: parent.height;
                         text: item.label; color: parent.foreground;

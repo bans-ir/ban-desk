@@ -5,6 +5,7 @@ import { IconButton, FontAwesomeIcons, ControlStyle } from "common.slint";
 import { SettingsDialog, SettingsButton } from "settings_controls.slint";
 import { WorkbenchStyle } from "workbench_controls.slint";
 import "../assets/fonts/message_spacing.ttf";
+import { UiDirection } from "ui_direction.slint";
 
 export struct AnnouncementItem {
     id: string,
@@ -86,7 +87,7 @@ export component MessagePanel inherits SettingsDialog {
         height: root.notice-text == "" ? 0px : notice-label.preferred-height + 20px;
         visible: root.notice-text != "";
         border-radius: UiRadius.control; background: #fef2f2;
-        notice-label := Text {
+        notice-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
             x: 10px; y: 10px; width: parent.width - 20px;
             height: self.preferred-height;
             text: root.notice-text; font-size: 12px; wrap: word-wrap; color: #b3261e;
@@ -122,7 +123,7 @@ export component MessagePanel inherits SettingsDialog {
                             : entry-touch.has-hover ? WorkbenchStyle.hover-surface : WorkbenchStyle.surface;
                         border-radius: UiRadius.control;
                         outline-color: root.selected-id == item.id ? UiSurface.focus : UiSurface.edge;
-                        Text {
+                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                             x: 10px; y: 9px; width: parent.width - 30px; height: 20px;
                             text: item.title; overflow: elide; font-size: 13px;
                             font-weight: item.read ? 400 : 600;
@@ -134,7 +135,7 @@ export component MessagePanel inherits SettingsDialog {
                             border-radius: 3px; background: WorkbenchStyle.accent;
                             accessible-role: none;
                         }
-                        Text {
+                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                             x: 10px; y: 35px; width: parent.width - 20px; height: 18px;
                             text: item.date; color: WorkbenchStyle.muted; font-size: 11px;
                             overflow: elide; vertical-alignment: center;
@@ -187,11 +188,11 @@ export component MessagePanel inherits SettingsDialog {
                             x: 0px; y: 0px;
                             width: parent.width - 40px; height: self.preferred-height;
                             padding: 0px; spacing: 6px;
-                            Text {
+                            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                 vertical-stretch: 0; text: root.selected-title; wrap: word-wrap;
                                 font-size: 16px; font-weight: 600; color: WorkbenchStyle.text;
                             }
-                            Text {
+                            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                 vertical-stretch: 0; text: root.selected-date;
                                 accessible-label: root.selected-date + " · " + (root.selected-read ? MessageStrings.read : MessageStrings.unread);
                                 color: WorkbenchStyle.muted; font-size: 11px; wrap: word-wrap;
@@ -250,7 +251,7 @@ export component MessagePanel inherits SettingsDialog {
                 x: 24px; y: parent.content-top; width: parent.width - 48px;
                 height: self.preferred-height;
                 padding: 0px; spacing: 24px;
-                Text { text: MessageStrings.delete-confirmation; font-size: 13px; color: WorkbenchStyle.text; wrap: word-wrap; }
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: MessageStrings.delete-confirmation; font-size: 13px; color: WorkbenchStyle.text; wrap: word-wrap; }
                 HorizontalLayout {
                     alignment: end; spacing: 8px;
                     cancel-delete-button := SettingsButton {

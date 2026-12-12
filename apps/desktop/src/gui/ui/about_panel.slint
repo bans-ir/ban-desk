@@ -6,6 +6,7 @@ import { UiRadius } from "ui_radius.slint";
 import { GalleryStrings } from "device_strings.slint";
 import { FontAwesomeIcons, ControlStyle } from "common.slint";
 import "../assets/fonts/message_spacing.ttf";
+import { UiDirection } from "ui_direction.slint";
 
 export enum AboutPage { overview, components, component, document, source }
 export struct AboutDocument { title: string, text: string }
@@ -73,13 +74,13 @@ export component AboutNavigationRow inherits FlatSurface {
     accessible-enabled: root.enabled;
     accessible-action-default => { if root.enabled { root.clicked(); } }
     if root.has-logo: Image {
-        x: 10px; y: (parent.height - self.height) / 2;
+        x: UiDirection.mx(parent.width, self.width, 10px); y: (parent.height - self.height) / 2;
         width: 36px; height: self.width;
         source: root.logo; image-fit: contain;
         accessible-role: none;
     }
     if !root.has-logo && root.icon != "": Rectangle {
-        x: 12px; y: (parent.height - self.height) / 2;
+        x: UiDirection.mx(parent.width, self.width, 12px); y: (parent.height - self.height) / 2;
         width: 28px; height: 28px;
         border-radius: UiRadius.control;
         background: ControlStyle.surface;
@@ -91,25 +92,26 @@ export component AboutNavigationRow inherits FlatSurface {
         }
     }
     labels := VerticalLayout {
-        x: root.has-logo ? 54px : root.icon != "" ? 52px : 14px;
+        x: UiDirection.mx(parent.width, self.width, root.has-logo ? 54px : root.icon != "" ? 52px : 14px);
         y: (parent.height - self.height) / 2;
-        width: parent.width - self.x - 36px - (root.detail != "" ? detail-label.width + 12px : 0px);
+        width: parent.width - (root.has-logo ? 54px : root.icon != "" ? 52px : 14px) - 36px - (root.detail != "" ? detail-label.width + 12px : 0px);
         height: self.preferred-height; spacing: 4px;
-        Text { text: root.title; color: WorkbenchStyle.text; font-size: 13px; wrap: word-wrap; }
-        if root.subtitle != "": Text {
+        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: root.title; color: WorkbenchStyle.text; font-size: 13px; wrap: word-wrap; }
+        if root.subtitle != "": Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
             text: root.subtitle; color: WorkbenchStyle.muted; font-size: 11px; wrap: word-wrap;
         }
     }
-    detail-label := Text {
-        x: parent.width - self.width - 36px; height: parent.height;
+    detail-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
+        x: UiDirection.mx(parent.width, self.width, parent.width - self.width - 36px); height: parent.height;
         width: min(100px, self.preferred-width);
         text: root.detail; color: WorkbenchStyle.muted; font-size: 11px;
         vertical-alignment: center; overflow: elide;
         accessible-role: none;
     }
     Text {
-        x: parent.width - 30px; width: 18px; height: parent.height;
-        text: root.external ? FontAwesomeIcons.arrow-up-right-from-square : FontAwesomeIcons.angle-right;
+        x: UiDirection.mx(parent.width, self.width, parent.width - 30px); width: 18px; height: parent.height;
+        text: root.external ? FontAwesomeIcons.arrow-up-right-from-square
+            : UiDirection.rtl ? FontAwesomeIcons.angle-left : FontAwesomeIcons.angle-right;
         font-family: "Font Awesome 6 Free"; font-weight: 900;
         color: touch.has-hover ? WorkbenchStyle.accent : WorkbenchStyle.muted;
         font-size: 11px; vertical-alignment: center; horizontal-alignment: center;
@@ -148,7 +150,7 @@ export component AboutPanel inherits SettingsDialog {
             padding: 0px; padding-right: 22px; spacing: 10px;
             if root.page == AboutPage.components: VerticalLayout {
                 padding: 0px; spacing: 10px;
-                Text {
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     text: GalleryStrings.texts[136];
                     color: WorkbenchStyle.muted; font-size: 12px; wrap: word-wrap;
                 }
@@ -158,13 +160,13 @@ export component AboutPanel inherits SettingsDialog {
                     notice := VerticalLayout {
                         x: 16px; y: 16px; width: parent.width - 32px;
                         height: self.preferred-height; spacing: 12px;
-                        Text { text: GalleryStrings.texts[137]; color: WorkbenchStyle.text; font-size: 14px; font-weight: 600; }
-                        Text {
+                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: GalleryStrings.texts[137]; color: WorkbenchStyle.text; font-size: 14px; font-weight: 600; }
+                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                             text: GalleryStrings.texts[138];
                             color: WorkbenchStyle.muted; font-size: 13px; wrap: word-wrap;
                             font-family: "CrossDesk Message Spacing";
                         }
-                        Text {
+                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                             text: "(c) Copyright 2009 - 2012 INRIA - All rights reserved";
                             color: WorkbenchStyle.muted; font-size: 11px; wrap: word-wrap;
                             font-family: "CrossDesk Message Spacing";
@@ -186,24 +188,24 @@ export component AboutPanel inherits SettingsDialog {
             }
             if root.page == AboutPage.component: VerticalLayout {
                 padding: 0px; spacing: 12px;
-                Text { text: root.selected.version + " · " + root.selected.license; color: WorkbenchStyle.muted; font-size: 12px; wrap: word-wrap; }
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: root.selected.version + " · " + root.selected.license; color: WorkbenchStyle.muted; font-size: 12px; wrap: word-wrap; }
                 AboutNavigationRow {
                     title: AboutStrings.view-source; external: true;
                     clicked => { root.open-link(root.selected.source-url); }
                 }
-                Text { text: AboutStrings.notices; color: WorkbenchStyle.text; font-size: 13px; font-weight: 600; }
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: AboutStrings.notices; color: WorkbenchStyle.text; font-size: 13px; font-weight: 600; }
                 for document[index] in root.selected.documents: AboutNavigationRow {
                     title: document.title;
                     clicked => { root.document-index = index; root.page = AboutPage.document; }
                 }
-                if root.selected.documents.length == 0: Text {
+                if root.selected.documents.length == 0: Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     text: GalleryStrings.texts[140];
                     color: WorkbenchStyle.muted; font-size: 12px; wrap: word-wrap;
                 }
             }
             if root.page == AboutPage.source: VerticalLayout {
                 padding: 0px; spacing: 12px;
-                Text {
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     text: root.revision != "" ? GalleryStrings.texts[141] + root.revision
                         : GalleryStrings.texts[142];
                     color: WorkbenchStyle.text; font-size: 13px; wrap: word-wrap;
@@ -223,7 +225,7 @@ export component AboutPanel inherits SettingsDialog {
     if root.page == AboutPage.document: VerticalLayout {
         x: 24px; y: root.content-top; width: parent.width - 48px;
         height: footer.y - self.y - 16px; spacing: 12px;
-        Text { text: root.selected.documents[root.document-index].title; color: WorkbenchStyle.text; font-size: 13px; font-weight: 600; wrap: word-wrap; }
+        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: root.selected.documents[root.document-index].title; color: WorkbenchStyle.text; font-size: 13px; font-weight: 600; wrap: word-wrap; }
         TextEdit {
             text: root.selected.documents[root.document-index].text;
             read-only: true; wrap: word-wrap; font-size: 14px;

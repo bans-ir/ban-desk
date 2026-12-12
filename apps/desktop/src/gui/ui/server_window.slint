@@ -6,6 +6,7 @@ import "../assets/fonts/Vazirmatn-FD-Regular.ttf";
 import "../assets/fonts/Vazirmatn-FD-Medium.ttf";
 import "../assets/fonts/Vazirmatn-FD-SemiBold.ttf";
 import "../assets/fonts/Vazirmatn-FD-Bold.ttf";
+import { UiDirection } from "ui_direction.slint";
 
 export struct ControllerEntry {
     remote-id: string,
@@ -48,7 +49,7 @@ component SessionButton inherits FlatSurface {
     accessible-role: button;
     accessible-label: label.text;
     accessible-action-default => { if root.enabled { root.pointer-feedback = false; root.clicked(); } }
-    other-label := Text {
+    other-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
         visible: false; accessible-role: none;
         text: root.show-alternate ? root.text : root.alternate-text;
         font-size: label.font-size;
@@ -129,7 +130,7 @@ export component ServerPanel inherits Rectangle {
             background: white; outline-color: UiSurface.edge;
             border-radius: root.border-radius;
             TouchArea { }
-            Text {
+            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 x: 10px; y: 10px; width: parent.width - 20px; height: 24px;
                 text: ServerStrings.heading + (root.controllers.length > 1 ? " · " + root.controllers.length : "");
                 color: #24272d; font-size: 13px; font-weight: 500; vertical-alignment: center; overflow: elide;
@@ -152,7 +153,7 @@ export component ServerPanel inherits Rectangle {
                             border-radius: 7px; outline-color: index == root.selected-controller ? UiSurface.focus : UiSurface.edge;
                             if index == root.selected-controller: Rectangle { x: 3px; y: 3px; width: 7px; height: 7px; border-radius: 4px; background: #2463c7; }
                         }
-                        name := Text {
+                        name := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                             x: root.controllers.length > 1 ? 23px : 0px; width: parent.width - self.x - 4px;
                             height: parent.height; text: controller.display-name; color: #24272d;
                             font-size: 13px; vertical-alignment: center; overflow: elide;
@@ -183,7 +184,7 @@ export component ServerPanel inherits Rectangle {
                         accessible-action-default => { root.selected-controller = index; root.controller-selected(index); }
 
                     }
-                    status := Text {
+                    status := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         visible: root.controllers.length == 1;
                         x: parent.width - self.preferred-width; height: parent.height;
                         text: ServerStrings.connected; color: #16a34a; font-size: 12px; vertical-alignment: center;
@@ -218,23 +219,23 @@ export component ServerPanel inherits Rectangle {
                     }
                 }
             }
-            confirmation := Text {
+            confirmation := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 visible: root.confirming-disconnect;
                 x: 10px; y: footer.y + footer.height + 6px; width: parent.width - 20px; height: self.preferred-height;
                 text: ServerStrings.confirm-disconnect; color: #d92d20; font-size: 12px; wrap: word-wrap;
             }
             if root.file-transfer-visible: VerticalLayout {
                 x: 10px; y: root.height - 62px; width: parent.width - 20px; height: 52px; spacing: 2px;
-                Text { text: root.current-file-name; color: #596575; font-size: 11px; overflow: elide; }
-                Text { text: root.file-size-text; color: #596575; font-size: 11px; overflow: elide; }
-                Text { text: round(root.file-progress * 100) + "%  " + root.file-progress-text; color: #2463c7; font-size: 11px; overflow: elide; }
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: root.current-file-name; color: #596575; font-size: 11px; overflow: elide; }
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: root.file-size-text; color: #596575; font-size: 11px; overflow: elide; }
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: round(root.file-progress * 100) + "%  " + root.file-progress-text; color: #2463c7; font-size: 11px; overflow: elide; }
             }
         }
         // Draw outside the scrolling list so its last row can reveal its name.
         if root.hovered-name != "": Rectangle {
             x: 10px; y: root.tooltip-y; width: 205px; height: tip.preferred-height + 12px; z: 20;
             background: #24272d; border-radius: UiRadius.control;
-            tip := Text { x: 6px; y: 6px; width: parent.width - 12px; text: root.hovered-name; color: white; font-size: 12px; wrap: word-wrap; }
+            tip := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 6px; y: 6px; width: parent.width - 12px; text: root.hovered-name; color: white; font-size: 12px; wrap: word-wrap; }
         }
     }
 }

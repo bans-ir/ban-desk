@@ -1,5 +1,6 @@
 import { FlatSurface, UiSurface } from "ui_surface.slint";
 import { UiRadius } from "ui_radius.slint";
+import { UiDirection } from "ui_direction.slint";
 
 // Keep codec names readable in narrow status panels without changing row height.
 export component ScrollingText inherits Rectangle {
@@ -22,7 +23,7 @@ export component ScrollingText inherits Rectangle {
         // 30 logical pixels/second, with a one-second pause at each end.
         triggered => { root.phase = mod(root.phase + 0.48, root.distance / 1px + 60); }
     }
-    label := Text {
+    label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
         x: root.distance > 0px ? -min(root.distance, max(0, root.phase - 30) * 1px)
             : root.align-right ? root.width - self.preferred-width : 0px;
         width: self.preferred-width; height: root.height;
@@ -40,10 +41,10 @@ export component HoverTooltip inherits Rectangle {
     height: contents.preferred-height + 12px;
     background: #30343bf5;
     border-radius: UiRadius.control;
-    measure := Text {
+    measure := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
         visible: false; text: root.text; font-size: ImGuiFontStyle.body;
     }
-    contents := Text {
+    contents := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
         x: 8px; y: 6px; width: parent.width - 16px;
         text: root.text; color: white; font-size: ImGuiFontStyle.body;
         wrap: root.wrap; overflow: root.wrap == TextWrap.no-wrap ? elide : clip;
@@ -309,7 +310,7 @@ export component CompactComboBox inherits FlatSurface {
     accessible-expanded: combo-popup.is-open;
     accessible-value: root.model[root.current-index];
 
-    Text {
+    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
         x: root.subtle ? 10px : 8px;
         width: parent.width - self.x - (root.show-arrow ? 28px : self.x);
         height: parent.height;
@@ -394,7 +395,7 @@ export component CompactComboBox inherits FlatSurface {
                     background: !self.selectable ? white : index == root.current-index
                         ? (option-touch.pressed ? ButtonStyle.pressed : ButtonStyle.hover)
                         : option-touch.pressed ? ButtonStyle.pressed : option-touch.has-hover ? ButtonStyle.hover : white;
-                    Text {
+                    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         x: 6px; width: parent.width - 28px; height: parent.height; text: choice;
                         color: !parent.selectable ? #8b8f95 : index == root.current-index ? ControlStyle.selected-text : #202124;
                         accessible-role: none;
@@ -617,7 +618,7 @@ export component ToggleSwitch inherits Rectangle {
     }
 }
 
-export component SectionTitle inherits Text {
+export component SectionTitle inherits Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
     color: #00000080;
     font-size: ImGuiFontStyle.section-title;
     font-weight: 500;

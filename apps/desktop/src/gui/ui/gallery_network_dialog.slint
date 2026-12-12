@@ -5,6 +5,7 @@ import { EndpointPopup } from "detail_popup.slint";
 import { WorkbenchStyle } from "workbench_controls.slint";
 import { CompactButton, ScrollingText, HoverTooltip } from "common.slint";
 import { ScrollView } from "std-widgets.slint";
+import { UiDirection } from "ui_direction.slint";
 
 export struct GalleryNetworkDevice {
     name: string,
@@ -38,7 +39,7 @@ component NetworkRow inherits Rectangle {
         padding-left: 12px; padding-right: 12px; spacing: 10px;
         identity := Rectangle {
             horizontal-stretch: 1;
-            device-name := Text {
+            device-name := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 y: root.heading ? 0px : 8px; height: root.heading ? parent.height : 20px;
                 width: parent.width; text: root.device.name;
                 font-size: root.heading ? 11px : 12px; font-weight: 600;
@@ -52,7 +53,7 @@ component NetworkRow inherits Rectangle {
             HorizontalLayout {
                 visible: !root.heading;
                 x: 0px; y: 30px; width: parent.width; height: 17px; spacing: 4px;
-                id-text := Text {
+                id-text := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     text: root.device.id; font-size: 10px; color: WorkbenchStyle.muted-text;
                     min-width: 0px;
                     max-width: max(0px, parent.width - mode-badge.width - encryption-badge.width - 12px);
@@ -95,7 +96,7 @@ component NetworkRow inherits Rectangle {
         }
         Rectangle {
             width: max(108px, root.width * 0.19);
-            Text {
+            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 y: root.heading ? 0px : 8px; height: root.heading ? parent.height : 20px;
                 width: parent.width;
                 text: root.heading ? GalleryStrings.texts[41] : root.device.resolution;
@@ -103,7 +104,7 @@ component NetworkRow inherits Rectangle {
                 color: root.heading ? WorkbenchStyle.muted-text : #293746;
                 vertical-alignment: center; overflow: elide;
             }
-            if !root.heading: Text {
+            if !root.heading: Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 y: 30px; height: 17px; width: parent.width;
                 text: root.device.fps; font-size: 11px; color: WorkbenchStyle.muted-text;
                 vertical-alignment: center; overflow: elide;
@@ -111,26 +112,26 @@ component NetworkRow inherits Rectangle {
         }
         Rectangle {
             width: max(100px, root.width * 0.18);
-            if root.heading: Text {
+            if root.heading: Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 x: 0px; width: parent.width;
                 text: GalleryStrings.texts[42];
                 font-size: 11px; font-weight: 600; color: WorkbenchStyle.muted-text;
                 vertical-alignment: center; overflow: elide;
             }
-            if !root.heading: Text {
+            if !root.heading: Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 x: 0px; y: 8px; height: 20px; width: 14px;
                 text: "↓"; color: #2676b9; font-size: 12px; vertical-alignment: center;
             }
-            if !root.heading: Text {
+            if !root.heading: Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 x: 17px; y: 8px; height: 20px; width: parent.width - 17px;
                 text: root.device.inbound; color: #293746; font-size: 12px;
                 vertical-alignment: center; overflow: elide;
             }
-            if !root.heading: Text {
+            if !root.heading: Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 x: 0px; y: 30px; height: 17px; width: 14px;
                 text: "↑"; color: WorkbenchStyle.muted-text; font-size: 11px; vertical-alignment: center;
             }
-            if !root.heading: Text {
+            if !root.heading: Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 x: 17px; y: 30px; height: 17px; width: parent.width - 17px;
                 text: root.device.outbound; color: WorkbenchStyle.muted-text; font-size: 11px;
                 vertical-alignment: center; overflow: elide;
@@ -138,7 +139,7 @@ component NetworkRow inherits Rectangle {
         }
         Rectangle {
             width: max(94px, root.width * 0.16);
-            Text {
+            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 y: root.heading ? 0px : 8px; height: root.heading ? parent.height : 20px;
                 width: parent.width;
                 text: root.heading ? GalleryStrings.texts[43] : root.device.video-latency;
@@ -146,7 +147,7 @@ component NetworkRow inherits Rectangle {
                 color: root.heading ? WorkbenchStyle.muted-text : #293746;
                 vertical-alignment: center; overflow: elide;
             }
-            if !root.heading: Text {
+            if !root.heading: Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 y: 30px; height: 17px; width: parent.width;
                 text: GalleryStrings.texts[44] + root.device.loss;
                 font-size: 11px; color: WorkbenchStyle.muted-text;
@@ -170,7 +171,7 @@ component NetworkRow inherits Rectangle {
             spacing: 12px;
             for item in [{ label: row.left-label, value: row.left }, { label: row.right-label, value: row.right }]: Rectangle {
                 width: (parent.width - 12px) / 2;
-                label := Text {
+                label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     x: 0px; height: parent.height; width: self.preferred-width;
                     text: item.label; font-size: 10px; color: #586f87; vertical-alignment: center;
                 }
@@ -223,7 +224,7 @@ export component GalleryNetworkDialog inherits Rectangle {
                 accept
             }
         }
-        Text {
+        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
             x: 20px; y: 17px; width: parent.width - 120px; height: 24px;
             text: GalleryStrings.texts[49];
             font-size: 17px; font-weight: 600; color: #293746;
@@ -233,7 +234,7 @@ export component GalleryNetworkDialog inherits Rectangle {
             x: parent.width - 80px; y: 17px; width: 60px; height: 26px;
             text: GalleryStrings.texts[50]; clicked => { root.close(); }
         }
-        Text {
+        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
             x: 20px; y: 48px; width: parent.width - 40px; height: 18px;
             text: GalleryStrings.texts[51] + root.devices.length
                 + GalleryStrings.texts[52] + "    " + GalleryStrings.texts[289] + "  " + root.controller-system;

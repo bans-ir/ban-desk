@@ -1,6 +1,7 @@
 import { FlatSurface, UiSurface } from "ui_surface.slint";
 import { UiRadius } from "ui_radius.slint";
 import { ControlStyle, ButtonStyle } from "common.slint";
+import { UiDirection } from "ui_direction.slint";
 // Colors and spacing for the connection workbench; shapes are shared app-wide.
 export global WorkbenchStyle {
     out property <color> canvas: #edf2f8;
@@ -208,7 +209,7 @@ export component WorkbenchNotice inherits FlatSurface {
         vertical-alignment: center;
         accessible-role: none;
     }
-    message := Text {
+    message := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
         x: (parent.width - self.width + 28px) / 2;
         width: min(self.preferred-width, parent.width - 64px);
         height: parent.height;

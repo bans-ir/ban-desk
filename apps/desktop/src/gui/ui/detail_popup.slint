@@ -1,6 +1,7 @@
 import { FlatSurface, UiSurface } from "ui_surface.slint";
 import { UiRadius } from "ui_radius.slint";
 import { WorkbenchStyle } from "workbench_controls.slint";
+import { UiDirection } from "ui_direction.slint";
 
 export component DetailPopup inherits FlatSurface {
     background: WorkbenchStyle.surface;
@@ -17,7 +18,7 @@ export component DetailPopupRow inherits Rectangle {
     out property <length> label-text-width: caption.preferred-width;
     out property <length> value-text-width: reading.preferred-width;
     height: max(16px, reading.preferred-height);
-    caption := Text {
+    caption := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
         x: 0px; y: 0px; width: root.label-width; height: 16px;
         text: root.label; color: WorkbenchStyle.muted-text; font-size: 10px;
         vertical-alignment: center;
@@ -25,7 +26,7 @@ export component DetailPopupRow inherits Rectangle {
     reading := Text {
         x: root.label-width + 8px; width: parent.width - self.x; height: parent.height;
         text: root.value; color: WorkbenchStyle.text; font-size: 11px; font-weight: 600;
-        horizontal-alignment: right; vertical-alignment: center; wrap: root.wrap;
+        horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.left : TextHorizontalAlignment.right; vertical-alignment: center; wrap: root.wrap;
     }
 }
 

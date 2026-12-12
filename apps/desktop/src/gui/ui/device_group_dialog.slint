@@ -4,6 +4,7 @@ import { ScrollView } from "std-widgets.slint";
 import { RoundedLineEdit } from "rounded_line_edit.slint";
 import { CompactButton, ImGuiCheckBox, ControlStyle, FontAwesomeIcons, IconButton } from "common.slint";
 import { GalleryStrings } from "device_strings.slint";
+import { UiDirection } from "ui_direction.slint";
 
 export struct DeviceGroupOption {
     name: string,
@@ -33,16 +34,16 @@ export component DeviceGroupDialog inherits Rectangle {
         background: white; border-radius: UiRadius.surface;
         outline-color: UiSurface.edge;
         TouchArea {}
-        Text {
+        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
             x: 18px; y: 16px; height: 24px;
             text: GalleryStrings.texts[30];
             color: #24272d; font-size: 17px; font-weight: 600;
         }
-        Text {
+        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
             x: 18px; y: 47px; width: parent.width - 36px; height: 18px;
             text: root.device-name; color: #30343b; font-size: 12px; overflow: elide;
         }
-        Text {
+        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
             x: 18px; y: 67px; width: parent.width - 36px; height: 16px;
             text: root.subtitle; overflow: elide; color: #858c97; font-size: 11px;
         }
@@ -70,7 +71,7 @@ export component DeviceGroupDialog inherits Rectangle {
                             x: 9px; y: 6px; width: 20px; height: 20px;
                             checked: parent.selected;
                         }
-                        Text {
+                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                             x: 39px;
                             width: max(0px, parent.width - (parent.custom ? 99px : 48px));
                             height: parent.height;
@@ -123,7 +124,7 @@ export component DeviceGroupDialog inherits Rectangle {
             placeholder-text: GalleryStrings.texts[32];
             accepted => { root.save(root.new-group); }
         }
-        if root.error != "": Text {
+        if root.error != "": Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
             x: 18px; y: group-list.y + group-list.height + 48px;
             width: parent.width - 36px; height: 32px;
             text: root.error; color: #c53e3e; font-size: 11px; wrap: word-wrap;

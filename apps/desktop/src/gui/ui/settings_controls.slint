@@ -2,6 +2,7 @@ import { SurfaceSeparator, FlatSurface, UiSurface } from "ui_surface.slint";
 import { UiRadius } from "ui_radius.slint";
 import { CompactComboBox, ToggleSwitch, DialogSurface, IconButton, FontAwesomeIcons, ControlStyle, ButtonStyle } from "common.slint";
 import { WorkbenchStyle } from "workbench_controls.slint";
+import { UiDirection } from "ui_direction.slint";
 
 // Shared visual treatment for the global settings pages.
 export component SettingsButton inherits FlatSurface {
@@ -74,7 +75,7 @@ export component SettingsDialog inherits DialogSurface {
     HorizontalLayout {
         x: 24px; y: 18px; width: parent.width - 48px; height: 28px;
         spacing: 10px;
-        Text {
+        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
             text: root.title; font-size: 20px; font-weight: 600;
             color: WorkbenchStyle.text; vertical-alignment: center;
         }
@@ -90,7 +91,7 @@ export component SettingsDialog inherits DialogSurface {
             }
         }
         Rectangle { horizontal-stretch: 1; }
-        if root.header-status != "": Text {
+        if root.header-status != "": Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
             text: root.header-status; color: WorkbenchStyle.muted;
             font-size: 11px; vertical-alignment: center;
         }
@@ -98,7 +99,7 @@ export component SettingsDialog inherits DialogSurface {
             width: action-label-metrics.preferred-width + 24px; height: 28px;
             text: root.action-text; enabled: root.action-enabled;
             clicked => { root.action(); }
-            action-label-metrics := Text { visible: false; text: root.action-text; font-size: 12px; }
+            action-label-metrics := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; visible: false; text: root.action-text; font-size: 12px; }
         }
         if root.show-close-button: IconButton {
             width: 28px; height: 28px;
@@ -127,7 +128,7 @@ export component SettingsGroup inherits Rectangle {
     in property <string> title;
     in property <int> rows: 1;
     height: 24px + root.rows * 36px;
-    Text {
+    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
         x: 2px; y: 0px; width: parent.width - 4px; height: 18px; text: root.title;
         font-size: 11px; font-weight: 600; color: #718096; vertical-alignment: center;
     }
@@ -144,7 +145,7 @@ export component SettingsRow inherits Rectangle {
     in property <bool> divider: true;
     in property <length> label-reserve: 128px;
     height: 36px;
-    Text {
+    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
         x: 12px; width: parent.width - root.label-reserve; height: parent.height;
         text: root.label; color: root.enabled ? #34445a : #9ba5b3;
         font-size: 12px; overflow: elide; vertical-alignment: center;

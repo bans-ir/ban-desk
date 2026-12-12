@@ -4,6 +4,7 @@ import { ScrollView } from "std-widgets.slint";
 import { FlatSurface, UiSurface } from "ui_surface.slint";
 import { UiRadius } from "ui_radius.slint";
 import { RoundedLineEdit } from "rounded_line_edit.slint";
+import { UiDirection } from "ui_direction.slint";
 
 export struct TrustedDeviceEntry {
     remote-id: string,
@@ -41,7 +42,7 @@ component FingerprintBlock inherits Rectangle {
     content := VerticalLayout {
         width: parent.width; height: self.preferred-height;
         padding: 10px;
-        Text { text: root.fingerprint; color: #465a76; font-size: 11px; wrap: word-wrap; }
+        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: root.fingerprint; color: #465a76; font-size: 11px; wrap: word-wrap; }
     }
 }
 
@@ -63,12 +64,12 @@ component DeviceRow inherits FlatSurface {
             spacing: 6px;
             VerticalLayout {
                 spacing: 2px; horizontal-stretch: 1; min-width: 0px;
-                Text {
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     text: root.device.display-name;
                     font-size: root.confirming ? 13px : 12px; font-weight: root.confirming ? 600 : 500;
                     color: WorkbenchStyle.text; overflow: elide;
                 }
-                Text {
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     text: "ID: " + (root.device.device-id == "" ? "—" : root.device.device-id);
                     font-size: 11px; color: WorkbenchStyle.muted; overflow: elide;
                 }
@@ -92,7 +93,7 @@ component DeviceRow inherits FlatSurface {
         }
         if root.confirming: HorizontalLayout {
             spacing: 12px;
-            Text {
+            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 text: TrustStrings.confirm; font-size: 11px;
                 color: WorkbenchStyle.muted; wrap: word-wrap;
                 horizontal-stretch: 1; min-width: 0px; vertical-alignment: center;
@@ -155,7 +156,7 @@ export component TrustedDevicesDialog inherits Rectangle {
                     height: add-content.preferred-height;
                     add-content := VerticalLayout {
                         width: parent.width; height: self.preferred-height; padding: 14px; spacing: 10px;
-                        Text {
+                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                             text: TrustStrings.import-title; font-size: 14px; font-weight: 600;
                             color: WorkbenchStyle.text; min-width: 0px; wrap: word-wrap;
                         }
@@ -173,10 +174,10 @@ export component TrustedDevicesDialog inherits Rectangle {
                                 clicked => { root.action("import", "", ""); }
                             }
                         }
-                        if root.error != "": Text {
+                        if root.error != "": Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                             text: root.error; color: #b33c39; font-size: 11px; wrap: word-wrap;
                         }
-                        if root.notice != "": Text {
+                        if root.notice != "": Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                             text: root.notice; color: #28734a; font-size: 11px; wrap: word-wrap;
                         }
                     }
@@ -187,12 +188,12 @@ export component TrustedDevicesDialog inherits Rectangle {
                         // Align mixed font sizes by their baselines rather than their top edges.
                         private property <length> baseline: max(saved-title.font-metrics.ascent, saved-count.font-metrics.ascent);
                         height: max(saved-title.y + saved-title.preferred-height, saved-count.y + saved-count.preferred-height);
-                        saved-title := Text {
+                        saved-title := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                             x: 0px; width: self.preferred-width; height: self.preferred-height;
                             y: parent.baseline - self.font-metrics.ascent;
                             text: TrustStrings.saved; font-size: 13px; font-weight: 600; color: WorkbenchStyle.text;
                         }
-                        saved-count := Text {
+                        saved-count := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                             x: saved-title.preferred-width + 6px;
                             width: self.preferred-width; height: self.preferred-height;
                             y: parent.baseline - self.font-metrics.ascent;
@@ -215,7 +216,7 @@ export component TrustedDevicesDialog inherits Rectangle {
                 }
                 if root.candidates.length > 0: VerticalLayout {
                     spacing: 8px;
-                    Text { text: TrustStrings.candidates; font-size: 13px; font-weight: 600; color: WorkbenchStyle.text; wrap: word-wrap; }
+                    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: TrustStrings.candidates; font-size: 13px; font-weight: 600; color: WorkbenchStyle.text; wrap: word-wrap; }
                     for device in root.candidates: DeviceRow {
                         device: device; confirming: true; action-text: TrustStrings.trust;
                         action => { root.action("add", device.remote-id, device.public-key); }
@@ -228,7 +229,7 @@ export component TrustedDevicesDialog inherits Rectangle {
                         width: parent.width; height: self.preferred-height; padding: 14px; spacing: 8px;
                         HorizontalLayout {
                             spacing: 12px;
-                            Text {
+                            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                 horizontal-stretch: 1; min-width: 0px;
                                 text: TrustStrings.sharing; font-size: 13px; font-weight: 600;
                                 color: WorkbenchStyle.text; wrap: word-wrap; vertical-alignment: center;
@@ -250,7 +251,7 @@ export component TrustedDevicesDialog inherits Rectangle {
                                 text: root.copy-error != "" ? root.copy-error : root.copy-notice;
                                 color: root.copy-error != "" ? #b33c39 : #28734a; font-size: 11px;
                                 horizontal-stretch: 1; min-width: 0px; wrap: word-wrap;
-                                horizontal-alignment: right; vertical-alignment: center;
+                                horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.left : TextHorizontalAlignment.right; vertical-alignment: center;
                             }
                         }
                         if root.local-fingerprint-open: FingerprintBlock {

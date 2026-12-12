@@ -6,6 +6,7 @@ import "../assets/fonts/Vazirmatn-FD-Regular.ttf";
 import "../assets/fonts/Vazirmatn-FD-Medium.ttf";
 import "../assets/fonts/Vazirmatn-FD-SemiBold.ttf";
 import "../assets/fonts/Vazirmatn-FD-Bold.ttf";
+import { UiDirection } from "ui_direction.slint";
 
 export component FileTransferNotification inherits Window {
     default-font-family: "Vazirmatn FD";  // BanDesk font
@@ -40,7 +41,7 @@ export component FileTransferNotification inherits Window {
             mouse-cursor: pointer;
             clicked => { root.open-requested(); }
         }
-        Text {
+        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
             x: 16px; y: 8px;
             width: parent.width - 64px - (root.remote-id == "" ? 0px : 108px);
             height: 28px;
@@ -53,7 +54,7 @@ export component FileTransferNotification inherits Window {
             text: root.remote-id;
             color: WorkbenchStyle.muted;
             font-size: ImGuiFontStyle.body;
-            horizontal-alignment: right; vertical-alignment: center; overflow: elide;
+            horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.left : TextHorizontalAlignment.right; vertical-alignment: center; overflow: elide;
         }
         IconButton {
             x: parent.width - 40px; y: 8px; width: 28px; height: 28px;
@@ -67,14 +68,14 @@ export component FileTransferNotification inherits Window {
             x: 16px; y: 40px; width: parent.width - 32px; height: 1px;
             outline-color: UiSurface.separator;
         }
-        Text {
+        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
             x: 16px; y: 47px; width: parent.width - 32px; height: 18px;
             text: root.entry.name; color: WorkbenchStyle.text;
             font-size: ImGuiFontStyle.base; vertical-alignment: center; overflow: elide;
         }
         HorizontalLayout {
             x: 16px; y: 68px; width: parent.width - 32px; height: 16px; spacing: 8px;
-            Text {
+            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 text: root.entry.status;
                 color: root.failed ? #d92d20 : root.completed ? WorkbenchStyle.success
                     : root.transferring ? WorkbenchStyle.accent : WorkbenchStyle.muted;
@@ -83,7 +84,7 @@ export component FileTransferNotification inherits Window {
             Text {
                 text: root.transferring ? round(root.entry.progress * 100) + "%  " + root.entry.speed : root.completed ? "100%" : "";
                 color: WorkbenchStyle.muted; font-size: ImGuiFontStyle.body;
-                horizontal-alignment: right; vertical-alignment: center;
+                horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.left : TextHorizontalAlignment.right; vertical-alignment: center;
             }
         }
         Rectangle {
@@ -99,7 +100,7 @@ export component FileTransferNotification inherits Window {
         }
         HorizontalLayout {
             x: 16px; y: 100px; width: parent.width - 32px; height: 24px; spacing: 12px;
-            Text {
+            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 text: root.entry.size; color: WorkbenchStyle.muted;
                 font-size: ImGuiFontStyle.body; vertical-alignment: center; overflow: elide;
                 horizontal-stretch: 1;

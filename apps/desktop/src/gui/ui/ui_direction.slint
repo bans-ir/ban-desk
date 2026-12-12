@@ -1,0 +1,12 @@
+// Right-to-left support for Persian (12) and Hebrew (11). Slint has no layout
+// direction, so components consult UiDirection: Text alignment follows it, and
+// absolutely positioned elements mirror their x with UiDirection.mx().
+import { GalleryStrings } from "device_strings.slint";
+
+export global UiDirection {
+    out property <bool> rtl: GalleryStrings.language == 11 || GalleryStrings.language == 12;
+    // Mirror a left offset inside a container of the given width.
+    public pure function mx(container-width: length, width: length, x: length) -> length {
+        return self.rtl ? container-width - width - x : x;
+    }
+}

@@ -2,6 +2,7 @@ import { SurfaceSeparator, FlatSurface, UiSurface } from "ui_surface.slint";
 import { UiRadius } from "ui_radius.slint";
 import { ScrollView } from "std-widgets.slint";
 import { FontAwesomeIcons, ControlStyle, IconButton } from "common.slint";
+import { UiDirection } from "ui_direction.slint";
 
 // Shared by history and DeskHub; system choices precede the named groups.
 export component GroupFilter inherits FlatSurface {
@@ -137,7 +138,7 @@ export component GroupFilter inherits FlatSurface {
         }
         return reject;
     }
-    Text {
+    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
         x: root.embedded ? 8px : 10px;
         width: parent.width - (root.show-indicator
             ? (root.embedded ? 26px : 36px) : (root.embedded ? 16px : 20px));
@@ -209,7 +210,7 @@ export component GroupFilter inherits FlatSurface {
                             accessible-item-selectable: true;
                             accessible-item-selected: index == root.current-index;
                             accessible-action-default => { option-touch.clicked(); }
-                            Text {
+                            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                 x: 8px;
                                 width: max(0px, parent.width - (index == root.current-index ? 30px : 12px) - parent.actions-width);
                                 height: parent.height;

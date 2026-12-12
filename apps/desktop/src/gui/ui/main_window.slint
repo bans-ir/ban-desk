@@ -28,6 +28,7 @@ import "../assets/fonts/Vazirmatn-FD-Regular.ttf";
 import "../assets/fonts/Vazirmatn-FD-Medium.ttf";
 import "../assets/fonts/Vazirmatn-FD-SemiBold.ttf";
 import "../assets/fonts/Vazirmatn-FD-Bold.ttf";
+import { UiDirection } from "ui_direction.slint";
 
 export struct RecentConnection {
     remote-id: string,
@@ -57,7 +58,6 @@ export enum HostPresence { unused, checking, offline, online }
 export enum AutostartStatus { checking, enabled, disabled, unsupported, failed }
 enum CopyFeedback { idle, success, failed }
 enum CopyTarget { address, password }
-enum SponsorPlatform { afdian, kofi, github }
 
 component ModeSwitch inherits WorkbenchButton {
     in property <bool> checked;
@@ -93,11 +93,11 @@ component ModeSwitch inherits WorkbenchButton {
         border-color: root.normal-outline-color;
         animate x { duration: 180ms; easing: ease-in-out; }
     }
-    left-label-metrics := Text {
+    left-label-metrics := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
         visible: false; accessible-role: none;
         text: root.left-label; font-size: 12px; font-weight: 600;
     }
-    right-label-metrics := Text {
+    right-label-metrics := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
         visible: false; accessible-role: none;
         text: root.right-label; font-size: 12px; font-weight: 600;
     }
@@ -151,11 +151,11 @@ component CopyButton inherits WorkbenchButton {
     changed has-focus => {
         if !self.has-focus && root.feedback != CopyFeedback.idle { root.dismiss-feedback(); }
     }
-    copy-label := Text {
+    copy-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
         visible: false; accessible-role: none;
         text: GalleryStrings.texts[239]; font-size: root.text-size; font-weight: 500;
     }
-    copied-label := Text {
+    copied-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
         visible: false; accessible-role: none;
         text: GalleryStrings.texts[240]; font-size: root.text-size; font-weight: 500;
     }
@@ -304,49 +304,6 @@ export global UiStrings {
     in-out property <string> release-date-label: "Release Date: ";
 }
 
-// Keep sponsor labels, order, and sizing consistent across dialogs.
-component SponsorshipSection inherits VerticalLayout {
-    in property <bool> show-title: true;
-    callback open-afdian;
-    callback open-kofi;
-    callback open-github;
-    vertical-stretch: 0;
-    spacing: 10px;
-    if root.show-title: Text {
-        text: UiStrings.sponsorship-title;
-        color: WorkbenchStyle.text; font-size: 12px; font-weight: 600;
-        wrap: word-wrap;
-    }
-    HorizontalLayout {
-        spacing: 8px;
-        for platform in (GalleryStrings.language == 0
-            ? [SponsorPlatform.afdian, SponsorPlatform.kofi, SponsorPlatform.github]
-            : [SponsorPlatform.kofi, SponsorPlatform.github, SponsorPlatform.afdian]): Rectangle {
-            // Size to the label, icon, and padding, then share extra row space.
-            min-width: sponsor-label-metrics.preferred-width + 56px;
-            preferred-width: self.min-width;
-            horizontal-stretch: 1;
-            height: 32px;
-            SettingsButton {
-                width: parent.width; height: parent.height;
-                icon: platform == SponsorPlatform.afdian ? @image-url("icons/sponsors/afdian.png")
-                    : platform == SponsorPlatform.kofi ? @image-url("icons/sponsors/kofi.png")
-                    : @image-url("icons/sponsors/github.svg");
-                text: platform == SponsorPlatform.afdian ? UiStrings.sponsor-via-afdian
-                    : platform == SponsorPlatform.kofi ? "Ko-fi" : "GitHub Sponsors";
-                sponsor-label-metrics := Text {
-                    visible: false; text: parent.text; font-size: 12px;
-                }
-                clicked => {
-                    if platform == SponsorPlatform.afdian { root.open-afdian(); }
-                    else if platform == SponsorPlatform.kofi { root.open-kofi(); }
-                    else { root.open-github(); }
-                }
-            }
-        }
-    }
-}
-
 // Prompt copy in modal dialogs sits slightly low in the legacy ImGui layout.
 // Offset only the rendered text so input fields and action buttons keep their
 // established geometry.
@@ -408,16 +365,16 @@ component ServicePromptDialog inherits DialogSurface {
             x: 0px; y: 0px;
             width: root.width - 64px; height: self.preferred-height;
             padding: 0px; spacing: 16px;
-            Text {
+            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 text: root.title; color: WorkbenchStyle.text;
                 font-size: 20px; font-weight: 600; wrap: word-wrap;
             }
-            Text {
+            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 text: root.message; color: WorkbenchStyle.text;
                 font-size: 14px; wrap: word-wrap;
                 font-family: "CrossDesk Message Spacing";
             }
-            if root.status != "": Text {
+            if root.status != "": Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 text: root.status; font-size: 12px; wrap: word-wrap;
                 font-family: "CrossDesk Message Spacing";
                 color: root.succeeded ? WorkbenchStyle.success
@@ -425,7 +382,7 @@ component ServicePromptDialog inherits DialogSurface {
             }
             if root.show-opt-out: HorizontalLayout {
                 spacing: 12px;
-                Text {
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     text: root.opt-out-label; color: WorkbenchStyle.muted-text;
                     font-size: 12px; wrap: word-wrap;
                     vertical-alignment: center; horizontal-stretch: 1;
@@ -482,7 +439,7 @@ component PasswordInput inherits FlatSurface {
 
     init => { root.previous-text = root.text; }
 
-    editor := TextInput {
+    editor := TextInput { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
         x: 12px; y: 1px; width: parent.width - 24px; height: parent.height - 2px;
         text <=> root.text;
         input-type: InputType.text;
@@ -1130,9 +1087,6 @@ export component MainWindow inherits Window {
     callback confirm-update;
     callback cancel-update;
     callback open-website;
-    callback open-afdian-sponsor;
-    callback open-github-sponsor;
-    callback open-kofi-sponsor;
     callback dismiss-release-welcome;
     callback check-for-updates;
     callback signal-reconnect-requested(bool);
@@ -1512,9 +1466,9 @@ export component MainWindow inherits Window {
         // Center the 28px buttons above the cards with 6px of space on each side.
         connection-mode-switch := ModeSwitch {
             visible: !root.gallery-mode && root.ip-direct-enabled && !root.id-connections-blocked;
-            x: 20px; y: 6px;
-            width: min(self.label-width, (controlled-button.visible ? controlled-button.x : menu-button.x)
-                - self.x - open-gallery-button.width - 16px);
+            x: UiDirection.mx(parent.width, self.width, 20px); y: 6px;
+            width: min(self.label-width, (parent.width - 56px - (controlled-button.visible ? controlled-button.width + 8px : 0px))
+                - 20px - open-gallery-button.width - 16px);
             enabled: !root.connection-pending && !root.lan-connecting;
             checked: root.lan-mode;
             left-label: GalleryStrings.texts[67];
@@ -1526,7 +1480,7 @@ export component MainWindow inherits Window {
         }
         open-gallery-button := WorkbenchButton {
             visible: !root.gallery-mode;
-            x: connection-mode-switch.visible ? connection-mode-switch.x + connection-mode-switch.width + 8px : 20px;
+            x: UiDirection.mx(parent.width, self.width, connection-mode-switch.visible ? 20px + connection-mode-switch.width + 8px : 20px);
             y: connection-mode-switch.y;
             width: 80px; height: 28px;
             normal-background: white;
@@ -1536,7 +1490,7 @@ export component MainWindow inherits Window {
         }
         controlled-button := WorkbenchButton {
             visible: !root.gallery-mode && root.controllers.length > 0;
-            x: menu-button.x - self.width - 8px;
+            x: UiDirection.mx(parent.width, self.width, parent.width - 56px - self.width - 8px);
             y: menu-button.y + (menu-button.height - self.height) / 2;
             z: 8;
             width: badge-content.preferred-width; height: 26px;
@@ -1549,16 +1503,16 @@ export component MainWindow inherits Window {
             clicked => { root.menu-open = false; root.controller-panel-open = !root.controller-panel-open; }
             badge-content := HorizontalLayout {
                 alignment: center; padding-left: 9px; padding-right: 8px; spacing: 4px;
-                Text {
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     text: FontAwesomeIcons.display; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 12px;
                     color: controlled-button.text-color; vertical-alignment: center; accessible-role: none;
                 }
-                Text {
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     text: ServerStrings.controlled-prefix + root.controllers.length + ServerStrings.controlled-suffix;
                     font-size: 12px; font-weight: 600; color: controlled-button.text-color;
                     vertical-alignment: center; accessible-role: none;
                 }
-                Text {
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     text: root.controller-panel-open ? FontAwesomeIcons.angle-up : FontAwesomeIcons.angle-down;
                     font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 11px;
                     color: controlled-button.text-color; vertical-alignment: center; accessible-role: none;
@@ -1567,7 +1521,7 @@ export component MainWindow inherits Window {
         }
         menu-button := WorkbenchButton {
             visible: !root.gallery-mode;
-            x: parent.width - 56px; y: open-gallery-button.y;
+            x: UiDirection.mx(parent.width, self.width, parent.width - 56px); y: open-gallery-button.y;
             width: 36px; height: 28px;
             normal-background: white;
             icon: FontAwesomeIcons.bars;
@@ -1610,24 +1564,24 @@ export component MainWindow inherits Window {
             // Button tooltips extend below these cards into the recent section.
             z: 1;
             local-card := WorkbenchCard {
-                x: 0px; y: 0px;
+                x: UiDirection.mx(parent.width, self.width, 0px); y: 0px;
                 width: (parent.width - 16px) / 2; height: parent.height;
-                Text { x: 16px; y: 14px; width: parent.width - 32px; height: 24px; overflow: elide; text: UiStrings.local-desktop; font-size: 16px; font-weight: 600; color: WorkbenchStyle.text; }
-                Text { x: 16px; y: 38px; width: parent.width - 32px; height: 29px; wrap: word-wrap; text: root.lan-mode ? GalleryStrings.texts[69] : GalleryStrings.texts[70]; font-size: 11px; color: WorkbenchStyle.muted-text; overflow: elide; }
-                local-address-label := Text { x: 16px; y: 68px; height: 18px; text: root.lan-mode ? GalleryStrings.texts[71] : UiStrings.local-id; font-size: 12px; color: WorkbenchStyle.muted-text; vertical-alignment: top; }
-                lan-switch-ip-metrics := Text {
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 16px; y: 14px; width: parent.width - 32px; height: 24px; overflow: elide; text: UiStrings.local-desktop; font-size: 16px; font-weight: 600; color: WorkbenchStyle.text; }
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 16px; y: 38px; width: parent.width - 32px; height: 29px; wrap: word-wrap; text: root.lan-mode ? GalleryStrings.texts[69] : GalleryStrings.texts[70]; font-size: 11px; color: WorkbenchStyle.muted-text; overflow: elide; }
+                local-address-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: UiDirection.mx(parent.width, self.width, 16px); y: 68px; height: 18px; text: root.lan-mode ? GalleryStrings.texts[71] : UiStrings.local-id; font-size: 12px; color: WorkbenchStyle.muted-text; vertical-alignment: top; }
+                lan-switch-ip-metrics := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     visible: false; accessible-role: none;
                     text: GalleryStrings.texts[72];
                     font-size: 12px; font-weight: 500;
                 }
-                lan-edit-port-metrics := Text {
+                lan-edit-port-metrics := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     visible: false; accessible-role: none;
                     text: GalleryStrings.texts[73];
                     font-size: 12px; font-weight: 500;
                 }
                 lan-switch-ip-action := WorkbenchButton {
                     visible: root.lan-mode;
-                    x: local-address-label.x + local-address-label.preferred-width + 4px;
+                    x: UiDirection.mx(parent.width, self.width, 16px + local-address-label.preferred-width + 4px);
                     y: local-address-label.y - 5px;
                     private property <bool> compact: local-address-label.preferred-width
                         + lan-switch-ip-metrics.preferred-width + lan-edit-port-metrics.preferred-width + 46px > local-address-field.width;
@@ -1644,9 +1598,10 @@ export component MainWindow inherits Window {
                 }
                 WorkbenchButton {
                     visible: root.lan-mode;
-                    x: lan-switch-ip-action.x + lan-switch-ip-action.width + 2px;
+                    x: UiDirection.mx(parent.width, self.width, 16px + local-address-label.preferred-width + 4px + lan-switch-ip-action.width + 2px);
                     y: lan-switch-ip-action.y;
-                    width: min(lan-edit-port-metrics.preferred-width + 20px, parent.width - self.x - 12px); height: 22px;
+                    width: min(lan-edit-port-metrics.preferred-width + 20px,
+                        parent.width - (16px + local-address-label.preferred-width + 4px + lan-switch-ip-action.width + 2px) - 12px); height: 22px;
                     quiet: true; text: lan-edit-port-metrics.text;
                     text-size: 12px; text-color: WorkbenchStyle.accent;
                     enabled: root.lan-mode && !root.lan-password-pending && (root.lan-listen-all || root.lan-interfaces.length > 0);
@@ -1663,12 +1618,12 @@ export component MainWindow inherits Window {
                     // readable size; the picker and Copy retain the full value.
                     private property <float> lan-font-scale: max(0.75, min(1,
                         (copy-separator.x - 32px) / (lan-ip-metrics.preferred-width + lan-port-metrics.preferred-width)));
-                    lan-ip-metrics := Text {
+                    lan-ip-metrics := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         visible: false; accessible-role: none;
                         text: root.lan-interface-labels[root.lan-interface-draft-index];
                         font-size: 18px; font-weight: 600;
                     }
-                    lan-port-metrics := Text {
+                    lan-port-metrics := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         visible: false; accessible-role: none;
                         text: "65535"; font-size: 18px; font-weight: 600;
                     }
@@ -1681,11 +1636,11 @@ export component MainWindow inherits Window {
                         : lan-ip-picker.has-focus || root.lan-port-editing ? UiSurface.focus
                         : UiSurface.edge;
                     animate outline-color { duration: 120ms; }
-                    id-metrics := Text {
+                    id-metrics := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         visible: false; accessible-role: none;
                         text: root.local-id; font-size: 24px; font-weight: 600; letter-spacing: 1px;
                     }
-                    if !root.lan-mode: Text {
+                    if !root.lan-mode: Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         x: 12px; width: copy-separator.x - self.x - 4px; height: parent.height;
                         text: root.local-id;
                         font-size: id-metrics.font-size * min(1, self.width / max(1px, id-metrics.preferred-width));
@@ -1766,7 +1721,7 @@ export component MainWindow inherits Window {
                                     input-type: InputType.number; color: WorkbenchStyle.text;
                                     enabled: root.lan-mode && !root.lan-password-pending;
                                     accessible-label: GalleryStrings.texts[75];
-                                    vertical-alignment: center; horizontal-alignment: left;
+                                    vertical-alignment: center; horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                     selection-foreground-color: white; selection-background-color: WorkbenchStyle.accent;
                                     changed has-focus => {
                                         root.lan-port-editing = self.has-focus;
@@ -1818,8 +1773,8 @@ export component MainWindow inherits Window {
                         }
                     }
                 }
-                fixed-title := Text { visible: false; accessible-role: none; text: GalleryStrings.texts[260]; font-size: 12px; font-weight: 500; }
-                temporary-title := Text { visible: false; accessible-role: none; text: GalleryStrings.texts[261]; font-size: 12px; font-weight: 500; }
+                fixed-title := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; visible: false; accessible-role: none; text: GalleryStrings.texts[260]; font-size: 12px; font-weight: 500; }
+                temporary-title := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; visible: false; accessible-role: none; text: GalleryStrings.texts[261]; font-size: 12px; font-weight: 500; }
                 password-actions := HorizontalLayout {
                     x: local-address-field.x; width: local-address-field.width;
                     y: local-address-field.y + local-address-field.height + 2px; height: 24px;
@@ -1872,20 +1827,20 @@ export component MainWindow inherits Window {
                     width: local-address-field.width; height: local-address-field.height;
                     background: ControlStyle.input-surface; border-radius: UiRadius.control;
                     outline-color: UiSurface.edge;
-                    Text {
+                    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         x: 12px; y: root.displaying-invite ? 2px : 0px;
                         width: password-divider.x - self.x - 4px; height: root.displaying-invite ? 21px : parent.height;
                         text: root.displaying-invite ? (root.invite-code != "" ? root.invite-code : "••••-••••") : root.active-password == "" ? "—" : root.active-password-visible ? root.active-password : "••••••";
                         font-size: root.displaying-invite ? 17px : 20px; font-weight: 500; letter-spacing: root.displaying-invite ? 1px : 2px; overflow: elide;
                         color: WorkbenchStyle.text; vertical-alignment: center;
                     }
-                    invite-detail := Text {
+                    invite-detail := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         visible: root.displaying-invite;
                         x: 12px; y: 23px; width: password-divider.x - self.x - 4px; height: parent.height - self.y - 2px;
                         text: root.invite-status + " · " + root.invite-countdown;
                         font-size: 11px; color: WorkbenchStyle.muted-text; vertical-alignment: center; overflow: elide;
                     }
-                    invite-copy-title := Text {
+                    invite-copy-title := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         visible: false; accessible-role: none; font-size: 12px; font-weight: 500;
                         text: root.copy-feedback == CopyFeedback.success && root.copy-target == CopyTarget.password
                             ? GalleryStrings.texts[240] : GalleryStrings.texts[268];
@@ -1920,17 +1875,19 @@ export component MainWindow inherits Window {
                 }
             }
             WorkbenchCard {
-                x: local-card.width + 16px; y: 0px; width: local-card.width; height: parent.height;
-                Text { x: 16px; y: 14px; width: parent.width - 32px; height: 24px; overflow: elide; text: UiStrings.remote-desktop; font-size: 16px; font-weight: 600; color: WorkbenchStyle.text; }
-                Text { x: 16px; y: 38px; width: parent.width - 32px; height: 29px; wrap: word-wrap; text: root.lan-mode ? GalleryStrings.texts[235] : GalleryStrings.texts[84]; font-size: 11px; color: WorkbenchStyle.muted-text; overflow: elide; }
-                HorizontalLayout {
-                    x: 16px; y: 65px; width: parent.width - 32px; height: 23px; spacing: 6px;
-                    Text {
-                        horizontal-stretch: 1; min-width: 0px; vertical-alignment: center;
+                x: UiDirection.mx(parent.width, self.width, local-card.width + 16px); y: 0px; width: local-card.width; height: parent.height;
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 16px; y: 14px; width: parent.width - 32px; height: 24px; overflow: elide; text: UiStrings.remote-desktop; font-size: 16px; font-weight: 600; color: WorkbenchStyle.text; }
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 16px; y: 38px; width: parent.width - 32px; height: 29px; wrap: word-wrap; text: root.lan-mode ? GalleryStrings.texts[235] : GalleryStrings.texts[84]; font-size: 11px; color: WorkbenchStyle.muted-text; overflow: elide; }
+                Rectangle {
+                    x: 16px; y: 65px; width: parent.width - 32px; height: 23px;
+                    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
+                        x: UiDirection.mx(parent.width, self.width, 0px); width: parent.width - view-option.width - 6px; height: parent.height;
+                        min-width: 0px; vertical-alignment: center;
                         text: root.lan-mode ? GalleryStrings.texts[234] : UiStrings.remote-id;
                         font-size: 12px; color: WorkbenchStyle.muted-text; overflow: elide;
                     }
                     view-option := WorkbenchButton {
+                        x: UiDirection.mx(parent.width, self.width, parent.width - self.width);
                         width: min(view-label.preferred-width + view-switch.width + 14px, parent.width * 0.7);
                         height: parent.height; quiet: true;
                         enabled: !root.connection-pending && !root.lan-connecting;
@@ -1943,13 +1900,13 @@ export component MainWindow inherits Window {
                         accessible-checked: root.connect-view-only;
                         clicked => { root.connect-view-only = !root.connect-view-only; }
 
-                        view-label := Text {
-                            x: 4px; width: view-switch.x - self.x - 6px; height: parent.height;
+                        view-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
+                            x: UiDirection.mx(parent.width, self.width, 4px); width: parent.width - view-switch.width - 14px; height: parent.height;
                             text: UiStrings.view-only; font-size: 12px; color: view-option.text-color;
                             vertical-alignment: center; overflow: elide; accessible-role: none;
                         }
                         view-switch := MiniToggleSwitch {
-                            x: parent.width - self.width - 4px; y: (parent.height - self.height) / 2;
+                            x: UiDirection.mx(parent.width, self.width, parent.width - self.width - 4px); y: (parent.height - self.height) / 2;
                             checked: root.connect-view-only; interactive: false;
                             background: self.checked ? view-option.text-color : #dadada;
                             accessible-role: none;
@@ -1963,12 +1920,12 @@ export component MainWindow inherits Window {
                     outline-color: root.connection-input-error != "" ? UiSurface.error : remote-id-editor.has-focus ? UiSurface.focus : UiSurface.edge;
                     outline-focused: remote-id-editor.has-focus || root.connection-input-error != "";
                     animate outline-color { duration: 120ms; }
-                    if root.remote-id-input == "": Text {
+                    if root.remote-id-input == "": Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         x: 12px; width: parent.width - 24px; height: parent.height;
                         text: root.lan-mode ? "home.example.net:52888" : GalleryStrings.texts[86];
                         font-size: 13px; color: ControlStyle.input-placeholder; vertical-alignment: center; overflow: elide;
                     }
-                    remote-id-editor := TextInput {
+                    remote-id-editor := TextInput { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         x: 12px; width: parent.width - 24px; height: parent.height;
                         text <=> root.remote-id-input; font-size: root.lan-mode ? 18px : 24px; font-weight: 600; letter-spacing: root.lan-mode ? 0px : 1px;
                         input-type: root.lan-mode ? InputType.text : InputType.number; color: WorkbenchStyle.text;
@@ -1989,7 +1946,7 @@ export component MainWindow inherits Window {
                         accepted => { root.submit-connection(); }
                     }
                 }
-                Text {
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     x: 16px; y: 133px; width: parent.width - 32px; height: 24px;
                     text: root.connection-input-error != "" ? root.connection-input-error
                         : root.lan-mode ? GalleryStrings.texts[87] : "";
@@ -2026,16 +1983,16 @@ export component MainWindow inherits Window {
                 if !self.card-hovered { root.recent-tooltip-visible = false; }
             }
 
-            recent-heading := Text {
-                x: 20px; y: 0px; height: 32px;
-                width: min(self.preferred-width, recent-group-filter.x - history-switch.width - self.x - 24px);
+            recent-heading := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
+                x: UiDirection.mx(parent.width, self.width, 20px); y: 0px; height: 32px;
+                width: min(self.preferred-width, (parent.width - 175px) - history-switch.width - 20px - 24px);
                 text: UiStrings.recent-connections; font-size: 15px; font-weight: 600;
                 color: WorkbenchStyle.text; vertical-alignment: center; overflow: elide;
             }
             history-switch := ModeSwitch {
-                x: recent-heading.x + recent-heading.width + 12px;
+                x: UiDirection.mx(parent.width, self.width, 20px + recent-heading.width + 12px);
                 y: (recent-heading.height - self.height) / 2;
-                width: min(max(174px, self.label-width), recent-group-filter.x - 134px);
+                width: min(max(174px, self.label-width), (parent.width - 175px) - 134px);
                 checked: root.recent-incoming;
                 left-label: GalleryStrings.texts[245];
                 right-label: GalleryStrings.texts[242];
@@ -2045,7 +2002,7 @@ export component MainWindow inherits Window {
             }
             recent-group-filter := GroupFilter {
                 visible: !root.recent-incoming;
-                x: parent.width - self.width - 20px; y: 0px;
+                x: UiDirection.mx(parent.width, self.width, parent.width - self.width - 20px); y: 0px;
                 width: 155px; height: 32px;
                 normal-background: white;
                 normal-outline-color: UiSurface.edge;
@@ -2079,14 +2036,14 @@ export component MainWindow inherits Window {
                         background: #f0f4fb; border-radius: UiRadius.surface;
                         Text { text: FontAwesomeIcons.display; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: 20px; color: #8297b9; horizontal-alignment: center; vertical-alignment: center; }
                     }
-                    Text {
+                    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         x: 84px; y: 36px; width: parent.width - 104px; height: 24px;
                         text: root.recent-incoming ? GalleryStrings.texts[246]
                             : root.recent-group-index != 0 ? GalleryStrings.texts[90]
                             : root.lan-mode ? GalleryStrings.texts[88] : GalleryStrings.texts[89];
                         color: WorkbenchStyle.text; font-size: 14px; font-weight: 600;
                     }
-                    Text {
+                    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         x: 84px; y: 68px; width: parent.width - 104px; height: 20px;
                         text: root.recent-incoming ? GalleryStrings.texts[244]
                             : root.recent-group-index != 0 ? GalleryStrings.texts[93]
@@ -2192,7 +2149,7 @@ export component MainWindow inherits Window {
                                         width: 5px; height: 5px; border-radius: self.height / 2;
                                         background: connection-card.available ? WorkbenchStyle.success : WorkbenchStyle.muted;
                                     }
-                                    presence-label := Text {
+                                    presence-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                         x: 17px; width: self.preferred-width; height: parent.height;
                                         text: connection.lan ? "LAN" : connection-card.available ? UiStrings.online : UiStrings.offline;
                                         color: connection-card.available ? WorkbenchStyle.success : WorkbenchStyle.muted-text;
@@ -2295,14 +2252,14 @@ export component MainWindow inherits Window {
                                 enabled: name-label.preferred-width > self.width;
                                 accessible-role: text;
                                 accessible-label: connection.display-name;
-                                name-label := Text {
+                                name-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                     x: 0px;
                                     width: parent.width - (suffix.visible ? suffix.width : 0px);
                                     height: parent.height; text: connection.display-name;
                                     color: WorkbenchStyle.text; font-size: 13px; font-weight: 600;
                                     overflow: elide; vertical-alignment: center;
                                 }
-                                suffix := Text {
+                                suffix := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                     visible: name-focus.enabled && self.text != "" && self.width < parent.width;
                                     x: parent.width - self.width; width: self.preferred-width; height: parent.height;
                                     text: connection.name-suffix; color: name-label.color;
@@ -2315,7 +2272,7 @@ export component MainWindow inherits Window {
                                     text: connection.display-name;
                                 }
                             }
-                            Text {
+                            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                 x: name-focus.x; y: actions.y;
                                 width: (connection.incoming ? parent.width - 8px : actions.x - 5px) - self.x;
                                 height: actions.height; text: connection-card.source;
@@ -2442,7 +2399,7 @@ export component MainWindow inherits Window {
             width: parent.width;
             height: self.visible ? max(36px, notice-text.preferred-height + 12px) : 0px;
             background: #fff5df;
-            notice-text := Text {
+            notice-text := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 x: 20px; y: 6px; width: parent.width - 80px;
                 height: self.preferred-height;
                 text: root.autostart-warning
@@ -2493,7 +2450,7 @@ export component MainWindow inherits Window {
                 padding-left: 34px;
                 padding-right: 20px;
                 spacing: 8px;
-                Text {
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     min-width: 0px;
                     horizontal-stretch: 1;
                     overflow: elide;
@@ -2515,7 +2472,7 @@ export component MainWindow inherits Window {
                     accessible-label: UiStrings.new-version + " · " + UiStrings.about;
                     clicked => { root.about-open = true; }
                 }
-                if status-bar.show-version: Text {
+                if status-bar.show-version: Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     text: root.current-version;
                     horizontal-stretch: 0;
                     font-size: 11px; color: WorkbenchStyle.muted-text; vertical-alignment: center;
@@ -2531,7 +2488,7 @@ export component MainWindow inherits Window {
                         if root.identity-rejected { root.confirm-registration = true; }
                         else { root.signal-reconnect-requested(false); }
                     }
-                    reconnect-label-metrics := Text {
+                    reconnect-label-metrics := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         visible: false;
                         text: UiStrings.signal-reconnect;
                         font-size: 11px;
@@ -2581,7 +2538,7 @@ export component MainWindow inherits Window {
         clip: self.height < self.content-height;
         z: 20;
 
-        tooltip-name-label := Text {
+        tooltip-name-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
             x: 12px; y: 10px;
             width: tooltip-status.x - self.x - 8px; height: 18px;
             text: UiStrings.device-name;
@@ -2594,7 +2551,7 @@ export component MainWindow inherits Window {
             width: self.visible ? tooltip-status-text.preferred-width + 14px : 0px; height: 18px;
             background: device-tip.online ? #e9f6ef : WorkbenchStyle.field-surface;
             border-radius: self.height / 2;
-            tooltip-status-text := Text {
+            tooltip-status-text := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 x: 7px; width: parent.width - 14px; height: parent.height;
                 text: device-tip.online ? UiStrings.online : device-tip.presence-known ? UiStrings.offline
                     : GalleryStrings.texts[100];
@@ -2602,14 +2559,14 @@ export component MainWindow inherits Window {
                 vertical-alignment: center;
             }
         }
-        tooltip-name := Text {
+        tooltip-name := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
             x: 12px; y: 32px; width: parent.width - 24px;
             height: self.preferred-height;
             text: device-tip.device-name;
             color: WorkbenchStyle.text; font-size: 12px; font-weight: 600;
             wrap: word-wrap;
         }
-        tooltip-host := Text {
+        tooltip-host := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
             x: 12px; y: tooltip-name.y + tooltip-name.height + 3px;
             width: parent.width - 24px;
             height: device-tip.has-host-name ? self.preferred-height : 0px;
@@ -2632,7 +2589,7 @@ export component MainWindow inherits Window {
                 : root.gallery-mode ? gallery.hovered-device.id : device-tip.recent.remote-id;
             label-width: device-tip.label-width; wrap: char-wrap;
         }
-        tooltip-detail-label := Text {
+        tooltip-detail-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
             x: 12px; y: tooltip-detail.y;
             width: device-tip.label-width; height: 16px;
             visible: !device-tip.incoming || device-tip.recent.last-connected != "";
@@ -2646,7 +2603,7 @@ export component MainWindow inherits Window {
             text: device-tip.incoming ? device-tip.recent.last-connected : device-tip.group-names == "" ? GalleryStrings.texts[31] : device-tip.group-names;
             color: device-tip.incoming || device-tip.group-names == "" ? WorkbenchStyle.muted-text : WorkbenchStyle.accent;
             font-size: 10px;
-            wrap: word-wrap; overflow: elide; horizontal-alignment: right; vertical-alignment: center;
+            wrap: word-wrap; overflow: elide; horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.left : TextHorizontalAlignment.right; vertical-alignment: center;
         }
     }
 
@@ -2713,7 +2670,7 @@ export component MainWindow inherits Window {
                 accessible-role: button;
                 accessible-label: UiStrings.settings;
                 accessible-action-default => { settings-touch.clicked(); }
-                menu-settings-label := Text {
+                menu-settings-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     x: 8px;
                     height: parent.height;
                     text: UiStrings.settings;
@@ -2742,7 +2699,7 @@ export component MainWindow inherits Window {
                 accessible-role: button;
                 accessible-label: MessageStrings.messages + (root.announcement-unread > 0 ? " · " + MessageStrings.unread + " " + root.announcement-unread : "");
                 accessible-action-default => { messages-touch.clicked(); }
-                menu-messages-label := Text {
+                menu-messages-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     x: 8px;
                     height: parent.height;
                     text: MessageStrings.messages;
@@ -2793,7 +2750,7 @@ export component MainWindow inherits Window {
                 accessible-role: button;
                 accessible-label: UiStrings.about;
                 accessible-action-default => { about-touch.clicked(); }
-                menu-about-label := Text {
+                menu-about-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     x: 8px;
                     height: parent.height;
                     text: UiStrings.about;
@@ -2822,7 +2779,7 @@ export component MainWindow inherits Window {
                 accessible-role: button;
                 accessible-label: FeedbackStrings.title;
                 accessible-action-default => { feedback-touch.clicked(); }
-                menu-feedback-label := Text {
+                menu-feedback-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     x: 8px; height: parent.height;
                     text: FeedbackStrings.title;
                     color: WorkbenchStyle.text; font-size: 12px;
@@ -2914,7 +2871,7 @@ export component MainWindow inherits Window {
             reset-content := VerticalLayout {
                 padding: 24px;
                 spacing: 16px;
-                Text {
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     text: UiStrings.new-password; color: WorkbenchStyle.text;
                     font-size: 13px; font-weight: 500; wrap: word-wrap;
                     min-height: 22px; vertical-alignment: center;
@@ -2925,7 +2882,7 @@ export component MainWindow inherits Window {
                     max-length: 6;
                     error: root.reset-password-invalid;
                 }
-                if root.reset-password-invalid: Text {
+                if root.reset-password-invalid: Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     text: UiStrings.invalid-password; color: #b42318; font-size: 12px; wrap: word-wrap;
                 }
                 HorizontalLayout {
@@ -3014,8 +2971,8 @@ export component MainWindow inherits Window {
             password-form := VerticalLayout {
                 padding: 20px; spacing: 12px;
                 DialogPromptText { prompt: root.edit-lock-password ? GalleryStrings.texts[252] : GalleryStrings.texts[251]; }
-                Text { text: root.password-device-name; overflow: elide; color: WorkbenchStyle.text; font-weight: 600; }
-                Text { text: root.edit-lock-password ? GalleryStrings.texts[254] : GalleryStrings.texts[253];
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: root.password-device-name; overflow: elide; color: WorkbenchStyle.text; font-weight: 600; }
+                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: root.edit-lock-password ? GalleryStrings.texts[254] : GalleryStrings.texts[253];
                     wrap: word-wrap; color: WorkbenchStyle.muted-text; font-size: 12px; }
                 password-editor := RoundedLineEdit {
                     input-type: InputType.password; text <=> root.edited-password;
@@ -3024,7 +2981,7 @@ export component MainWindow inherits Window {
                     edited => { root.edit-password-error = ""; }
                     accepted => { root.save-edited-password(); }
                 }
-                if root.edit-password-error != "": Text {
+                if root.edit-password-error != "": Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     text: root.edit-password-error; wrap: word-wrap; color: UiSurface.error; font-size: 12px;
                 }
                 HorizontalLayout { spacing: 8px; alignment: end;
@@ -3198,7 +3155,7 @@ export component MainWindow inherits Window {
                 disconnect-content := VerticalLayout {
                     padding: 24px;
                     spacing: 16px;
-                    Text {
+                    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         text: GalleryStrings.texts[106];
                         color: WorkbenchStyle.text;
                         font-size: 18px;
@@ -3207,20 +3164,20 @@ export component MainWindow inherits Window {
                     }
                     VerticalLayout {
                         spacing: 6px;
-                        Text {
+                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                             text: root.disconnect-device-name;
                             color: WorkbenchStyle.text;
                             font-size: 14px;
                             font-weight: 600;
                             overflow: elide;
                         }
-                        Text {
+                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                             text: root.disconnect-remote-id;
                             color: WorkbenchStyle.muted-text;
                             font-size: 12px;
                         }
                     }
-                    Text {
+                    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         text: GalleryStrings.texts[107];
                         color: WorkbenchStyle.muted-text;
                         font-size: 13px;
@@ -3277,7 +3234,7 @@ export component MainWindow inherits Window {
                 TouchArea { scroll-event(event) => { accept } }
                 layout := VerticalLayout {
                     padding: 16px; spacing: 10px;
-                    Text { text: UiStrings.confirm-register-device; wrap: word-wrap; color: WorkbenchStyle.text; }
+                    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: UiStrings.confirm-register-device; wrap: word-wrap; color: WorkbenchStyle.text; }
                     register-new := WorkbenchButton {
                         width: dialog.width - 32px; primary: true; text: UiStrings.register-device;
                         clicked => { root.confirm-registration = false; root.signal-reconnect-requested(true); }
@@ -3387,7 +3344,7 @@ export component MainWindow inherits Window {
                 width: remember-label.preferred-width + 29px; height: 21px;
                 if root.lan-open: ImGuiCheckBox { x: 0px; y: 0px; checked <=> root.lan-remember-password; }
                 if !root.lan-open: ImGuiCheckBox { x: 0px; y: 0px; checked <=> root.connection-remember-password; }
-                remember-label := Text {
+                remember-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     x: 29px; height: parent.height;
                     text: UiStrings.remember-password;
                     color: WorkbenchStyle.muted-text; font-size: 12px; vertical-alignment: center;
@@ -3400,7 +3357,7 @@ export component MainWindow inherits Window {
                     }
                 }
             }
-            fingerprint-label := Text {
+            fingerprint-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 visible: false; accessible-role: none;
                 text: GalleryStrings.texts[224]; font-size: 13px; font-weight: 500;
             }
@@ -3466,7 +3423,7 @@ export component MainWindow inherits Window {
                     height: permission-scroll.content-height;
                     permission-content := VerticalLayout {
                         padding: 20px; spacing: 14px;
-                        Text {
+                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                             text: UiStrings.system-permissions;
                             font-size: 20px; font-weight: 600; color: WorkbenchStyle.text;
                             wrap: word-wrap;
@@ -3490,11 +3447,11 @@ export component MainWindow inherits Window {
                                 permission-labels := VerticalLayout {
                                     x: 16px; y: 12px; width: parent.width - permission-action.width - 48px;
                                     height: parent.height - 24px; spacing: 6px; alignment: center;
-                                    Text {
+                                    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                         text: permission.label; font-size: 13px; font-weight: 600;
                                         color: WorkbenchStyle.text; wrap: word-wrap;
                                     }
-                                    Text {
+                                    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                         text: permission.description; font-size: 11px;
                                         color: WorkbenchStyle.muted-text; wrap: word-wrap;
                                     }
@@ -3503,7 +3460,7 @@ export component MainWindow inherits Window {
                                     x: parent.width - self.width - 16px; y: (parent.height - self.height) / 2;
                                     width: max(96px, permission-action-metrics.preferred-width + 24px);
                                     height: 36px;
-                                    permission-action-metrics := Text {
+                                    permission-action-metrics := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                         visible: false; font-size: 13px; font-weight: 600;
                                         text: permission.granted ? permission.status : permission.action;
                                     }
@@ -3520,12 +3477,12 @@ export component MainWindow inherits Window {
                                     }
                                     if permission.granted: HorizontalLayout {
                                         alignment: center; spacing: 6px;
-                                        Text {
+                                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                             text: FontAwesomeIcons.check; font-family: "Font Awesome 6 Free";
                                             font-weight: 900; font-size: 12px; color: WorkbenchStyle.success;
                                             vertical-alignment: center; accessible-role: none;
                                         }
-                                        Text {
+                                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                             text: permission.status;
                                             font-size: 12px; color: WorkbenchStyle.success; vertical-alignment: center;
                                         }
@@ -3536,12 +3493,12 @@ export component MainWindow inherits Window {
                         VerticalLayout {
                             spacing: 12px;
                             SurfaceSeparator { height: 1px; outline-color: UiSurface.separator; }
-                            if root.permission-migration-running || root.permission-migration-failed: Text {
+                            if root.permission-migration-running || root.permission-migration-failed: Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                 text: root.permission-migration-running
                                     ? UiStrings.permission-migration-running : UiStrings.permission-migration-failed;
                                 font-size: 11px; color: WorkbenchStyle.muted-text; wrap: word-wrap;
                             }
-                            if !root.accessibility-granted || !root.screen-recording-granted: Text {
+                            if !root.accessibility-granted || !root.screen-recording-granted: Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                 text: GalleryStrings.texts[112];
                                 font-size: 11px; color: WorkbenchStyle.muted-text; wrap: word-wrap;
                             }
@@ -3558,7 +3515,7 @@ export component MainWindow inherits Window {
                                     width: max(112px, retry-migration-label.preferred-width + 24px);
                                     primary: true; text: UiStrings.retry-permission-migration;
                                     clicked => { root.retry-permission-migration(); }
-                                    retry-migration-label := Text {
+                                    retry-migration-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                         visible: false; accessible-role: none;
                                         text: retry-migration.text; font-size: 13px; font-weight: 600;
                                     }
@@ -3588,7 +3545,7 @@ export component MainWindow inherits Window {
             background: #f8fafc; border-radius: UiRadius.surface; outline-color: UiSurface.edge;
 
             TouchArea { clicked => { focus-sink.focus(); } }
-            Text {
+            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 x: settings-dialog.content-inset; y: 18px;
                 width: parent.width - 2 * settings-dialog.content-inset; height: 27px;
                 text: UiStrings.settings; font-size: 20px; font-weight: 600; color: #22324a;
@@ -3741,7 +3698,7 @@ export component MainWindow inherits Window {
                             }
                             if !root.can-change-ip-only: Rectangle {
                                 height: 72px;
-                                Text {
+                                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                     x: 12px; width: parent.width - 24px; height: 70px;
                                     color: WorkbenchStyle.muted-text; font-size: 11px; wrap: word-wrap;
                                     text: GalleryStrings.texts[249];
@@ -3772,7 +3729,7 @@ export component MainWindow inherits Window {
                                     text: GalleryStrings.texts[118];
                                     enabled: !root.settings-session-active && !root.ip-only-draft;
                                     clicked => { root.self-host-settings-open = true; }
-                                    self-host-edit-metrics := Text {
+                                    self-host-edit-metrics := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                         visible: false; accessible-role: none;
                                         text: parent.text; font-size: 12px;
                                     }
@@ -3793,18 +3750,18 @@ export component MainWindow inherits Window {
                                 private property <length> field-width: max(180px, proxy-hint-metrics.preferred-width + 24px);
                                 private property <bool> stacked: proxy-label.preferred-width + self.field-width + 36px > self.width;
                                 height: !self.visible ? 0px : self.stacked ? 72px : 36px;
-                                proxy-label := Text {
+                                proxy-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                     x: 12px; y: parent.stacked ? 6px : 0px;
                                     width: parent.width - 24px - (parent.stacked ? 0px : parent.field-width + 12px);
                                     height: parent.stacked ? 22px : parent.height;
                                     text: UiStrings.proxy-address; font-size: 12px;
                                     color: parent.editable ? #34445a : #9ba5b3; vertical-alignment: center;
                                 }
-                                proxy-hint-metrics := Text {
+                                proxy-hint-metrics := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                     visible: false; accessible-role: none;
                                     text: "socks5://proxy:1080"; font-size: 12px;
                                 }
-                                if root.proxy-mode-index == 1: Text {
+                                if root.proxy-mode-index == 1: Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                     x: parent.width - self.width - 12px; y: parent.stacked ? 32px : 4px;
                                     width: parent.stacked ? parent.width - 24px : parent.field-width; height: 28px;
                                     text: root.system-proxy-display; font-size: 12px;
@@ -3833,7 +3790,7 @@ export component MainWindow inherits Window {
                             }
                             if root.proxy-mode-index == 2 && root.proxy-username != "": Rectangle {
                                 height: 72px;
-                                Text { x: 12px; width: parent.width - 24px; height: parent.height;
+                                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 12px; width: parent.width - 24px; height: parent.height;
                                     wrap: word-wrap; vertical-alignment: center; font-size: 12px;
                                     text: UiStrings.proxy-credential-hint; color: WorkbenchStyle.text; }
                             }
@@ -3847,7 +3804,7 @@ export component MainWindow inherits Window {
                             }
                             if root.proxy-check-result != "": Rectangle {
                                 height: 72px;
-                                Text { x: 12px; width: parent.width - 24px; height: parent.height;
+                                Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 12px; width: parent.width - 24px; height: parent.height;
                                     wrap: word-wrap; vertical-alignment: center; font-size: 12px;
                                     text: root.proxy-check-result; color: WorkbenchStyle.text; }
                             }
@@ -3943,7 +3900,7 @@ export component MainWindow inherits Window {
                             }
                             SettingsToggleRow { label: UiStrings.daemon; checked <=> root.daemon-enabled; enabled: !root.settings-session-active; divider: false; }
                         }
-                        if root.service-autostart-platform: Text {
+                        if root.service-autostart-platform: Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                             text: root.service-autostart-hint; wrap: word-wrap;
                             font-size: 11px; color: WorkbenchStyle.muted-text;
                         }
@@ -3960,7 +3917,7 @@ export component MainWindow inherits Window {
                 bandwidth-index <=> root.gallery-bandwidth-draft;
                 error: root.gallery-settings-error;
             }
-            settings-error := Text {
+            settings-error := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 visible: root.settings-save-error != "" || root.host-proxy-save-pending;
                 x: settings-dialog.content-inset; y: parent.height - 68px - self.height;
                 width: parent.width - 2 * settings-dialog.content-inset; height: self.preferred-height;
@@ -4001,7 +3958,7 @@ export component MainWindow inherits Window {
                     width: parent.width - 20px; height: parent.height - 12px;
                     text: root.settings-toggle-hint;
                     font-size: 12px; font-weight: 400; color: white; wrap: word-wrap;
-                    horizontal-alignment: left; vertical-alignment: center;
+                    horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; vertical-alignment: center;
                 }
             }
         }
@@ -4016,7 +3973,7 @@ export component MainWindow inherits Window {
             height: min(380px, parent.height - 24px);
             background: #f8fafc; outline-color: UiSurface.edge;
             TouchArea { clicked => { focus-sink.focus(); } }
-            Text {
+            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 x: 24px; y: 18px; width: parent.width - 48px; height: 26px;
                 text: GalleryStrings.texts[124];
                 font-size: 18px; font-weight: 600; color: WorkbenchStyle.text;
@@ -4028,14 +3985,14 @@ export component MainWindow inherits Window {
                 content-height: guide-content.preferred-height;
                 guide-content := VerticalLayout {
                     width: parent.width; padding: 0px; spacing: 12px;
-                    Text { text: root.autostart-status-text; color: WorkbenchStyle.accent; font-size: 13px; wrap: word-wrap; }
-                    Text {
+                    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: root.autostart-status-text; color: WorkbenchStyle.accent; font-size: 13px; wrap: word-wrap; }
+                    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         text: root.autostart-status == AutostartStatus.unsupported ? GalleryStrings.texts[125] :
                             root.autostart-status == AutostartStatus.failed ? GalleryStrings.texts[126] :
                             GalleryStrings.texts[127];
                         color: WorkbenchStyle.text; font-size: 13px; wrap: word-wrap;
                     }
-                    if root.autostart-status != AutostartStatus.unsupported: Text {
+                    if root.autostart-status != AutostartStatus.unsupported: Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         text: GalleryStrings.texts[128];
                         color: WorkbenchStyle.text; font-size: 13px; wrap: word-wrap;
                     }
@@ -4079,26 +4036,26 @@ export component MainWindow inherits Window {
             height: root.self-host-settings-error == "" ? 266px : 322px;
             border-radius: UiRadius.surface; outline-color: UiSurface.edge; background: #f8fafc;
             TouchArea { clicked => { focus-sink.focus(); } }
-            self-host-title := Text {
+            self-host-title := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 x: 18px; y: 18px; width: parent.width - 36px; height: 24px;
                 text: UiStrings.self-hosted-settings; font-size: 16px; font-weight: 600; color: #22324a;
                 overflow: elide;
             }
-            Text { x: 18px; y: 56px; width: parent.width - 36px; height: 20px; text: UiStrings.server-host; color: #34445a; font-size: 12px; overflow: elide; vertical-alignment: center; }
+            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 18px; y: 56px; width: parent.width - 36px; height: 20px; text: UiStrings.server-host; color: #34445a; font-size: 12px; overflow: elide; vertical-alignment: center; }
             RoundedLineEdit {
                 x: 18px; y: 80px; width: parent.width - 36px; height: 30px;
                 surrounding-background: #f8fafc;
                 normal-outline-color: UiSurface.edge;
                 text <=> root.server-host;
             }
-            Text { x: 18px; y: 120px; width: parent.width - 36px; height: 20px; text: UiStrings.server-port; color: #34445a; font-size: 12px; overflow: elide; vertical-alignment: center; }
+            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; x: 18px; y: 120px; width: parent.width - 36px; height: 20px; text: UiStrings.server-port; color: #34445a; font-size: 12px; overflow: elide; vertical-alignment: center; }
             RoundedLineEdit {
                 x: 18px; y: 144px; width: parent.width - 36px; height: 30px;
                 surrounding-background: #f8fafc;
                 normal-outline-color: UiSurface.edge;
                 text <=> root.server-port; input-type: InputType.number;
             }
-            if root.self-host-settings-error != "": Text {
+            if root.self-host-settings-error != "": Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                 x: 18px; y: 186px; width: parent.width - 36px; height: 48px;
                 text: root.self-host-settings-error; color: #c53e3e; font-size: 11px; wrap: word-wrap;
             }
@@ -4143,12 +4100,12 @@ export component MainWindow inherits Window {
                             for note in root.installed-release-notes: Rectangle {
                                 height: note-text.preferred-height;
                                 Rectangle {
-                                    x: 2px; y: 8px; width: 4px; height: 4px;
+                                    x: UiDirection.mx(parent.width, self.width, 2px); y: 8px; width: 4px; height: 4px;
                                     border-radius: 2px; background: WorkbenchStyle.accent;
                                     accessible-role: none;
                                 }
-                                note-text := Text {
-                                    x: 16px; width: notes-scroll.content-width - self.x - 4px;
+                                note-text := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
+                                    x: UiDirection.mx(parent.width, self.width, 16px); width: notes-scroll.content-width - 20px;
                                     height: self.preferred-height;
                                     text: note; font-size: 13px; wrap: word-wrap;
                                     font-family: "CrossDesk Message Spacing";
@@ -4161,11 +4118,6 @@ export component MainWindow inherits Window {
                 if SponsorDirectory.special.length > 0: SpecialSponsorStrip {
                     active: root.window-active;
                     open-link(url) => { root.open-about-link(url); }
-                }
-                SponsorshipSection {
-                    open-afdian => { root.open-afdian-sponsor(); }
-                    open-kofi => { root.open-kofi-sponsor(); }
-                    open-github => { root.open-github-sponsor(); }
                 }
                 HorizontalLayout {
                     alignment: end;
@@ -4244,11 +4196,11 @@ export component MainWindow inherits Window {
                                 source: @image-url("../../../resources/linux/crossdesk_128x128.png");
                                 image-fit: contain;
                             }
-                            Text {
+                            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                 text: "BanDesk"; font-size: 16px; font-weight: 600;
                                 color: WorkbenchStyle.text; vertical-alignment: center;
                             }
-                            Text {
+                            Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                 text: UiStrings.version + " " + root.current-version;
                                 color: WorkbenchStyle.muted-text; font-size: 12px; wrap: word-wrap;
                                 horizontal-stretch: 1; vertical-alignment: center;
@@ -4272,7 +4224,7 @@ export component MainWindow inherits Window {
                                     accessible-role: button;
                                     accessible-label: UiStrings.release-notes + " " + root.latest-version;
                                     accessible-action-default => { version-touch.clicked(); }
-                                    version-link := Text {
+                                    version-link := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                         width: parent.width; height: parent.height;
                                         text: UiStrings.update-available + ": " + root.latest-version;
                                         color: version-touch.has-hover ? #254cc0 : WorkbenchStyle.accent;
@@ -4288,7 +4240,7 @@ export component MainWindow inherits Window {
                                     width: max(116px, release-notes-button-metrics.preferred-width + 24px);
                                     text: UiStrings.view-release-notes;
                                     clicked => { root.about-open = false; root.update-open = true; }
-                                    release-notes-button-metrics := Text { visible: false; text: UiStrings.view-release-notes; font-size: 12px; }
+                                    release-notes-button-metrics := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; visible: false; text: UiStrings.view-release-notes; font-size: 12px; }
                                 }
                             }
                         }
@@ -4297,15 +4249,10 @@ export component MainWindow inherits Window {
                         active: root.window-active;
                         open-link(url) => { root.open-about-link(url); }
                     }
-                    SponsorshipSection {
-                        open-afdian => { root.open-afdian-sponsor(); }
-                        open-kofi => { root.open-kofi-sponsor(); }
-                        open-github => { root.open-github-sponsor(); }
-                    }
                     VerticalLayout {
                         spacing: 5px;
-                        Text { text: UiStrings.copyright; color: WorkbenchStyle.muted-text; font-size: 11px; wrap: word-wrap; }
-                        Text { text: UiStrings.license; color: WorkbenchStyle.muted-text; font-size: 11px; wrap: word-wrap; }
+                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: UiStrings.copyright; color: WorkbenchStyle.muted-text; font-size: 11px; wrap: word-wrap; }
+                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: UiStrings.license; color: WorkbenchStyle.muted-text; font-size: 11px; wrap: word-wrap; }
                     }
                     AboutNavigationGroup {
                         AboutNavigationRow {
@@ -4318,7 +4265,7 @@ export component MainWindow inherits Window {
                             clicked => { root.copy-diagnostic-report(true); }
                         }
                     }
-                    if root.diagnostic-copy-status != "": Text { text: root.diagnostic-copy-status; color: WorkbenchStyle.text; }
+                    if root.diagnostic-copy-status != "": Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: root.diagnostic-copy-status; color: WorkbenchStyle.text; }
                     AboutNavigationGroup {
                         AboutNavigationRow {
                             grouped: true;
@@ -4346,7 +4293,7 @@ export component MainWindow inherits Window {
                 width: parent.width - 48px; height: self.preferred-height;
                 spacing: 16px;
                 SurfaceSeparator { height: 1px; outline-color: UiSurface.separator; }
-                if root.update-status-text != "": Text {
+                if root.update-status-text != "": Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                     text: root.update-status-text;
                     color: (root.update-check-status == UpdateCheckStatus.failed || root.update-check-status == UpdateCheckStatus.certificate-error) ? #b3261e
                         : root.update-check-status == UpdateCheckStatus.up-to-date ? WorkbenchStyle.success : WorkbenchStyle.muted-text;
@@ -4362,14 +4309,14 @@ export component MainWindow inherits Window {
                         text: root.update-action-text;
                         enabled: !root.update-install-busy;
                         clicked => { root.open-download(); root.about-open = false; root.update-open = true; }
-                        about-update-button-metrics := Text { visible: false; text: root.update-action-text; font-size: 12px; }
+                        about-update-button-metrics := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; visible: false; text: root.update-action-text; font-size: 12px; }
                     }
                     SettingsButton {
                         width: max(116px, check-button-metrics.preferred-width + 24px);
                         text: UiStrings.check-for-updates;
                         enabled: root.update-check-status != UpdateCheckStatus.checking;
                         clicked => { root.check-for-updates(); }
-                        check-button-metrics := Text { visible: false; text: UiStrings.check-for-updates; font-size: 12px; }
+                        check-button-metrics := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; visible: false; text: UiStrings.check-for-updates; font-size: 12px; }
                     }
                     SettingsButton { width: 80px; primary: true; text: UiStrings.ok; clicked => { root.about-open = false; } }
                 }
@@ -4397,7 +4344,7 @@ export component MainWindow inherits Window {
                 VerticalLayout {
                     vertical-stretch: 0;
                     spacing: 6px;
-                    Text {
+                    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         height: 24px;
                         text: UiStrings.update-available;
                         color: WorkbenchStyle.text;
@@ -4408,7 +4355,7 @@ export component MainWindow inherits Window {
                     HorizontalLayout {
                         height: 20px;
                         spacing: 12px;
-                        Text {
+                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                             text: root.latest-version;
                             color: WorkbenchStyle.muted-text;
                             font-size: 13px;
@@ -4420,7 +4367,7 @@ export component MainWindow inherits Window {
                             accessible-role: button;
                             accessible-label: update-website-label.text;
                             accessible-action-default => { root.open-website(); }
-                            update-website-label := Text {
+                            update-website-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                 text: UiStrings.access-website + "https://crossdesk.cn";
                                 color: website-touch.has-hover ? #254cc0 : WorkbenchStyle.accent;
                                 font-size: 13px;
@@ -4434,7 +4381,7 @@ export component MainWindow inherits Window {
                 VerticalLayout {
                     vertical-stretch: 1;
                     spacing: 8px;
-                    Text {
+                    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         height: 18px;
                         text: UiStrings.release-notes;
                         color: WorkbenchStyle.text;
@@ -4482,17 +4429,12 @@ export component MainWindow inherits Window {
                     }
                 }
 
-                SponsorshipSection {
-                    open-afdian => { root.open-afdian-sponsor(); }
-                    open-kofi => { root.open-kofi-sponsor(); }
-                    open-github => { root.open-github-sponsor(); }
-                }
 
                 VerticalLayout {
                     vertical-stretch: 0;
                     spacing: 16px;
                     SurfaceSeparator { height: 1px; outline-color: UiSurface.separator; }
-                    if root.update-install-status != "": Text {
+                    if root.update-install-status != "": Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         text: root.update-install-status;
                         font-size: 12px;
                         color: WorkbenchStyle.muted-text;
@@ -4515,7 +4457,7 @@ export component MainWindow inherits Window {
                             enabled: !root.update-install-busy;
                             text: UiStrings.download;
                             clicked => { root.open-manual-download(); }
-                            manual-download-metrics := Text { visible: false; text: UiStrings.download; font-size: 12px; }
+                            manual-download-metrics := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; visible: false; text: UiStrings.download; font-size: 12px; }
                         }
                         WorkbenchButton {
                             width: max(110px, update-action-metrics.preferred-width + 24px);
@@ -4524,7 +4466,7 @@ export component MainWindow inherits Window {
                             enabled: !root.update-install-busy;
                             text: root.update-action-text;
                             clicked => { root.open-download(); }
-                            update-action-metrics := Text { visible: false; text: root.update-action-text; font-size: 12px; }
+                            update-action-metrics := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; visible: false; text: root.update-action-text; font-size: 12px; }
                         }
                     }
                 }
@@ -4577,14 +4519,14 @@ export component MainWindow inherits Window {
                 update-confirm-content := VerticalLayout {
                     padding: 24px;
                     spacing: 20px;
-                    Text {
+                    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         text: UiStrings.install-update;
                         color: WorkbenchStyle.text;
                         font-size: 18px;
                         font-weight: 600;
                         wrap: word-wrap;
                     }
-                    Text {
+                    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         text: UiStrings.install-update-confirm;
                         color: WorkbenchStyle.text;
                         font-size: 13px;
@@ -4603,7 +4545,7 @@ export component MainWindow inherits Window {
                             primary: true;
                             enabled: root.update-install-available && !root.update-install-busy;
                             clicked => { root.confirm-update(); }
-                            confirm-label-metrics := Text {
+                            confirm-label-metrics := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                                 visible: false;
                                 text: UiStrings.install-update;
                                 font-size: 13px;
@@ -4632,14 +4574,14 @@ export component MainWindow inherits Window {
                 padding: 24px; spacing: 18px;
                 VerticalLayout {
                     spacing: 7px;
-                    Text {
+                    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         text: UiStrings.wayland-notice-title;
                         color: #1c2b43;
                         font-size: 20px;
                         font-weight: 700;
                         wrap: word-wrap;
                     }
-                    Text {
+                    Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                         text: UiStrings.wayland-notice-subtitle;
                         color: #68758a;
                         font-size: ImGuiFontStyle.base;
@@ -4654,14 +4596,14 @@ export component MainWindow inherits Window {
                     border-radius: UiRadius.surface;
                     VerticalLayout {
                         padding: 14px; spacing: 8px;
-                        Text {
+                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                             text: UiStrings.wayland-permission-title;
                             color: #805719;
                             font-size: 13px;
                             font-weight: 600;
                             wrap: word-wrap;
                         }
-                        Text {
+                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                             text: UiStrings.wayland-notice-message;
                             color: #6c5a3d;
                             font-size: ImGuiFontStyle.base;
@@ -4677,14 +4619,14 @@ export component MainWindow inherits Window {
                     border-radius: UiRadius.surface;
                     VerticalLayout {
                         padding: 14px; spacing: 8px;
-                        Text {
+                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                             text: UiStrings.wayland-recommendation-title;
                             color: #244c87;
                             font-size: 13px;
                             font-weight: 600;
                             wrap: word-wrap;
                         }
-                        Text {
+                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
                             text: UiStrings.wayland-recommendation-message;
                             color: #59677c;
                             font-size: ImGuiFontStyle.base;

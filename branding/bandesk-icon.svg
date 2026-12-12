@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- The BAN logo mark: white tile, rounded ring and a vertical bar. -->
+  <rect x="2" y="2" width="96" height="96" rx="20" fill="#ffffff"/>
+  <rect x="17" y="19" width="48" height="62" rx="15" fill="none" stroke="#0a0f1a" stroke-width="11"/>
+  <rect x="75" y="15" width="10" height="70" rx="5" fill="#0a0f1a"/>
+</svg>

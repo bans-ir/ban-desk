@@ -16,7 +16,7 @@ EXTRA_RECOMMENDATION="${4:-}"
 
 PKG_NAME="crossdesk"
 VIRTUAL_PACKAGE_NAME="crossdesk-virtual-desktop-xfce"
-APP_NAME="CrossDesk"
+APP_NAME="BanDesk"
 MAINTAINER="Junkun Di <junkun.di@hotmail.com>"
 DESCRIPTION="A simple cross-platform remote desktop client."
 ALSA_RUNTIME_DEP="libasound2 | libasound2t64"
@@ -191,7 +191,7 @@ cat > "$DESKTOP_DIR/$PKG_NAME-remote-control.desktop" <<EOF
 [Desktop Entry]
 Version=1.0
 Name=$APP_NAME Remote Control
-Comment=Active CrossDesk remote control sessions
+Comment=Active BanDesk remote control sessions
 Exec=/usr/bin/$PKG_NAME
 Icon=$PKG_NAME
 StartupWMClass=$PKG_NAME-remote-control
@@ -212,7 +212,7 @@ for package_name in "$PKG_NAME" "$VIRTUAL_PACKAGE_NAME"; do
     other_package="$VIRTUAL_PACKAGE_NAME"
     if [[ "$package_name" == "$VIRTUAL_PACKAGE_NAME" ]]; then
         extra_depends+=", $HEADLESS_RUNTIME_DEPS"
-        description="CrossDesk with Xfce and Xvfb for independent virtual desktops."
+        description="BanDesk with Xfce and Xvfb for independent virtual desktops."
         other_package="$PKG_NAME"
     fi
     cat > "$DEBIAN_DIR/control" <<EOF

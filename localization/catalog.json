@@ -1849,8 +1849,8 @@
       "en": "Invalid server configuration"
     },
     "服务安装失败。请确认 CrossDesk.exe、crossdesk_service.exe、crossdesk_session_helper.exe 位于同一便携目录中，并在系统弹窗中允许管理员权限。": {
-      "fa": "نصب سرویس ناموفق بود. مطمئن شوید BanDesk.exe، crossdesk_service.exe و crossdesk_session_helper.exe در یک پوشه قابل‌حمل هستند، سپس درخواست دسترسی مدیر را تأیید کنید.",
-      "en": "Service installation failed. Make sure BanDesk.exe, crossdesk_service.exe, and crossdesk_session_helper.exe are in the same portable folder, then approve the administrator prompt."
+      "fa": "نصب سرویس ناموفق بود. مطمئن شوید BanDesk.exe، bandesk_service.exe و bandesk_session_helper.exe در یک پوشه قابل‌حمل هستند، سپس درخواست دسترسی مدیر را تأیید کنید.",
+      "en": "Service installation failed. Make sure BanDesk.exe, bandesk_service.exe, and bandesk_session_helper.exe are in the same portable folder, then approve the administrator prompt."
     },
     "服务已安装并启动": {
       "fa": "سرویس نصب و راه‌اندازی شد",

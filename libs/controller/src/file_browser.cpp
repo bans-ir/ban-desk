@@ -518,7 +518,7 @@ FileBrowser::Json FileBrowser::Directory(const std::string& value, const std::fu
       if (cancelled && cancelled()) return Failure("cancelled");
       if (ec) return Failure("directory_unavailable");
       const auto name = Utf8(it->path().filename());
-      if (name.rfind(".crossdesk-", 0) == 0) continue;
+      if (name.rfind(".bandesk-", 0) == 0) continue;
       std::error_code error;
       const auto status = it->symlink_status(error);
       if (error) continue;

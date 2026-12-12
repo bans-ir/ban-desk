@@ -9,7 +9,7 @@
 namespace {
 NSImage* LoadPrivacyLogo() {
   // The macOS installer currently packages the icon as "crossedesk.icns".
-  for (NSString* name in @[@"crossdesk", @"crossedesk"]) {
+  for (NSString* name in @[@"bandesk", @"crossedesk"]) {
     NSString* path = [NSBundle.mainBundle pathForResource:name ofType:@"icns"];
     if (path) {
       NSImage* image = [[NSImage alloc] initWithContentsOfFile:path];
@@ -18,7 +18,7 @@ NSImage* LoadPrivacyLogo() {
   }
   // Support unbundled development builds, including launches from outside
   // the repository. No source-tree path is embedded in the executable.
-  NSString* resource = @"apps/desktop/resources/macos/crossdesk.icns";
+  NSString* resource = @"apps/desktop/resources/macos/bandesk.icns";
   NSString* directory = NSBundle.mainBundle.executablePath.stringByDeletingLastPathComponent;
   NSMutableArray<NSString*>* paths = [NSMutableArray arrayWithObject:
       [NSFileManager.defaultManager.currentDirectoryPath stringByAppendingPathComponent:resource]];
@@ -125,7 +125,7 @@ void DrawUnlockInstructions(NSString* value, NSSize size, CGFloat scale,
   // AppKit coordinates are points; Retina backing scale is applied by AppKit.
   const CGFloat scale = std::min({CGFloat(1), width / 960, height / 280});
   const CGFloat margin = 32 * scale, brand_gap = 8 * scale;
-  NSAttributedString* brand = Text(@" CrossDesk 远程控制中", 29 * scale,
+  NSAttributedString* brand = Text(@" BanDesk remote control active", 29 * scale,
                                    NSFontWeightSemibold, NSColor.whiteColor);
   const CGFloat logo_size = 60 * scale;
   const CGFloat brand_text_width = std::ceil(brand.size.width);

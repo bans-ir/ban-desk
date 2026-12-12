@@ -54,12 +54,12 @@ struct VirtualMicrophone::PulseCable {
   pa_mainloop* loop = pa_mainloop_new();
   pa_context* context = nullptr;
   pa_stream* stream = nullptr;
-  Device sink{"crossdesk_mic_feed", "module-null-sink",
-              "sink_name=crossdesk_mic_feed rate=48000 channels=1 channel_map=mono "
+  Device sink{"bandesk_mic_feed", "module-null-sink",
+              "sink_name=bandesk_mic_feed rate=48000 channels=1 channel_map=mono "
               "sink_properties='device.description=BanDesk-Microphone-Feed "
               "device.class=abstract priority.session=-1'"};
-  Device source{"crossdesk_microphone", "module-remap-source",
-                "master=crossdesk_mic_feed.monitor source_name=crossdesk_microphone "
+  Device source{"bandesk_microphone", "module-remap-source",
+                "master=bandesk_mic_feed.monitor source_name=bandesk_microphone "
                 "source_properties='device.description=BanDesk-Microphone priority.session=-1' "
                 "channels=1 channel_map=mono"};
   Clock::time_point deadline = Clock::now() + 2s;
@@ -124,7 +124,7 @@ struct VirtualMicrophone::PulseCable {
             }
           }, &module);
       if (!Finish(op) || module.name != device.module ||
-          (&device == &source && module.master != "crossdesk_mic_feed.monitor")) {
+          (&device == &source && module.master != "bandesk_mic_feed.monitor")) {
         LOG_WARN("Existing {} has an incompatible microphone route", device.name);
         return false;
       }

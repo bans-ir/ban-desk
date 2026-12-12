@@ -69,8 +69,8 @@ struct SecretService {
     return make && lookup && store && clear && free_password && free_error
                ? make(name, 0, "target", 0, nullptr) : nullptr;
   }
-  void* connection = MakeSchema("org.crossdesk.Connection");
-  void* unlock = MakeSchema("org.crossdesk.WindowsUnlock");
+  void* connection = MakeSchema("ir.bans.bandesk.Connection");
+  void* unlock = MakeSchema("ir.bans.bandesk.WindowsUnlock");
   void* Schema(Purpose purpose) const {
     return purpose == Purpose::ScreenUnlock ? unlock : connection;
   }

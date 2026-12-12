@@ -1,10 +1,10 @@
 function setup_targets()
-    local crossdesk_version = get_config("CROSSDESK_VERSION") or "0.0.0"
-    local version_define = "CROSSDESK_VERSION=\"" .. crossdesk_version .. "\""
+    local bandesk_version = get_config("CROSSDESK_VERSION") or "0.0.0"
+    local version_define = "CROSSDESK_VERSION=\"" .. bandesk_version .. "\""
     local windows_resource_defines = {
-        "CROSSDESK_VERSION_STRING=\"" .. crossdesk_version .. "\""
+        "CROSSDESK_VERSION_STRING=\"" .. bandesk_version .. "\""
     }
-    local version_base = crossdesk_version:gsub("^v", ""):match("^(%d[%d%.]*)") or "0.0.0"
+    local version_base = bandesk_version:gsub("^v", ""):match("^(%d[%d%.]*)") or "0.0.0"
     local version_parts = {}
     for part in version_base:gmatch("%d+") do
         local value = tonumber(part) or 0
@@ -52,7 +52,7 @@ function setup_targets()
         os.cp(runtime_dll, target:targetdir())
     end
 
-    rule("crossdesk.slint_runtime")
+    rule("bandesk.slint_runtime")
         if is_plat("linux", "macosx") then
             -- The linker may search the output directory before the package.
             -- Stage the selected runtime before it can resolve an older copy.
@@ -63,7 +63,7 @@ function setup_targets()
     rule_end()
 
     -- Both Windows distributions carry the display driver and the original
-    -- VB-Audio ZIP next to CrossDesk.exe for offline, on-demand installation.
+    -- VB-Audio ZIP next to BanDesk.exe for offline, on-demand installation.
     local function copy_windows_driver_packages(target)
         if not target:is_plat("windows") then
             return
@@ -78,14 +78,14 @@ function setup_targets()
         os.cp(path.join(os.projectdir(), "apps/desktop/resources/windows/VBCABLE_Driver_Pack46.zip"), target:targetdir())
     end
 
-    local crossdesk_windows_resource = "apps/desktop/resources/windows/crossdesk.rc"
+    local bandesk_windows_resource = "apps/desktop/resources/windows/bandesk.rc"
     if is_config("CROSSDESK_PORTABLE", true) then
-        crossdesk_windows_resource = "apps/desktop/resources/windows/crossdesk_portable.rc"
+        bandesk_windows_resource = "apps/desktop/resources/windows/bandesk_portable.rc"
     end
 
     target("rd_log")
         set_kind("object")
-        add_rules("crossdesk.build_identity")
+        add_rules("bandesk.build_identity")
         add_packages("spdlog", {public = true})
         add_files("apps/desktop/src/log/rd_log.cpp")
         add_includedirs("apps/desktop/src/common")
@@ -319,7 +319,7 @@ function setup_targets()
         add_includedirs("apps/desktop/src/gui", "apps/desktop/src/gui/assets/fonts",
             "apps/desktop/src/gui/assets/localization")
         add_files("apps/desktop/tests/slint_ui_smoke_test.cpp")
-        add_rules("crossdesk.slint_runtime")
+        add_rules("bandesk.slint_runtime")
 
     if is_os("linux") then
         target("linux_unicode_hex_input_test")
@@ -363,7 +363,7 @@ function setup_targets()
         add_deps("crossdesk_ui")
         add_includedirs("apps/desktop/src/gui")
         add_files("apps/desktop/tests/slint_stream_render_test.cpp")
-        add_rules("crossdesk.slint_runtime")
+        add_rules("bandesk.slint_runtime")
 
     target("slint_popup_render_test")
         set_kind("binary")
@@ -376,7 +376,7 @@ function setup_targets()
         add_deps("crossdesk_ui")
         add_includedirs("apps/desktop/src/gui", "apps/desktop/src/gui/assets/localization")
         add_files("apps/desktop/tests/slint_popup_render_test.cpp")
-        add_rules("crossdesk.slint_runtime")
+        add_rules("bandesk.slint_runtime")
 
     target("version_checker_test")
         set_kind("binary")
@@ -412,8 +412,8 @@ function setup_targets()
         add_includedirs("apps/desktop/src/privacy", {public = true})
         if is_os("windows") then
             add_files("apps/desktop/src/platform/windows/privacy/*.cpp")
-            add_deps("crossdesk_privacy_cursor_helper")
-            add_deps("crossdesk_privacy_window", {inherit = false})
+            add_deps("bandesk_privacy_cursor_helper")
+            add_deps("bandesk_privacy_window", {inherit = false})
             add_includedirs("apps/desktop/src/platform/windows/input")
             add_syslinks("Wtsapi32", "Ole32", {public = true})
         elseif is_os("macosx") then
@@ -426,16 +426,16 @@ function setup_targets()
         end
 
     if is_os("windows") then
-        target("crossdesk_privacy_window")
+        target("bandesk_privacy_window")
             set_kind("shared")
             set_runtimes("MT")
             add_files("apps/desktop/src/platform/windows/privacy/band_module/main.cpp")
             add_files("apps/desktop/src/platform/windows/privacy/band_module/privacy_cover_renderer.cpp")
-            add_files("apps/desktop/resources/windows/crossdesk_privacy_window.rc",
+            add_files("apps/desktop/resources/windows/bandesk_privacy_window.rc",
                 {defines = windows_resource_defines})
             add_syslinks("user32", "gdi32", "dwmapi")
 
-        target("crossdesk_privacy_cursor_helper")
+        target("bandesk_privacy_cursor_helper")
             set_kind("binary")
             add_files("apps/desktop/src/platform/windows/privacy/cursor_helper/main.cpp")
     end
@@ -711,13 +711,13 @@ function setup_targets()
         end
 
     if not is_config("CROSSDESK_PORTABLE", true) then
-        target("crossdesk_updater")
+        target("bandesk_updater")
             set_kind("binary")
             add_deps("updater_core", "single_instance")
             add_packages("nlohmann_json")
             add_files("apps/desktop/src/updater/main.cpp")
             if is_os("windows") then
-                add_files("apps/desktop/resources/windows/crossdesk_updater.rc",
+                add_files("apps/desktop/resources/windows/bandesk_updater.rc",
                     {defines = windows_resource_defines})
             end
     end
@@ -764,7 +764,7 @@ function setup_targets()
 
     target("gui")
         set_kind("object")
-        add_rules("crossdesk.about_resources")
+        add_rules("bandesk.about_resources")
         set_languages("c++20")
         -- spdlog 1.14 bundles fmt 10, whose consteval parser is rejected by
         -- current Apple Clang in C++20 mode. Keep the established dependency
@@ -840,7 +840,7 @@ function setup_targets()
                 "apps/desktop/src/platform/windows/gui/tray")
             add_includedirs("apps/desktop/src/platform/windows/service")
         elseif is_os("macosx") then
-            add_files("apps/desktop/resources/macos/crossdesk.icns",
+            add_files("apps/desktop/resources/macos/bandesk.icns",
                 "apps/desktop/resources/macos/status_item.svg",
                 {rule = "utils.bin2c", nozeroend = true})
             add_files("apps/desktop/src/platform/macos/gui/runtime/*.mm",
@@ -900,13 +900,13 @@ function setup_targets()
                 "apps/desktop/src/platform/windows/screen_capturer",
                 "deps/submodules/minirtc/src/api")
 
-        target("crossdesk_unlock")
+        target("bandesk_unlock")
             set_kind("shared")
             add_files("apps/desktop/src/platform/windows/unlock/*.cpp",
                 "apps/desktop/src/platform/windows/unlock/credential_provider.def")
             add_syslinks("Advapi32", "Wtsapi32", "Credui", "Crypt32", "Secur32", "Shlwapi", "Ole32", "Uuid")
 
-        target("crossdesk_service")
+        target("bandesk_service")
             set_kind("binary")
             add_packages("nlohmann_json")
             add_includedirs("libs/wire/include")
@@ -915,12 +915,12 @@ function setup_targets()
             add_files("apps/desktop/src/platform/windows/service/main.cpp",
                 "apps/desktop/src/platform/windows/service/service_host.cpp",
                 "apps/desktop/src/platform/windows/service/rdp_session_handoff.cpp")
-            add_files("apps/desktop/resources/windows/crossdesk_service.rc",
+            add_files("apps/desktop/resources/windows/bandesk_service.rc",
                 {defines = windows_resource_defines})
             add_includedirs("apps/desktop/src/platform/windows/service",
                 "apps/desktop/src/platform/windows/screen_capturer")
 
-        target("crossdesk_session_helper")
+        target("bandesk_session_helper")
             set_kind("binary")
             add_deps("wgc_plugin", {inherit = false})
             add_packages("libyuv", "nlohmann_json")
@@ -929,7 +929,7 @@ function setup_targets()
                   "d3d11", "dxgi", "RuntimeObject")
             add_files("apps/desktop/src/platform/windows/service/session_helper_main.cpp")
             add_files("apps/desktop/src/platform/windows/virtual_display/usbmmidd_virtual_display.cpp")
-            add_files("apps/desktop/resources/windows/crossdesk_session_helper.rc",
+            add_files("apps/desktop/resources/windows/bandesk_session_helper.rc",
                 {defines = windows_resource_defines})
             add_includedirs("apps/desktop/src/common",
                   "apps/desktop/src/screen_capturer", "deps/submodules/minirtc/src/api",
@@ -941,11 +941,11 @@ function setup_targets()
             add_includedirs("libs/wire/include")
     end
 
-    target("crossdesk")
+    target("bandesk")
         set_kind("binary")
         add_deps("rd_log", "desktop_common", "gui", "single_instance")
         if not is_config("CROSSDESK_PORTABLE", true) then
-            add_deps("crossdesk_updater", {inherit = false})
+            add_deps("bandesk_updater", {inherit = false})
         end
         add_files("apps/desktop/src/app/*.cpp")
         add_includedirs("apps/desktop/src", "apps/desktop/src/app", {public = true})
@@ -957,16 +957,16 @@ function setup_targets()
             add_includedirs("apps/desktop/src/platform/windows/service",
                 "apps/desktop/src/platform/windows/screen_capturer")
             add_links("Advapi32", "Wtsapi32", "Ole32", "Userenv")
-            add_deps("wgc_plugin", "crossdesk_service", "crossdesk_session_helper")
+            add_deps("wgc_plugin", "bandesk_service", "bandesk_session_helper")
             if not is_config("CROSSDESK_PORTABLE", true) then
-                add_deps("crossdesk_unlock", {inherit = false})
+                add_deps("bandesk_unlock", {inherit = false})
             end
-            add_files(crossdesk_windows_resource, {defines = windows_resource_defines})
+            add_files(bandesk_windows_resource, {defines = windows_resource_defines})
             before_build(function(target)
                 import("core.project.depend")
                 -- RC does not report files embedded via RCDATA as dependencies.
                 local script = path.join(os.projectdir(), "apps/desktop/resources/windows/install_vb_cable.ps1")
-                local object = target:objectfile(crossdesk_windows_resource)
+                local object = target:objectfile(bandesk_windows_resource)
                 depend.on_changed(function() os.tryrm(object) end,
                     {dependfile = target:dependfile(object) .. ".vbcable", files = {script}, values = {hash.sha256(script)}})
             end)
@@ -978,17 +978,17 @@ function setup_targets()
         elseif is_os("linux") then
             add_files("apps/desktop/src/platform/linux/headless/headless_session.cpp")
         end
-        add_rules("crossdesk.slint_runtime")
+        add_rules("bandesk.slint_runtime")
         if is_os("macosx") then
             after_build(function(target)
                 import("core.project.depend")
                 local desktop = path.join(os.projectdir(), "apps/desktop")
                 local script = path.join(desktop, "scripts/macos/bundle_microphone.sh")
-                local package = path.join(target:targetdir(), "CrossDeskMicrophone.pkg")
+                local package = path.join(target:targetdir(), "BanDeskMicrophone.pkg")
                 depend.on_changed(function()
                     os.vrunv("bash", {script, package})
                 end, {dependfile = target:dependfile(package), changed = not os.isfile(package),
-                    files = {script, path.join(desktop, "resources/macos/CrossDeskMicrophone-Info.plist"),
+                    files = {script, path.join(desktop, "resources/macos/BanDeskMicrophone-Info.plist"),
                         path.join(desktop, "src/platform/macos/virtual_microphone/crossdesk_microphone.cpp")}})
             end)
         elseif is_os("windows") then

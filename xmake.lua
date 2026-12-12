@@ -1,4 +1,4 @@
-set_project("crossdesk")
+set_project("bandesk")
 set_xmakever("3.1.1")
 set_license("GPL-3.0-only")
 
@@ -31,7 +31,7 @@ option_end()
 local build_desktop = desktop_platform and not is_config("CROSSDESK_BUILD_DESKTOP", false)
 local build_cli = has_config("CROSSDESK_BUILD_CLI")
 if build_cli and not desktop_platform then
-    raise("CrossDesk CLI supports Windows, macOS and Linux")
+    raise("BanDesk CLI supports Windows, macOS and Linux")
 end
 
 if desktop_platform then

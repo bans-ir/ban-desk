@@ -477,7 +477,7 @@ export component MainWindow inherits Window {
     default-font-family: "Vazirmatn FD";  // BanDesk font
     title: root.window-title;
     out property <string> window-title: root.gallery-mode ? "BanDesk " + GalleryStrings.texts[54] : "BanDesk";
-    icon: @image-url("../../../resources/linux/crossdesk_256x256.png");
+    icon: @image-url("../../../resources/linux/bandesk_256x256.png");
     preferred-width: root.minimum-window-width;
     preferred-height: root.minimum-window-height;
     min-width: root.minimum-window-width;
@@ -4245,7 +4245,7 @@ export component MainWindow inherits Window {
                             height: self.preferred-height; spacing: 10px;
                             Image {
                                 width: 32px; height: 32px;
-                                source: @image-url("../../../resources/linux/crossdesk_128x128.png");
+                                source: @image-url("../../../resources/linux/bandesk_128x128.png");
                                 image-fit: contain;
                             }
                             Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;

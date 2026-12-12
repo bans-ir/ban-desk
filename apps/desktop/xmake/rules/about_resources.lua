@@ -1,5 +1,5 @@
 -- Embed notices so the About pages also work in offline/portable installations.
-rule("crossdesk.about_resources")
+rule("bandesk.about_resources")
     after_load(function(target)
         target:add("includedirs", path.join(target:autogendir(), "about"))
     end)
@@ -39,7 +39,7 @@ rule("crossdesk.about_resources")
             aom = {"libaom", "https://aomedia.googlesource.com/aom/+/v"}
         }
         local components = {{
-            id = "crossdesk", name = "BanDesk", version = config.get("CROSSDESK_VERSION") or "0.0.0",
+            id = "bandesk", name = "BanDesk", version = config.get("CROSSDESK_VERSION") or "0.0.0",
             license = "GPL-3.0-only", sourceURL = source,
             documents = {{title = "GNU GPL v3", text = read("LICENSE")}}
         }, {
@@ -129,8 +129,8 @@ rule("crossdesk.about_resources")
         end
         table.sort(components, function(a, b)
             if a.id == b.id then return false end
-            if a.id == "crossdesk" then return true end
-            if b.id == "crossdesk" then return false end
+            if a.id == "bandesk" then return true end
+            if b.id == "bandesk" then return false end
             return a.name:lower() < b.name:lower()
         end)
         local data = json.encode({components = components, revision = revision:sub(1, 12),

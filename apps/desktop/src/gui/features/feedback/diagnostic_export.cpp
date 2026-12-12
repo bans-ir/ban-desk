@@ -197,9 +197,9 @@ struct LogCollection {
   }
 
   void AddComponents(const fs::path& root, const std::string& prefix, size_t limit) {
-    for (const auto stem : {"crossdesk-wgc", "crossdesk-display-guard",
-             "crossdesk-autostart-cli", "crossdesk-service-cli",
-             "service/crossdesk", "session_helper/crossdesk"}) {
+    for (const auto stem : {"bandesk-wgc", "bandesk-display-guard",
+             "bandesk-autostart-cli", "bandesk-service-cli",
+             "service/bandesk", "session_helper/bandesk"}) {
       AddFamily(root, stem, prefix, limit);
     }
   }
@@ -207,13 +207,13 @@ struct LogCollection {
 
 LogCollection FindLogs(const DiagnosticLogDirectories& dirs) {
   LogCollection logs;
-  logs.AddFamily(dirs.application, "crossdesk", "", 8 * kMiB, true);
+  logs.AddFamily(dirs.application, "bandesk", "", 8 * kMiB, true);
   logs.AddFamily(dirs.transport, "minirtc", "", 8 * kMiB, true);
   logs.AddComponents(dirs.application, "", 5 * kMiB);
   // A portable helper may fall back to its account profile when the
   // installation directory is read-only.
   if (!dirs.user_profile.empty() && !SameDirectory(dirs.user_profile, dirs.application))
-    logs.AddFamily(dirs.user_profile, "session_helper/crossdesk", "profile/", 2 * kMiB);
+    logs.AddFamily(dirs.user_profile, "session_helper/bandesk", "profile/", 2 * kMiB);
 
   if (!dirs.host) return logs;
   if (dirs.host->empty()) {
@@ -222,7 +222,7 @@ LogCollection FindLogs(const DiagnosticLogDirectories& dirs) {
   }
   if (dirs.using_last_host_directories)
     logs.coverage += "Persistent host: using the last reported log directories.\n";
-  logs.AddFamily(*dirs.host, "crossdesk", "host/", 2 * kMiB, true);
+  logs.AddFamily(*dirs.host, "bandesk", "host/", 2 * kMiB, true);
   logs.AddFamily(*dirs.host, "minirtc", "host/", 2 * kMiB, true);
   // Older hosts advertise only the unattended directory in their account profile.
   const auto profile = dirs.host->filename() == "unattended" ? dirs.host->parent_path() : fs::path{};
@@ -235,7 +235,7 @@ LogCollection FindLogs(const DiagnosticLogDirectories& dirs) {
   }
   if (!profile.empty() && !SameDirectory(profile, components) &&
       !SameDirectory(profile, dirs.application) && !SameDirectory(profile, dirs.user_profile))
-    logs.AddFamily(profile, "session_helper/crossdesk", "host/profile/", 2 * kMiB);
+    logs.AddFamily(profile, "session_helper/bandesk", "host/profile/", 2 * kMiB);
   return logs;
 }
 

@@ -1692,7 +1692,7 @@ int GuiApplication::Run(bool login_launch) {
   std::string activation_error;
   activation_receiver->Start(activation_error);
 #endif
-  path_manager_ = std::make_unique<PathManager>("CrossDesk");
+  path_manager_ = std::make_unique<PathManager>("BanDesk");
   if (!path_manager_) {
     return -1;
   }
@@ -2011,7 +2011,7 @@ void GuiApplication::InitializeUi() {
   }
   // Match crossdesk.desktop even when the Debian launcher runs crossdesk-bin.
   // Set this before creating any windows so X11 and Wayland share the same id.
-  slint::set_xdg_app_id("crossdesk");
+  slint::set_xdg_app_id("bandesk");
 #endif
   ui_ = std::make_unique<SlintUi>();
   drain_keyboard_ = std::make_shared<std::function<void()>>([this] {
@@ -5692,7 +5692,7 @@ void GuiApplication::InitializeStreamWindow(StreamView& view) {
     view.endpoint = FormatPeerId(view.session->remote_id_.c_str());
   }
 #if defined(__linux__) && !defined(__OHOS__)
-  stream->window().set_xdg_app_id("crossdesk-remote-control");
+  stream->window().set_xdg_app_id("bandesk-remote-control");
   stream->set_custom_titlebar(ui_->main->get_custom_titlebar());
 #endif
 #if defined(_WIN32)
@@ -5828,7 +5828,7 @@ void GuiApplication::BindDisplayWindowInput(StreamView& view, int slot) {
 #if defined(_WIN32)
   window->set_windows_titlebar(view.window->get_windows_titlebar());
 #elif defined(__linux__) && !defined(__OHOS__)
-  window->window().set_xdg_app_id("crossdesk-remote-control");
+  window->window().set_xdg_app_id("bandesk-remote-control");
   window->set_custom_titlebar(view.window->get_custom_titlebar());
   window->on_stream_title_drag([&display](int phase, float x, float y) {
     DragWindow(display.window, phase, x, y, display.drag);
@@ -8776,7 +8776,7 @@ void GuiApplication::ExportDiagnosticLogs() {
       directories.application = exec_log_path_;
       directories.transport = dll_log_path_;
 #ifdef _WIN32
-      directories.user_profile = platform::GetLogPath("CrossDesk");
+      directories.user_profile = platform::GetLogPath("BanDesk");
       if (managed_host_frontend_) {
         directories.host = PathFromUtf8(local_host_status_.diagnostic_log_directory);
         directories.host_components = PathFromUtf8(local_host_status_.diagnostic_component_directory);

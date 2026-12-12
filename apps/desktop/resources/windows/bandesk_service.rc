@@ -1,4 +1,4 @@
 #define CROSSDESK_FILE_DESCRIPTION "BanDesk Service"
-#define CROSSDESK_ORIGINAL_FILENAME "crossdesk_service.exe"
+#define CROSSDESK_ORIGINAL_FILENAME "bandesk_service.exe"
 
 #include "version_info.rcinc"

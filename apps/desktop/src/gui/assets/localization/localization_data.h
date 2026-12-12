@@ -268,7 +268,7 @@ inline constexpr TranslationRow kTranslationRows[] = {
   {"服务器地址", {"نشانی سرور", "Server Address"}},
   {"服务器已确认密码修改，正在重新连接。", {"سرور تغییر رمز عبور را تأیید کرد؛ در حال اتصال مجدد.", "Server confirmed the password change; reconnecting."}},
   {"服务器未接受密码修改，原密码保持不变。详情见日志。", {"سرور تغییر رمز عبور را نپذیرفت؛ رمز عبور قبلی بدون تغییر ماند. گزارش را ببینید.", "Server rejected the password change; the original password remains. See the log."}},
-  {"服务安装失败。请确认 CrossDesk.exe、crossdesk_service.exe、crossdesk_session_helper.exe 位于同一便携目录中，并在系统弹窗中允许管理员权限。", {"نصب سرویس ناموفق بود. مطمئن شوید BanDesk.exe، crossdesk_service.exe و crossdesk_session_helper.exe در یک پوشه قابل‌حمل هستند، سپس درخواست دسترسی مدیر را تأیید کنید.", "Service installation failed. Make sure BanDesk.exe, crossdesk_service.exe, and crossdesk_session_helper.exe are in the same portable folder, then approve the administrator prompt."}},
+  {"服务安装失败。请确认 CrossDesk.exe、crossdesk_service.exe、crossdesk_session_helper.exe 位于同一便携目录中，并在系统弹窗中允许管理员权限。", {"نصب سرویس ناموفق بود. مطمئن شوید BanDesk.exe، bandesk_service.exe و bandesk_session_helper.exe در یک پوشه قابل‌حمل هستند، سپس درخواست دسترسی مدیر را تأیید کنید.", "Service installation failed. Make sure BanDesk.exe, bandesk_service.exe, and bandesk_session_helper.exe are in the same portable folder, then approve the administrator prompt."}},
   {"服务已安装并启动", {"سرویس نصب و راه‌اندازی شد", "Service installed and started"}},
   {"未分组", {"بدون گروه", "Ungrouped"}},
   {"未加密", {"رمزگذاری‌نشده", "Unencrypted"}},

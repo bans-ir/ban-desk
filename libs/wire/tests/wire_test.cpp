@@ -287,7 +287,7 @@ int main() {
   crossdesk::FreeRemoteAction(advertised);
 
   const std::string name = "example.txt";
-  const std::string payload = "CrossDesk wire";
+  const std::string payload = "BanDesk wire";
   const auto encoded = crossdesk::EncodeFileChunk(
       17, 0, payload.size(), payload.data(),
       static_cast<uint32_t>(payload.size()), &name, true, true);

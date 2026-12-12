@@ -482,7 +482,7 @@ bool ScreenCapturerWayland::SetupPipeWireStream(bool relaxed_connect,
   }
 
   pw_thread_loop_ =
-      pipewire->thread_loop_new("crossdesk-wayland-capture", nullptr);
+      pipewire->thread_loop_new("bandesk-wayland-capture", nullptr);
   if (!pw_thread_loop_) {
     LOG_ERROR("Failed to create PipeWire thread loop");
     return false;

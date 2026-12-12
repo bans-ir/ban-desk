@@ -14,8 +14,8 @@ XMAKE_ARCH="$2"
 INPUT_VERSION="$3"
 EXTRA_RECOMMENDATION="${4:-}"
 
-PKG_NAME="crossdesk"
-VIRTUAL_PACKAGE_NAME="crossdesk-virtual-desktop-xfce"
+PKG_NAME="bandesk"
+VIRTUAL_PACKAGE_NAME="bandesk-virtual-desktop-xfce"
 APP_NAME="BanDesk"
 MAINTAINER="Junkun Di <junkun.di@hotmail.com>"
 DESCRIPTION="A simple cross-platform remote desktop client."
@@ -54,10 +54,10 @@ if [[ ! "$DEB_VERSION" =~ ^[0-9][0-9A-Za-z.+:~_-]*$ ]]; then
     exit 2
 fi
 
-BUILD_BINARY="$PROJECT_ROOT/build/linux/$XMAKE_ARCH/release/crossdesk"
+BUILD_BINARY="$PROJECT_ROOT/build/linux/$XMAKE_ARCH/release/bandesk"
 if [[ ! -x "$BUILD_BINARY" ]]; then
     echo "Missing release binary: $BUILD_BINARY" >&2
-    echo "Build it first with: xmake f -m release -y && xmake b -vy crossdesk" >&2
+    echo "Build it first with: xmake f -m release -y && xmake b -vy bandesk" >&2
     exit 1
 fi
 
@@ -68,7 +68,7 @@ for command_name in readelf ldd dpkg-deb strip; do
     fi
 done
 
-WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/crossdesk-deb.XXXXXX")"
+WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/bandesk-deb.XXXXXX")"
 trap 'rm -rf "$WORK_DIR"' EXIT
 
 DEB_DIR="$WORK_DIR/${PKG_NAME}-${DEB_VERSION}"
@@ -80,15 +80,15 @@ DESKTOP_DIR="$DEB_DIR/usr/share/applications"
 
 install -d "$DEBIAN_DIR" "$BIN_DIR" "$PRIVATE_DIR" "$DESKTOP_DIR"
 install -m 0755 "$SCRIPT_DIR/autostart_postinst.sh" "$DEBIAN_DIR/postinst"
-install -m 0755 "$BUILD_BINARY" "$PRIVATE_DIR/crossdesk-bin"
-install -m 0755 "$(dirname "$BUILD_BINARY")/crossdesk_updater" "$PRIVATE_DIR/crossdesk_updater"
+install -m 0755 "$BUILD_BINARY" "$PRIVATE_DIR/bandesk-bin"
+install -m 0755 "$(dirname "$BUILD_BINARY")/bandesk_updater" "$PRIVATE_DIR/bandesk_updater"
 
 # PipeWire is deliberately optional. The Wayland capturer resolves PipeWire
 # 0.3 with dlopen() so the same package can run on Ubuntu 20.04 without the
 # runtime while using the host runtime on newer Ubuntu releases.
 if readelf -d "$BUILD_BINARY" \
     | grep -qE 'Shared library: \[libpipewire-0\.3\.so'; then
-    echo "CrossDesk must not link directly to the optional PipeWire runtime" >&2
+    echo "BanDesk must not link directly to the optional PipeWire runtime" >&2
     exit 1
 fi
 
@@ -96,12 +96,12 @@ fi
 # A direct link would force one ABI even when the other is already installed.
 if readelf -d "$BUILD_BINARY" \
     | grep -E 'Shared library: \[libfuse' >/dev/null; then
-    echo "CrossDesk must load FUSE 2 or 3 dynamically, not link to one ABI" >&2
+    echo "BanDesk must load FUSE 2 or 3 dynamically, not link to one ABI" >&2
     exit 1
 fi
 
 # Slint is intentionally built as a shared library. Keep that runtime private
-# to CrossDesk instead of relying on a non-existent distribution package.
+# to BanDesk instead of relying on a non-existent distribution package.
 SLINT_NEEDED="$(readelf -d "$BUILD_BINARY" | sed -n \
     's/.*Shared library: \[\(libslint_cpp[^]]*\)\].*/\1/p' | head -n 1)"
 if [[ -n "$SLINT_NEEDED" ]]; then
@@ -111,7 +111,7 @@ if [[ -n "$SLINT_NEEDED" ]]; then
     SLINT_LIBRARY="$(dirname "$BUILD_BINARY")/$SLINT_NEEDED"
     if [[ ! -f "$SLINT_LIBRARY" ]]; then
         echo "Missing build-matched Slint runtime: $SLINT_LIBRARY" >&2
-        echo "Build it first with: xmake b -vy crossdesk" >&2
+        echo "Build it first with: xmake b -vy bandesk" >&2
         exit 1
     fi
     install -m 0755 "$SLINT_LIBRARY" "$PRIVATE_DIR/$SLINT_NEEDED"
@@ -123,7 +123,7 @@ fi
 # Check the staged files with only their private runtime directory available.
 # ldd -r can exit successfully even when it reports unresolved symbols, so its
 # diagnostics must also be checked. This does not start the GUI or updater.
-for executable in crossdesk-bin crossdesk_updater; do
+for executable in bandesk-bin bandesk_updater; do
     dependency_report="$WORK_DIR/$executable.ldd"
     if ! env -u LD_PRELOAD -u LD_AUDIT LD_LIBRARY_PATH="$PRIVATE_DIR" \
         ldd -r "$PRIVATE_DIR/$executable" > "$dependency_report" 2>&1 || \
@@ -134,16 +134,16 @@ for executable in crossdesk-bin crossdesk_updater; do
     fi
 done
 if [[ -n "$SLINT_NEEDED" ]]; then
-    if ! grep -Fq "$SLINT_NEEDED => $PRIVATE_DIR/$SLINT_NEEDED (" "$WORK_DIR/crossdesk-bin.ldd"; then
+    if ! grep -Fq "$SLINT_NEEDED => $PRIVATE_DIR/$SLINT_NEEDED (" "$WORK_DIR/bandesk-bin.ldd"; then
         echo "Packaged executable does not load its private Slint runtime" >&2
-        cat "$WORK_DIR/crossdesk-bin.ldd" >&2
+        cat "$WORK_DIR/bandesk-bin.ldd" >&2
         exit 1
     fi
 fi
 
 cat > "$BIN_DIR/$PKG_NAME" <<'EOF'
 #!/bin/sh
-private_lib_dir="/usr/lib/crossdesk"
+private_lib_dir="/usr/lib/bandesk"
 if [ -n "${LD_LIBRARY_PATH:-}" ]; then
     export LD_LIBRARY_PATH="$private_lib_dir:$LD_LIBRARY_PATH"
 else
@@ -154,14 +154,14 @@ if [ -z "${FONTCONFIG_FILE+x}" ] && [ -z "${FONTCONFIG_PATH+x}" ] && [ -r /etc/f
     export FONTCONFIG_FILE=/etc/fonts/fonts.conf
     export FONTCONFIG_PATH=/etc/fonts
 fi
-exec /usr/lib/crossdesk/crossdesk-bin "$@"
+exec /usr/lib/bandesk/bandesk-bin "$@"
 EOF
 chmod 0755 "$BIN_DIR/$PKG_NAME"
 ln -s "$PKG_NAME" "$BIN_DIR/$APP_NAME"
 
 for size in 16 24 32 48 64 96 128 256; do
     install -d "$ICON_BASE_DIR/${size}x${size}/apps"
-    install -m 0644 "$PROJECT_ROOT/apps/desktop/resources/linux/crossdesk_${size}x${size}.png" \
+    install -m 0644 "$PROJECT_ROOT/apps/desktop/resources/linux/bandesk_${size}x${size}.png" \
         "$ICON_BASE_DIR/${size}x${size}/apps/${PKG_NAME}.png"
 done
 
@@ -186,7 +186,7 @@ EOF
 # Give shells a desktop entry for the remote window's separate app id. Without
 # it, some shells fall back to the process's main launcher and merge the groups;
 # Wayland also uses this entry to resolve the icon. Hide it from app menus: a
-# fresh launch can open CrossDesk, but cannot recreate a live remote session.
+# fresh launch can open BanDesk, but cannot recreate a live remote session.
 cat > "$DESKTOP_DIR/$PKG_NAME-remote-control.desktop" <<EOF
 [Desktop Entry]
 Version=1.0
@@ -203,7 +203,7 @@ EOF
 # Stage and strip the application once, then package it with two dependency sets.
 # Keep the executable, launcher and configuration paths identical when switching.
 atspi_depends=""
-if grep -Fq 'libatspi.so.0 =>' "$WORK_DIR/crossdesk-bin.ldd"; then
+if grep -Fq 'libatspi.so.0 =>' "$WORK_DIR/bandesk-bin.ldd"; then
     atspi_depends=", libatspi2.0-0 | libatspi2.0-0t64"
 fi
 for package_name in "$PKG_NAME" "$VIRTUAL_PACKAGE_NAME"; do

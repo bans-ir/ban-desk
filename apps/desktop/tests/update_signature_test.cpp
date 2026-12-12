@@ -57,7 +57,7 @@ std::string Sign(EVP_PKEY* key, const std::string& payload) {
 std::string Payload(const std::string& version) {
   // Same field set and serialization as update_version_manifest.py:
   // json.dumps(..., sort_keys=True, separators=(",", ":")).
-  const std::string filename = "crossdesk-linux-amd64-v" + version + ".deb";
+  const std::string filename = "bandesk-linux-amd64-v" + version + ".deb";
   nlohmann::json payload = {
       {"filename", filename},
       {"platform", "linux-amd64"},

@@ -36,7 +36,7 @@ def sign_update(payload, private_key, expected_public_key):
     """Sign exact UTF-8 JSON bytes using a PEM Ed25519 key, never shell text."""
     if not re.fullmatch(r"[0-9a-f]{64}", expected_public_key):
         raise ValueError("CROSSDESK_UPDATE_PUBLIC_KEY must contain 64 lowercase hex characters")
-    with tempfile.TemporaryDirectory(prefix="crossdesk-sign-") as directory:
+    with tempfile.TemporaryDirectory(prefix="bandesk-sign-") as directory:
         root = Path(directory)
         key = root / "key.pem"
         key.write_text(private_key, encoding="utf-8")
@@ -109,7 +109,7 @@ def artifact_downloads(directory):
         if not path.is_file():
             continue
         for key, (prefix, extension) in ARTIFACTS.items():
-            match = re.fullmatch(rf"crossdesk-{prefix}-v([0-9][0-9.\-]*)\.{extension}", path.name)
+            match = re.fullmatch(rf"bandesk-{prefix}-v([0-9][0-9.\-]*)\.{extension}", path.name)
             if not match:
                 continue
             metadata = version_info(match[1])

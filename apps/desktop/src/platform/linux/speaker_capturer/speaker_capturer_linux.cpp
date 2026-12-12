@@ -145,7 +145,7 @@ bool SpeakerCapturerLinux::RouteLocalOutput(Deadline deadline) {
   original_sink_ = DefaultSink(deadline);
   if (Monitor(original_sink_, deadline, &original_index_).empty()) return false;
   static std::atomic<unsigned> serial{0};
-  remote_sink_ = "crossdesk_remote_" + std::to_string(getpid()) + "_" + std::to_string(++serial);
+  remote_sink_ = "bandesk_remote_" + std::to_string(getpid()) + "_" + std::to_string(++serial);
   const std::string args = "sink_name=" + remote_sink_ +
       " rate=48000 channels=2 sink_properties='device.description=BanDesk "
       "device.class=abstract priority.session=-1'";

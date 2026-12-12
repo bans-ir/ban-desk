@@ -80,13 +80,13 @@ CaptureOptions LoadCaptureOptions() {
     options.page = page;
   }
   if (const std::string page_override =
-          ReadFirstLine("/tmp/crossdesk-ui-capture-page");
+          ReadFirstLine("/tmp/bandesk-ui-capture-page");
       !page_override.empty()) {
     options.page = page_override;
   }
 
   std::string language_value =
-      ReadFirstLine("/tmp/crossdesk-ui-capture-language");
+      ReadFirstLine("/tmp/bandesk-ui-capture-language");
   if (language_value.empty()) {
     if (const char *language =
             std::getenv("CROSSDESK_UI_CAPTURE_LANGUAGE")) {
@@ -267,7 +267,7 @@ void ConfigureMainCapturePage(
              options.page == "update-short") {
     window->set_update_available(true);
     window->set_latest_version("v1.6.1-20261010");
-    window->set_release_name("CrossDesk Preview");
+    window->set_release_name("BanDesk Preview");
     window->set_release_date("2026-10-10");
     // Illustrative notes exercise the production Markdown parser and wrapping,
     // including enough content to inspect both ends of the scrolling viewport.

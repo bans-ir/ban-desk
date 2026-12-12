@@ -18,7 +18,7 @@ constexpr int kMaxQueueBytes = kSampleRate * sizeof(std::int16_t) / 4;
 
 bool IsVirtualCable(std::string_view name) {
 #if defined(__APPLE__)
-  return name == "CrossDesk Microphone";
+  return name == "BanDesk Microphone";
 #elif defined(_WIN32)
   // Windows can localize or rename the speaker pin (e.g. 扬声器). The
   // standard driver keeps its adapter name distinct from A+B, C+D and Hi-Fi.

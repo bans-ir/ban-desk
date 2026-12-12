@@ -1,6 +1,6 @@
 -- Record the sources used by this build, including local QoS fixes. No Git
 -- command runs on the user's machine when logs or diagnostics are produced.
-rule("crossdesk.build_identity")
+rule("bandesk.build_identity")
     after_load(function(target)
         target:add("includedirs", path.join(target:autogendir(), "build_identity"))
     end)

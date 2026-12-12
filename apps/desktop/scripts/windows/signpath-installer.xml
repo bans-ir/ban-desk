@@ -4,13 +4,13 @@
     <parameter name="version" required="true" />
     <parameter name="arch" default-value="x64" />
   </parameters>
-  <pe-file path="crossdesk-win-${arch}-${version}.exe"
-           product-name="CrossDesk"
+  <pe-file path="bandesk-win-${arch}-${version}.exe"
+           product-name="BanDesk"
            product-version="${version}"
            file-version="${version}"
-           company-name="CrossDesk"
+           company-name="BanDesk"
            copyright="Copyright (C) CrossDesk contributors"
-           original-filename="crossdesk-win-${arch}-${version}.exe">
+           original-filename="bandesk-win-${arch}-${version}.exe">
     <authenticode-sign />
   </pe-file>
 </artifact-configuration>

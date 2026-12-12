@@ -20,11 +20,11 @@ constexpr uint32_t kPermissionRefreshIntervalVisibleMs = 500;
 NSURL* BundledMicrophoneInstaller() {
   NSBundle* bundle = NSBundle.mainBundle;
   if ([bundle.bundleURL.pathExtension isEqualToString:@"app"]) {
-    return [bundle URLForResource:@"CrossDeskMicrophone" withExtension:@"pkg"];
+    return [bundle URLForResource:@"BanDeskMicrophone" withExtension:@"pkg"];
   }
   // xmake run launches the executable with the component package beside it.
   NSURL* directory = [bundle.executableURL URLByDeletingLastPathComponent];
-  NSURL* installer = [directory URLByAppendingPathComponent:@"CrossDeskMicrophone.pkg"];
+  NSURL* installer = [directory URLByAppendingPathComponent:@"BanDeskMicrophone.pkg"];
   return [installer checkResourceIsReachableAndReturnError:nil] ? installer : nil;
 }
 
@@ -32,7 +32,7 @@ bool HasCrossDeskMicrophone() {
   AudioObjectPropertyAddress address{kAudioHardwarePropertyTranslateUIDToDevice,
                                      kAudioObjectPropertyScopeGlobal,
                                      kAudioObjectPropertyElementMain};
-  CFStringRef uid = CFSTR("cn.crossdesk.microphone.device");
+  CFStringRef uid = CFSTR("ir.bans.bandesk.microphone.device");
   AudioDeviceID device = kAudioObjectUnknown;
   UInt32 size = sizeof(device);
   return AudioObjectGetPropertyData(kAudioObjectSystemObject, &address, sizeof(uid),
@@ -85,7 +85,7 @@ bool GuiRuntime::CheckAccessibilityPermission() {
 void GuiRuntime::OpenMacMicrophoneInstaller() {
   NSURL* installer = BundledMicrophoneInstaller();
   if (installer && ![NSWorkspace.sharedWorkspace openURL:installer])
-    LOG_WARN("Cannot open the bundled CrossDesk Microphone installer");
+    LOG_WARN("Cannot open the bundled BanDesk Microphone installer");
 }
 
 void GuiRuntime::OpenAccessibilityPreferences() {
@@ -138,7 +138,7 @@ void GuiRuntime::RefreshMacPermissionStatus(bool force) {
     if (HasCrossDeskMicrophone()) {
       mac_microphone_state_ = MacMicrophoneState::ready;
     } else {
-      NSString* binary = @"/Library/Audio/Plug-Ins/HAL/CrossDeskMicrophone.driver/Contents/MacOS/CrossDeskMicrophone";
+      NSString* binary = @"/Library/Audio/Plug-Ins/HAL/BanDeskMicrophone.driver/Contents/MacOS/BanDeskMicrophone";
       mac_microphone_state_ = [NSFileManager.defaultManager isExecutableFileAtPath:binary]
                                   ? MacMicrophoneState::restart_required
                                   : MacMicrophoneState::missing;

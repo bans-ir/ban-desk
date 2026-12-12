@@ -4,7 +4,7 @@
 #   scripts/bandesk/publish-release.sh v1.0.1-20261215 notes.md ./artifacts
 #
 # artifacts/ holds the release installers with their build names, e.g.
-#   crossdesk-win-x64-v1.0.1-20261215.exe, crossdesk-linux-amd64-v1.0.1-20261215.deb
+#   bandesk-win-x64-v1.0.1-20261215.exe, bandesk-linux-amd64-v1.0.1-20261215.deb
 # The version must include its release date (YYYYMMDD).
 # Each installer is copied to the update site, then version.json is
 # rewritten with signed update entries. The signing key never leaves

@@ -85,7 +85,7 @@ void EnsureConsoleForCli() {
 void PrintServiceCliUsage() {
   std::cout
       << "BanDesk service management commands\n"
-      << "  --service-install    Install the sibling crossdesk_service.exe\n"
+      << "  --service-install    Install the sibling bandesk_service.exe\n"
       << "  --service-repair     Update the service path and restart it\n"
       << "  --service-uninstall  Remove the installed Windows service\n"
       << "  --service-start      Start the Windows service\n"
@@ -104,7 +104,7 @@ void PrintServiceCliUsage() {
 }
 
 std::filesystem::path GetSiblingServiceExecutablePath() {
-  return crossdesk::platform::SiblingExecutablePath(L"crossdesk_service.exe");
+  return crossdesk::platform::SiblingExecutablePath(L"bandesk_service.exe");
 }
 
 bool IsServiceCliCommand(const char* arg) {
@@ -179,7 +179,7 @@ int HandleServiceCliCommand(const std::string& command) {
   if (command == "--service-install" || command == "--service-repair") {
     std::filesystem::path service_path = GetSiblingServiceExecutablePath();
     if (service_path.empty()) {
-      std::cerr << "Failed to locate crossdesk_service.exe" << std::endl;
+      std::cerr << "Failed to locate bandesk_service.exe" << std::endl;
       return 1;
     }
     if (!std::filesystem::exists(service_path)) {
@@ -294,7 +294,7 @@ static int ExitForExistingInstance(
 
 static int RunApplication(int argc, char* argv[], bool login_launch) {
   // The instance guards are held before any configuration or logger is opened.
-  auto path_manager = std::make_unique<crossdesk::PathManager>("CrossDesk");
+  auto path_manager = std::make_unique<crossdesk::PathManager>("BanDesk");
   crossdesk::InitLogger(path_manager->GetLogPath());
 
 #ifdef _WIN32
@@ -363,30 +363,30 @@ static int RunApplication(int argc, char* argv[], bool login_launch) {
 int main(int argc, char* argv[]) {
 #ifdef _WIN32
   if (argc > 1 && std::strcmp(argv[1], "--windows-privacy-display-guard") == 0) {
-    crossdesk::PathManager paths("CrossDesk");
-    crossdesk::InitLogger(paths.GetLogPath(), "crossdesk-display-guard");
+    crossdesk::PathManager paths("BanDesk");
+    crossdesk::InitLogger(paths.GetLogPath(), "bandesk-display-guard");
     return crossdesk::RunWindowsPrivacyDisplayGuard(argc, argv);
   }
 #endif
 #ifdef __APPLE__
   if (argc == 2 && std::strcmp(argv[1], "--mac-privacy-display-guard") == 0) {
-    crossdesk::PathManager paths("CrossDesk");
-    crossdesk::InitLogger(paths.GetLogPath(), "crossdesk-display-guard");
+    crossdesk::PathManager paths("BanDesk");
+    crossdesk::InitLogger(paths.GetLogPath(), "bandesk-display-guard");
     return crossdesk::RunMacPrivacyDisplayGuard();
   }
 #endif
 #if defined(__APPLE__) || (defined(__linux__) && !defined(__OHOS__))
   if (argc == 2 && std::strcmp(argv[1], "--autostart-migrate") == 0) {
-    crossdesk::PathManager paths("CrossDesk");
+    crossdesk::PathManager paths("BanDesk");
     const auto config = paths.GetCachePath() / "config.ini";
     std::error_code error;
     if (!std::filesystem::exists(config, error))
-      return !error && crossdesk::platform::MigrateLegacyAutostart("CrossDesk") ? 0 : 1;
+      return !error && crossdesk::platform::MigrateLegacyAutostart("BanDesk") ? 0 : 1;
     crossdesk::platform::SingleInstanceGuard client;
     std::string reason;
     const auto acquired = client.TryAcquire(crossdesk::platform::InstanceRole::kClient, reason);
     if (acquired == crossdesk::platform::InstanceResult::kError) return 1;
-    crossdesk::InitLogger(paths.GetLogPath(), "crossdesk-autostart-cli");
+    crossdesk::InitLogger(paths.GetLogPath(), "bandesk-autostart-cli");
     return crossdesk::ConfigCenter::MigrateAutostartFromFile(
         config.string(), acquired == crossdesk::platform::InstanceResult::kAlreadyRunning) ? 0 : 1;
   }
@@ -423,7 +423,7 @@ int main(int argc, char* argv[]) {
   }
   auto& console = crossdesk::HeadlessConsole::Instance();
   if (argc == 2 && std::strcmp(argv[1], "--headless-help") == 0) {
-    crossdesk::PathManager paths("CrossDesk");
+    crossdesk::PathManager paths("BanDesk");
     CSimpleIniA config;
     config.SetUnicode(true);
     config.LoadFile((paths.GetCachePath() / "config.ini").string().c_str());
@@ -445,7 +445,7 @@ int main(int argc, char* argv[]) {
          !crossdesk::SharedHostIdentity::GuiPresent()))
       return 1;
     const std::string name(argv[2]);
-    if (name.rfind("Global\\CrossDeskUnattendedStop-", 0) != 0) return 1;
+    if (name.rfind("Global\\BanDeskUnattendedStop-", 0) != 0) return 1;
     const std::wstring wide_name(name.begin(), name.end());
     HANDLE stop = OpenEventW(SYNCHRONIZE, FALSE, wide_name.c_str());
     if (!stop) return 1;
@@ -474,8 +474,8 @@ int main(int argc, char* argv[]) {
   if (argc == 2 && (std::strcmp(argv[1], "--install-display-driver") == 0 ||
                     std::strcmp(argv[1], "--install-audio-driver") == 0)) {
     if (!crossdesk::IsAdministratorProcess()) return ERROR_ELEVATION_REQUIRED;
-    crossdesk::PathManager paths("CrossDesk");
-    crossdesk::InitLogger(paths.GetLogPath(), "crossdesk-driver-setup");
+    crossdesk::PathManager paths("BanDesk");
+    crossdesk::InitLogger(paths.GetLogPath(), "bandesk-driver-setup");
     if (std::strcmp(argv[1], "--install-audio-driver") == 0)
       return static_cast<int>(crossdesk::InstallVbCableDriver());
     std::string error;
@@ -485,14 +485,14 @@ int main(int argc, char* argv[]) {
   }
   if (argc == 2 && (std::strcmp(argv[1], "--autostart-migrate") == 0 ||
                     std::strcmp(argv[1], "--autostart-uninstall") == 0)) {
-    crossdesk::PathManager paths("CrossDesk");
+    crossdesk::PathManager paths("BanDesk");
     crossdesk::InitLogger(paths.GetLogPath(),
-                          "crossdesk-autostart-cli");
+                          "bandesk-autostart-cli");
     std::string migration_error;
     const bool success =
         std::strcmp(argv[1], "--autostart-migrate") == 0
             ? crossdesk::MigrateServiceAutostart(false, migration_error)
-            : crossdesk::platform::RemoveInstalledAutostart("CrossDesk");
+            : crossdesk::platform::RemoveInstalledAutostart("BanDesk");
     return success ? 0 : 1;
   }
   if (argc == 2 &&
@@ -510,8 +510,8 @@ int main(int argc, char* argv[]) {
             crossdesk::platform::InstanceResult::kAcquired) return 1;
     // The uninstaller removes the log directory, so never open a sink in it.
     if (std::strcmp(argv[1], "--purge-local-data") != 0) {
-      crossdesk::PathManager paths("CrossDesk");
-      crossdesk::InitLogger(paths.GetLogPath(), "crossdesk-service-cli");
+      crossdesk::PathManager paths("BanDesk");
+      crossdesk::InitLogger(paths.GetLogPath(), "bandesk-service-cli");
     }
     return HandleServiceCliCommand(argv[1]);
   }
@@ -546,7 +546,7 @@ int main(int argc, char* argv[]) {
 #ifdef __linux__
   const int exit_code = crossdesk::RunWithLinuxDisplay(
       argc, argv, [&] { return RunApplication(argc, argv, login_launch); }, [&] {
-        crossdesk::PathManager paths("CrossDesk");
+        crossdesk::PathManager paths("BanDesk");
         if (console.Enable(paths.GetLogPath(), paths.GetCachePath() / "config.ini")) return true;
         std::cerr << "无法初始化日志或控制台，启动失败。\n";
         return false;

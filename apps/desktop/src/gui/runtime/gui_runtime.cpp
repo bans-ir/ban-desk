@@ -214,7 +214,7 @@ void GuiRuntime::SendRemoteInput(RemoteAction action, float wheel_delta, bool pr
 #ifdef _WIN32
 namespace {
 bool StartSharedHostService(bool offer_repair, std::string& error) {
-  const auto service = platform::SiblingExecutablePath(L"crossdesk_service.exe");
+  const auto service = platform::SiblingExecutablePath(L"bandesk_service.exe");
   DWORD query_error = ERROR_SUCCESS;
   switch (QueryCrossDeskServiceRegistration(service.wstring(), &query_error)) {
     case ServiceRegistrationState::current:
@@ -245,7 +245,7 @@ bool StartSharedHostService(bool offer_repair, std::string& error) {
       if (RepairCrossDeskService(service.wstring())) return true;
     }
   }
-  error = "Repair the service from this installation with CrossDesk.exe --service-repair";
+  error = "Repair the service from this installation with BanDesk.exe --service-repair";
   return false;
 }
 }  // namespace

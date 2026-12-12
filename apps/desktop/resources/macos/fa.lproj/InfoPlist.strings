@@ -1,0 +1,4 @@
+"NSScreenCaptureUsageDescription" = "BanDesk برای نمایش صفحهٔ این مک به دستگاه کنترل‌کننده به مجوز ضبط صفحه نیاز دارد.";
+"NSAppleEventsUsageDescription" = "هنگام رها کردن فایل، BanDesk محل پوشهٔ پنجرهٔ مقصد را از Finder می‌پرسد.";
+"NSAudioCaptureUsageDescription" = "اجازه دهید BanDesk صدای سیستم این مک را ضبط کند تا فقط روی دستگاه کنترل‌کننده پخش شود.";
+"NSMicrophoneUsageDescription" = "وقتی در جلسهٔ راه دور ارسال میکروفون را روشن کنید، BanDesk صدای میکروفون این مک را به رایانهٔ کنترل‌شوندهٔ همان جلسه می‌فرستد.";

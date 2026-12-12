@@ -1,0 +1,4 @@
+"NSScreenCaptureUsageDescription" = "BanDesk needs Screen Recording permission to show this Mac's screen to the controlling device.";
+"NSAppleEventsUsageDescription" = "When you drop files, BanDesk asks Finder for the folder of the target window.";
+"NSAudioCaptureUsageDescription" = "Allow BanDesk to record this Mac's system audio so it plays only on the controlling device.";
+"NSMicrophoneUsageDescription" = "When you turn on microphone passthrough in a remote session, BanDesk sends this Mac's microphone audio to the controlled computer in that session.";

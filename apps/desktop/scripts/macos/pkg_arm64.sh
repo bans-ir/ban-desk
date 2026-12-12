@@ -112,12 +112,16 @@ cat > "${CONTENTS_DIR}/Info.plist" <<EOF
     <string>${MACOS_MIN_VERSION}</string>
     <key>NSHighResolutionCapable</key>
     <true/>
-    <key>NSScreenCaptureUsageDescription</key>
-    <string>应用需要录屏权限以捕获屏幕内容</string>
 </dict>
 </plist>
 EOF
 /usr/libexec/PlistBuddy -c "Merge '${PROJECT_ROOT}/apps/desktop/resources/macos/microphone_usage.plist'" "${CONTENTS_DIR}/Info.plist"
+# Permission prompts: Persian by default, English on English Macs.
+for lang in fa en; do
+    mkdir -p "${RESOURCES_DIR}/${lang}.lproj"
+    cp "${PROJECT_ROOT}/apps/desktop/resources/macos/${lang}.lproj/InfoPlist.strings" \
+        "${RESOURCES_DIR}/${lang}.lproj/InfoPlist.strings"
+done
 
 xattr -cr "${APP_BUNDLE}" 2>/dev/null || true
 find "${APP_BUNDLE}" -name '._*' -delete
@@ -133,10 +137,11 @@ if [[ "${CROSSDESK_MACOS_SIGN_IDENTITY:--}" != "-" ]]; then
     install -m 0755 "${SCRIPT_DIR}/tcc_migration_preinstall.sh" build_pkg_scripts/preinstall
 fi
 
-mkdir -p build_pkg_resources
+# Persian is the default welcome page; en.lproj serves English Macs.
+mkdir -p build_pkg_resources/fa.lproj build_pkg_resources/en.lproj
 cat > build_pkg_resources/welcome.html <<EOF
 <!doctype html>
-<html>
+<html lang="fa" dir="rtl">
 <head>
     <meta charset="utf-8">
     <style>
@@ -159,12 +164,47 @@ cat > build_pkg_resources/welcome.html <<EOF
     </style>
 </head>
 <body>
-    <h1>欢迎安装 ${INSTALLER_TITLE}</h1>
-    <p>BanDesk 需要 macOS ${MACOS_MIN_VERSION} 或更高版本，将安装到“应用程序”文件夹。</p>
-    <p>安装包自带虚拟麦克风。要在这台 Mac 上使用控制端的麦克风，请在会议或录音应用中选择 BanDesk Microphone。</p>
-    <p>首次启动时，BanDesk 会引导你在系统设置中授予必要权限，包括辅助功能、录屏与系统录音等。</p>
-    <p>正式签名版本正常升级时会保留已有权限。从未签名或 ad-hoc 旧版升级后，请退出旧版并启动新版。新版会迁移当前用户的录屏与辅助功能授权，并引导你重新授权。如需重试，可在 BanDesk 的“设置 → 常规 → 隐私保护”中点击“管理系统权限”。</p>
-    <p>安装完成后，请从“应用程序”文件夹启动 BanDesk。</p>
+    <h1>به نصب ${INSTALLER_TITLE} خوش آمدید</h1>
+    <p>BanDesk به macOS ${MACOS_MIN_VERSION} یا جدیدتر نیاز دارد و در پوشهٔ «Applications» نصب می‌شود.</p>
+    <p>بستهٔ نصب یک میکروفون مجازی هم دارد. برای استفاده از میکروفون دستگاه کنترل‌کننده روی این مک، در برنامهٔ جلسه یا ضبط صدا «BanDesk Microphone» را انتخاب کنید.</p>
+    <p>در نخستین اجرا، BanDesk شما را برای دادن مجوزهای لازم در تنظیمات سیستم راهنمایی می‌کند؛ از جمله دسترسی‌پذیری، ضبط صفحه و ضبط صدای سیستم.</p>
+    <p>ارتقای عادی نسخه‌های امضاشدهٔ رسمی مجوزهای قبلی را حفظ می‌کند. پس از ارتقا از نسخهٔ قدیمیِ بدون امضا یا ad-hoc، نسخهٔ قدیمی را ببندید و نسخهٔ جدید را باز کنید. نسخهٔ جدید مجوزهای ضبط صفحه و دسترسی‌پذیری کاربر فعلی را منتقل می‌کند و برای دادن دوبارهٔ آن‌ها راهنمایی‌تان می‌کند. برای تلاش دوباره، در BanDesk به «تنظیمات ← عمومی ← حفاظت از حریم خصوصی» بروید و «مدیریت مجوزهای سیستم» را بزنید.</p>
+    <p>پس از پایان نصب، BanDesk را از پوشهٔ «Applications» باز کنید.</p>
+</body>
+</html>
+EOF
+cp build_pkg_resources/welcome.html build_pkg_resources/fa.lproj/welcome.html
+cat > build_pkg_resources/en.lproj/welcome.html <<EOF
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #222;
+            margin: 0;
+            padding: 0;
+        }
+        h1 {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 0 0 12px;
+        }
+        p {
+            margin: 0 0 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Welcome to ${INSTALLER_TITLE}</h1>
+    <p>BanDesk requires macOS ${MACOS_MIN_VERSION} or later and is installed in the Applications folder.</p>
+    <p>The package includes a virtual microphone. To use the controlling device's microphone on this Mac, choose BanDesk Microphone in your meeting or recording app.</p>
+    <p>On first launch, BanDesk guides you through granting the permissions it needs in System Settings, including Accessibility, Screen Recording and System Audio Recording.</p>
+    <p>Normal upgrades of officially signed versions keep existing permissions. After upgrading from an unsigned or ad-hoc build, quit the old version and open the new one. It migrates the current user's Screen Recording and Accessibility permissions and guides you through granting them again. To retry, open Settings → General → Privacy in BanDesk and click Manage system permissions.</p>
+    <p>When installation finishes, open BanDesk from the Applications folder.</p>
 </body>
 </html>
 EOF

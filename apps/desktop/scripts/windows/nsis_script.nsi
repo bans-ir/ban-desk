@@ -1,4 +1,5 @@
-﻿; Set search path
+﻿Unicode true
+; Set search path
 !addincludedir "${__FILEDIR__}"
 !addplugindir /x86-unicode "${__FILEDIR__}"
 !define /ifndef TARGET_ARCH x64
@@ -20,7 +21,7 @@
 !define UNLOCK_COM "Software\Classes\CLSID\${UNLOCK_CLSID}"
 !define PRODUCT_SERVICE_NAME "BanDeskService"
 !define REPAIR_FILENAME "Repair-BanDesk-Service.cmd"
-!define REPAIR_SHORTCUT "BanDesk 服务修复.lnk"
+!define REPAIR_SHORTCUT "BanDesk Service Repair.lnk"
 
 ; Installer icon path
 !define MUI_ICON "${__FILEDIR__}\..\..\resources\windows\bandesk.ico"
@@ -35,22 +36,114 @@ RequestExecutionLevel admin
 !include "MUI.nsh"
 !include "nsDialogs.nsh"
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEPAGE_TEXT "安装程序将安装 BanDesk，并准备 Amyuni 虚拟显示驱动和 VB-Audio 的 VB-CABLE 虚拟声卡。已有驱动将直接复用。$\r$\n$\r$\nVB-CABLE 是捐赠软件，欢迎在 www.vb-cable.com 支持作者或购买许可。"
+; Persian is the default; the choice is remembered for the uninstaller.
+!define MUI_LANGDLL_REGISTRY_ROOT "HKCU"
+!define MUI_LANGDLL_REGISTRY_KEY "Software\${PRODUCT_NAME}"
+!define MUI_LANGDLL_REGISTRY_VALUENAME "InstallerLanguage"
+!define MUI_WELCOMEPAGE_TEXT "$(WELCOME_TEXT)"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 
 ; Add run-after-install option
 !define MUI_FINISHPAGE_RUN
-!define MUI_FINISHPAGE_RUN_TEXT "Run ${PRODUCT_NAME}"
+!define MUI_FINISHPAGE_RUN_TEXT "$(RUN_APP)"
 !define MUI_FINISHPAGE_RUN_FUNCTION LaunchApp
 !define MUI_FINISHPAGE_NOREBOOTSUPPORT
 
 !insertmacro MUI_PAGE_FINISH
 UninstPage custom un.DataPage un.LeaveDataPage
 !insertmacro MUI_UNPAGE_INSTFILES
-!insertmacro MUI_LANGUAGE "SimpChinese"
+!insertmacro MUI_LANGUAGE "Farsi"
+!insertmacro MUI_LANGUAGE "English"
+LangString WELCOME_TEXT ${LANG_FARSI} "این برنامه BanDesk را نصب می‌کند و درایور نمایشگر مجازی Amyuni و کارت صدای مجازی VB-CABLE از VB-Audio را آماده می‌کند. اگر این درایورها از قبل نصب باشند، از همان‌ها استفاده می‌شود.$\r$\n$\r$\nVB-CABLE نرم‌افزاری اهدایی است؛ می‌توانید در www.vb-cable.com از سازندهٔ آن حمایت کنید یا مجوز آن را بخرید."
+LangString WELCOME_TEXT ${LANG_ENGLISH} "Setup will install BanDesk and prepare the Amyuni virtual display driver and the VB-CABLE virtual sound card from VB-Audio. Drivers that are already installed are reused.$\r$\n$\r$\nVB-CABLE is donationware; you can support its author or buy a license at www.vb-cable.com."
+LangString RUN_APP ${LANG_FARSI} "اجرای BanDesk"
+LangString RUN_APP ${LANG_ENGLISH} "Run BanDesk"
+LangString NEED_WIN10 ${LANG_FARSI} "BanDesk به ویندوز ۱۰ یا جدیدتر نیاز دارد."
+LangString NEED_WIN10 ${LANG_ENGLISH} "BanDesk requires Windows 10 or later."
+LangString NEED_X64 ${LANG_FARSI} "برای ویندوز ۳۲ بیتی از نصب‌کنندهٔ x86 برنامهٔ BanDesk استفاده کنید."
+LangString NEED_X64 ${LANG_ENGLISH} "For 32-bit Windows, use the BanDesk x86 installer."
+LangString RUNNING_INSTALL ${LANG_FARSI} "BanDesk در حال اجراست. آن را ببندیم و نصب را ادامه دهیم؟"
+LangString RUNNING_INSTALL ${LANG_ENGLISH} "BanDesk is running. Do you want to close it and continue the installation?"
+LangString INSTALL_ABORTED ${LANG_FARSI} "نصب لغو شد."
+LangString INSTALL_ABORTED ${LANG_ENGLISH} "Installation has been aborted."
+LangString AUTOSTART_RETRY_LOG ${LANG_FARSI} "BanDesk انتقال تنظیم اجرای خودکار را در اجرای بعدی دوباره امتحان می‌کند."
+LangString AUTOSTART_RETRY_LOG ${LANG_ENGLISH} "BanDesk will retry auto-start migration on the next launch."
+LangString AUTOSTART_RETRY ${LANG_FARSI} "BanDesk انتقال تنظیم اجرای خودکار را دفعهٔ بعد که باز شود دوباره امتحان می‌کند."
+LangString AUTOSTART_RETRY ${LANG_ENGLISH} "BanDesk will retry auto-start migration when you next open it."
+LangString RUNNING_UNINSTALL ${LANG_FARSI} "BanDesk در حال اجراست. آن را ببندیم و حذف را ادامه دهیم؟"
+LangString RUNNING_UNINSTALL ${LANG_ENGLISH} "BanDesk is running. Do you want to close it and uninstall?"
+LangString UNINSTALL_ABORTED ${LANG_FARSI} "حذف برنامه لغو شد."
+LangString UNINSTALL_ABORTED ${LANG_ENGLISH} "Uninstallation has been aborted."
+LangString AUTOSTART_REMOVE_FAILED ${LANG_FARSI} "حذف اجرای خودکار BanDesk ممکن نشد. کارهای باقی‌ماندهٔ «BanDesk Autostart» را در Task Scheduler حذف کنید."
+LangString AUTOSTART_REMOVE_FAILED ${LANG_ENGLISH} "Could not remove BanDesk auto-start. Remove any remaining BanDesk Autostart tasks in Task Scheduler."
+LangString PURGE_FAILED ${LANG_FARSI} "پاک کردن همهٔ داده‌های BanDesk ممکن نشد. برنامه‌هایی را که از این فایل‌ها استفاده می‌کنند ببندید و حذف برنامه را دوباره اجرا کنید."
+LangString PURGE_FAILED ${LANG_ENGLISH} "Could not remove all BanDesk data. Close any programs using these files, then run the uninstaller again."
+LangString DRV_PREPARING ${LANG_FARSI} "در حال آماده‌سازی $R9"
+LangString DRV_PREPARING ${LANG_ENGLISH} "Preparing $R9"
+LangString DRV_PENDING ${LANG_FARSI} "درایور $R9 نصب شد؛ در انتظار پایان راه‌اندازی دستگاه توسط ویندوز (3010)."
+LangString DRV_PENDING ${LANG_ENGLISH} "$R9 driver installed; waiting for Windows to finish initializing the device (3010)."
+LangString DRV_DEFERRED ${LANG_FARSI} "حذف درایور قبلی $R9 هنوز کامل نشده است؛ نصب آن این بار به تعویق افتاد (3017)."
+LangString DRV_DEFERRED ${LANG_ENGLISH} "The previous $R9 driver has not finished uninstalling; installation was postponed this time (3017)."
+LangString DRV_FAILED_LOG ${LANG_FARSI} "آماده‌سازی درایور $R9 ناموفق بود، کد خطا $0."
+LangString DRV_FAILED_LOG ${LANG_ENGLISH} "$R9 driver setup failed, error code $0."
+LangString DRV_FAILED ${LANG_FARSI} "آماده‌سازی درایور $R9 ناموفق بود (کد خطا $0). نصب BanDesk ادامه می‌یابد. برای تلاش دوباره، نصب‌کننده را دوباره اجرا کنید."
+LangString DRV_FAILED ${LANG_ENGLISH} "$R9 driver setup failed (error code $0). BanDesk installation will continue. Run the installer again to retry."
+LangString DRV_DONE ${LANG_FARSI} "درایور $R9 نصب شد."
+LangString DRV_DONE ${LANG_ENGLISH} "$R9 driver installed."
+LangString DRV_AMYUNI ${LANG_FARSI} "نمایشگر مجازی Amyuni"
+LangString DRV_AMYUNI ${LANG_ENGLISH} "Amyuni virtual display"
+LangString UN_TITLE ${LANG_FARSI} "حذف BanDesk"
+LangString UN_TITLE ${LANG_ENGLISH} "Uninstall BanDesk"
+LangString UN_SUBTITLE ${LANG_FARSI} "داده‌های محلی به‌طور پیش‌فرض نگه داشته می‌شوند تا در نصب دوباره استفاده شوند."
+LangString UN_SUBTITLE ${LANG_ENGLISH} "Local data is kept by default for use if you reinstall."
+LangString UN_PURGE ${LANG_FARSI} "داده‌های محلی BanDesk هم پاک شود"
+LangString UN_PURGE ${LANG_ENGLISH} "Also delete BanDesk local data"
+LangString UN_PURGE_DETAIL ${LANG_FARSI} "شناسهٔ این دستگاه، گذرواژه‌های ذخیره‌شده، دستگاه‌های مورد اعتماد، تنظیمات و سابقهٔ اتصال کاربر فعلی و گزارش‌های برنامه و سرویس پاک می‌شوند. این کار برگشت‌پذیر نیست."
+LangString UN_PURGE_DETAIL ${LANG_ENGLISH} "Deletes this device's ID, saved passwords, trusted devices, the current user's settings and connection history, and app and service logs. This cannot be undone."
+LangString SVC_STOPPING_OLD ${LANG_FARSI} "در حال متوقف کردن سرویس فعلی BanDesk"
+LangString SVC_STOPPING_OLD ${LANG_ENGLISH} "Stopping existing BanDesk service"
+LangString SVC_STOPPING_OLD_SC ${LANG_FARSI} "در حال متوقف کردن سرویس فعلی BanDesk از طریق مدیر سرویس‌های ویندوز"
+LangString SVC_STOPPING_OLD_SC ${LANG_ENGLISH} "Stopping existing BanDesk service via Service Control Manager"
+LangString SVC_STOP_OLD_FAILED ${LANG_FARSI} "متوقف کردن سرویس فعلی BanDesk ناموفق بود. نصب لغو می‌شود."
+LangString SVC_STOP_OLD_FAILED ${LANG_ENGLISH} "Failed to stop the existing BanDesk service. The installation will be aborted."
+LangString SVC_REGISTERING ${LANG_FARSI} "در حال ثبت سرویس BanDesk"
+LangString SVC_REGISTERING ${LANG_ENGLISH} "Registering BanDesk service"
+LangString SVC_REGISTER_FAILED_LOG ${LANG_FARSI} "ثبت سرویس BanDesk ناموفق بود."
+LangString SVC_REGISTER_FAILED_LOG ${LANG_ENGLISH} "Failed to register the BanDesk service."
+LangString SVC_REGISTER_FAILED ${LANG_FARSI} "ثبت سرویس BanDesk ناموفق بود. نصب لغو می‌شود."
+LangString SVC_REGISTER_FAILED ${LANG_ENGLISH} "Failed to register the BanDesk service. The installation will be aborted."
+LangString SVC_REGISTERED ${LANG_FARSI} "سرویس BanDesk ثبت شد"
+LangString SVC_REGISTERED ${LANG_ENGLISH} "BanDesk service registered"
+LangString SVC_FILES_MISSING ${LANG_FARSI} "فایل‌های سرویس BanDesk در بستهٔ نصب نیستند. نصب لغو می‌شود."
+LangString SVC_FILES_MISSING ${LANG_ENGLISH} "BanDesk service files are missing from the installer package. The installation will be aborted."
+LangString UPGRADE_FAILED_LOG ${LANG_FARSI} "ارتقای سرویس کامل نشد. از منوی استارت «BanDesk Service Repair» را باز کنید یا روی $INSTDIR\${REPAIR_FILENAME} دوبار کلیک کنید."
+LangString UPGRADE_FAILED_LOG ${LANG_ENGLISH} "The service upgrade did not finish. Open “BanDesk Service Repair” from the Start menu, or double-click $INSTDIR\${REPAIR_FILENAME}."
+LangString UPGRADE_FAILED ${LANG_FARSI} "ارتقای سرویس کامل نشد. از منوی استارت «BanDesk Service Repair» را باز کنید و درخواست دسترسی مدیر را تأیید کنید. می‌توانید روی این فایل هم دوبار کلیک کنید:$\r$\n$INSTDIR\${REPAIR_FILENAME}"
+LangString UPGRADE_FAILED ${LANG_ENGLISH} "The service upgrade did not finish. Open “BanDesk Service Repair” from the Start menu and approve the administrator prompt. You can also double-click this file:$\r$\n$INSTDIR\${REPAIR_FILENAME}"
+LangString SVC_STOPPING ${LANG_FARSI} "در حال متوقف کردن سرویس BanDesk"
+LangString SVC_STOPPING ${LANG_ENGLISH} "Stopping BanDesk service"
+LangString SVC_REMOVING ${LANG_FARSI} "در حال حذف سرویس BanDesk"
+LangString SVC_REMOVING ${LANG_ENGLISH} "Removing BanDesk service"
+LangString SVC_REMOVING_SC ${LANG_FARSI} "در حال حذف سرویس BanDesk از طریق مدیر سرویس‌های ویندوز"
+LangString SVC_REMOVING_SC ${LANG_ENGLISH} "Removing BanDesk service via Service Control Manager"
+LangString SVC_STOP_FAILED ${LANG_FARSI} "متوقف کردن سرویس BanDesk ناموفق بود. حذف برنامه لغو می‌شود."
+LangString SVC_STOP_FAILED ${LANG_ENGLISH} "Failed to stop the BanDesk service. Uninstall will be aborted."
+LangString SVC_REMOVE_FAILED ${LANG_FARSI} "حذف سرویس BanDesk ناموفق بود. حذف برنامه لغو می‌شود."
+LangString SVC_REMOVE_FAILED ${LANG_ENGLISH} "Failed to remove the BanDesk service. Uninstall will be aborted."
+LangString USBMMIDD_RECORD_FAILED ${LANG_FARSI} "ثبت حذفِ در انتظارِ usbmmidd ممکن نشد؛ درایور دست‌نخورده می‌ماند"
+LangString USBMMIDD_RECORD_FAILED ${LANG_ENGLISH} "Could not record pending usbmmidd removal; leaving the driver untouched"
+LangString USBMMIDD_REMOVING ${LANG_FARSI} "در حال حذف درایور نمایشگر مجازی usbmmidd که BanDesk نصب کرده است"
+LangString USBMMIDD_REMOVING ${LANG_ENGLISH} "Removing the usbmmidd virtual display driver installed by BanDesk"
+LangString USBMMIDD_RESTART ${LANG_FARSI} "حذف درایور usbmmidd به راه‌اندازی دوبارهٔ ویندوز نیاز دارد؛ نشانگر نصب آن نگه داشته می‌شود"
+LangString USBMMIDD_RESTART ${LANG_ENGLISH} "usbmmidd driver removal requires a restart; keeping its installation marker"
+LangString USBMMIDD_RETURNED ${LANG_FARSI} "حذف درایور usbmmidd کد $2 را برگرداند؛ نشانگر نصب آن نگه داشته می‌شود. اگر «USB Mobile Monitor Virtual Display» در Device Manager مانده است، آن را حذف کنید"
+LangString USBMMIDD_RETURNED ${LANG_ENGLISH} "usbmmidd driver removal returned $2; keeping its installation marker. Remove 'USB Mobile Monitor Virtual Display' from Device Manager if it remains"
+LangString USBMMIDD_UNCONFIRMED ${LANG_FARSI} "حذف usbmmidd تأیید نشد (پرس‌وجو کد $2 را برگرداند)؛ نشانگر نصب آن نگه داشته می‌شود"
+LangString USBMMIDD_UNCONFIRMED ${LANG_ENGLISH} "Could not confirm usbmmidd removal (query returned $2); keeping its installation marker"
 !insertmacro MUI_RESERVEFILE_INSTALLOPTIONS
+!insertmacro MUI_RESERVEFILE_LANGDLL
 ; ------ End of MUI Definition ------
 
 ; Include LogicLib for process handling
@@ -67,14 +160,18 @@ Var PurgeLocalData
 
 Function .onInit
     StrCpy $InstallFailureCode 1
+    StrCpy $LANGUAGE ${LANG_FARSI}
+    ${IfNot} ${Silent}
+        !insertmacro MUI_LANGDLL_DISPLAY
+    ${EndIf}
     ${IfNot} ${AtLeastWin10}
-        MessageBox MB_ICONSTOP|MB_OK "BanDesk 需要 Windows 10 或更高版本。" /SD IDOK
+        MessageBox MB_ICONSTOP|MB_OK "$(NEED_WIN10)" /SD IDOK
         SetErrorLevel 1
         Abort
     ${EndIf}
     !if "${TARGET_ARCH}" == "x64"
         ${IfNot} ${RunningX64}
-            MessageBox MB_ICONSTOP|MB_OK "For 32-bit Windows, use the BanDesk x86 installer." /SD IDOK
+            MessageBox MB_ICONSTOP|MB_OK "$(NEED_X64)" /SD IDOK
             SetErrorLevel 1
             Abort
         ${EndIf}
@@ -91,13 +188,13 @@ FunctionEnd
 Name "${PRODUCT_NAME} ${PRODUCT_VERSION}"
 OutFile "bandesk-win-${TARGET_ARCH}-${PRODUCT_VERSION}.exe"
 VIProductVersion "${PRODUCT_VERSION_NUMERIC}"
-VIAddVersionKey /LANG=2052 "CompanyName" "BanDesk"
-VIAddVersionKey /LANG=2052 "FileDescription" "BanDesk Installer"
-VIAddVersionKey /LANG=2052 "FileVersion" "${PRODUCT_VERSION}"
-VIAddVersionKey /LANG=2052 "LegalCopyright" "Copyright (C) CrossDesk contributors"
-VIAddVersionKey /LANG=2052 "OriginalFilename" "bandesk-win-${TARGET_ARCH}-${PRODUCT_VERSION}.exe"
-VIAddVersionKey /LANG=2052 "ProductName" "${PRODUCT_NAME}"
-VIAddVersionKey /LANG=2052 "ProductVersion" "${PRODUCT_VERSION}"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "CompanyName" "BanDesk"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "FileDescription" "BanDesk Installer"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "FileVersion" "${PRODUCT_VERSION}"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "LegalCopyright" "Copyright (C) CrossDesk contributors"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "OriginalFilename" "bandesk-win-${TARGET_ARCH}-${PRODUCT_VERSION}.exe"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "ProductName" "${PRODUCT_NAME}"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "ProductVersion" "${PRODUCT_VERSION}"
 !if "${TARGET_ARCH}" == "x64"
     InstallDir "$PROGRAMFILES64\BanDesk"
 !else
@@ -118,7 +215,7 @@ Section "MainSection"
     nsProcess::_FindProcess "$1"
     Pop $R0
     ${If} $R0 = 0  ;
-        MessageBox MB_ICONQUESTION|MB_YESNO "BanDesk is running. Do you want to close it and continue the installation?" IDYES closeApp IDNO cancelInstall
+        MessageBox MB_ICONQUESTION|MB_YESNO "$(RUNNING_INSTALL)" IDYES closeApp IDNO cancelInstall
     ${Else}
         Goto installApp
     ${EndIf}
@@ -131,7 +228,7 @@ closeApp:
 
 cancelInstall:
     SetDetailsPrint both
-    MessageBox MB_ICONEXCLAMATION|MB_OK "Installation has been aborted."
+    MessageBox MB_ICONEXCLAMATION|MB_OK "$(INSTALL_ABORTED)"
     Abort
 
 installApp:
@@ -200,9 +297,9 @@ installApp:
     ExecWait '"$INSTDIR\BanDesk.exe" --autostart-migrate' $0
     ${If} ${Errors}
     ${OrIf} $0 != 0
-        DetailPrint "BanDesk will retry auto-start migration on the next launch."
+        DetailPrint "$(AUTOSTART_RETRY_LOG)"
         IfSilent +2
-        MessageBox MB_ICONEXCLAMATION|MB_OK "BanDesk will retry auto-start migration when you next open it."
+        MessageBox MB_ICONEXCLAMATION|MB_OK "$(AUTOSTART_RETRY)"
     ${EndIf}
 
     ; Write uninstall information
@@ -236,7 +333,7 @@ Section "Uninstall"
     nsProcess::_FindProcess "$1"
     Pop $R0
     ${If} $R0 = 0
-        MessageBox MB_ICONQUESTION|MB_YESNO "BanDesk is running. Do you want to close it and uninstall?" IDYES closeApp IDNO cancelUninstall
+        MessageBox MB_ICONQUESTION|MB_YESNO "$(RUNNING_UNINSTALL)" IDYES closeApp IDNO cancelUninstall
     ${Else}
         Goto uninstallApp
     ${EndIf}
@@ -249,7 +346,7 @@ closeApp:
 
 cancelUninstall:
     SetDetailsPrint both
-    MessageBox MB_ICONEXCLAMATION|MB_OK "Uninstallation has been aborted."
+    MessageBox MB_ICONEXCLAMATION|MB_OK "$(UNINSTALL_ABORTED)"
     Abort
 
 uninstallApp:
@@ -257,7 +354,7 @@ uninstallApp:
     ExecWait '"$INSTDIR\BanDesk.exe" --autostart-uninstall' $0
     ${If} ${Errors}
     ${OrIf} $0 != 0
-        MessageBox MB_ICONEXCLAMATION|MB_OK "Could not remove BanDesk auto-start. Remove any remaining BanDesk Autostart tasks in Task Scheduler."
+        MessageBox MB_ICONEXCLAMATION|MB_OK "$(AUTOSTART_REMOVE_FAILED)"
     ${EndIf}
 
     ; LogonUI loads this DLL as SYSTEM. Always use the native, protected
@@ -284,7 +381,7 @@ uninstallApp:
         ExecWait '"$INSTDIR\BanDesk.exe" --purge-local-data' $0
         ${If} ${Errors}
         ${OrIf} $0 != 0
-            MessageBox MB_ICONSTOP|MB_OK "未能清除全部 BanDesk 数据。请关闭占用这些文件的程序，然后重新运行卸载。" /SD IDOK
+            MessageBox MB_ICONSTOP|MB_OK "$(PURGE_FAILED)" /SD IDOK
             SetErrorLevel 1
             Quit
         ${EndIf}
@@ -322,14 +419,15 @@ SectionEnd
 
 ; ------ Functions ------
 !macro PrepareDriver name argument
-    DetailPrint "正在准备 ${name}"
+    StrCpy $R9 "${name}"
+    DetailPrint "$(DRV_PREPARING)"
     ClearErrors
     ExecWait '"$INSTDIR\BanDesk.exe" ${argument}' $0
     ${If} ${Errors}
         StrCpy $0 1603
     ${EndIf}
     ${If} $0 = 3010
-        DetailPrint "${name} 驱动已安装，等待 Windows 完成设备初始化（3010）。"
+        DetailPrint "$(DRV_PENDING)"
         ${If} $DriverSetupResult = 0
             StrCpy $DriverSetupResult 3010
         ${EndIf}
@@ -337,19 +435,19 @@ SectionEnd
         ${If} $DriverSetupResult != 1603
             StrCpy $DriverSetupResult 3017
         ${EndIf}
-        DetailPrint "${name} 旧驱动尚未完成卸载，本次已暂缓安装（3017）。"
+        DetailPrint "$(DRV_DEFERRED)"
     ${ElseIf} $0 != 0
         StrCpy $DriverSetupResult 1603
-        DetailPrint "${name} 驱动准备失败，错误码 $0。"
-        MessageBox MB_ICONEXCLAMATION|MB_OK "${name} 驱动准备失败（错误码 $0）。BanDesk 将继续安装。可以重新运行安装包重试。" /SD IDOK
+        DetailPrint "$(DRV_FAILED_LOG)"
+        MessageBox MB_ICONEXCLAMATION|MB_OK "$(DRV_FAILED)" /SD IDOK
     ${Else}
-        DetailPrint "${name} 驱动已安装。"
+        DetailPrint "$(DRV_DONE)"
     ${EndIf}
 !macroend
 
 Function PrepareBundledDrivers
     StrCpy $DriverSetupResult 0
-    !insertmacro PrepareDriver "Amyuni 虚拟显示" "--install-display-driver"
+    !insertmacro PrepareDriver "$(DRV_AMYUNI)" "--install-display-driver"
     !insertmacro PrepareDriver "VB-CABLE" "--install-audio-driver"
 FunctionEnd
 
@@ -361,16 +459,20 @@ Function .onInstSuccess
     ${EndIf}
 FunctionEnd
 
+Function un.onInit
+    !insertmacro MUI_UNGETLANGUAGE
+FunctionEnd
+
 Function un.DataPage
-    !insertmacro MUI_HEADER_TEXT "卸载 BanDesk" "默认保留本地数据，供重新安装时使用。"
+    !insertmacro MUI_HEADER_TEXT "$(UN_TITLE)" "$(UN_SUBTITLE)"
     nsDialogs::Create 1018
     Pop $0
     ${If} $0 == error
         Abort
     ${EndIf}
-    ${NSD_CreateCheckbox} 0 4u 100% 14u "同时删除 BanDesk 本地数据"
+    ${NSD_CreateCheckbox} 0 4u 100% 14u "$(UN_PURGE)"
     Pop $PurgeCheckbox
-    ${NSD_CreateLabel} 12u 23u 94% 42u "删除本机设备 ID、保存的密码、可信设备、当前用户的设置和连接记录，以及应用和服务日志。删除后无法恢复。"
+    ${NSD_CreateLabel} 12u 23u 94% 42u "$(UN_PURGE_DETAIL)"
     Pop $0
     nsDialogs::Show
 FunctionEnd
@@ -394,7 +496,7 @@ Function StopInstalledService
     IfFileExists "$INSTDIR\BanDesk.exe" 0 stop_with_sc
     IfFileExists "$INSTDIR\bandesk_service.exe" 0 stop_with_sc
 
-    DetailPrint "Stopping existing BanDesk service"
+    DetailPrint "$(SVC_STOPPING_OLD)"
     ClearErrors
     ExecWait '"$INSTDIR\BanDesk.exe" --service-stop' $0
     ${IfNot} ${Errors}
@@ -403,7 +505,7 @@ Function StopInstalledService
     ${EndIf}
 
 stop_with_sc:
-    DetailPrint "Stopping existing BanDesk service via Service Control Manager"
+    DetailPrint "$(SVC_STOPPING_OLD_SC)"
     ClearErrors
     ExecWait '"$SYSDIR\sc.exe" stop ${PRODUCT_SERVICE_NAME}' $0
     ${If} ${Errors}
@@ -412,7 +514,7 @@ stop_with_sc:
     ${If} $0 != 0
     ${AndIf} $0 != 1060
     ${AndIf} $0 != 1062
-        MessageBox MB_ICONSTOP|MB_OK "Failed to stop the existing BanDesk service. The installation will be aborted." /SD IDOK
+        MessageBox MB_ICONSTOP|MB_OK "$(SVC_STOP_OLD_FAILED)" /SD IDOK
         Abort
     ${EndIf}
     Sleep 1500
@@ -423,30 +525,30 @@ Function RegisterInstalledService
     IfFileExists "$INSTDIR\bandesk_service.exe" 0 missing_service_binary
     IfFileExists "$INSTDIR\bandesk_session_helper.exe" 0 missing_service_binary
 
-    DetailPrint "Registering BanDesk service"
+    DetailPrint "$(SVC_REGISTERING)"
     ClearErrors
     ExecWait '"$INSTDIR\BanDesk.exe" --service-install' $0
     ${If} ${Errors}
     ${OrIf} $0 != 0
-        DetailPrint "Failed to register the BanDesk service."
+        DetailPrint "$(SVC_REGISTER_FAILED_LOG)"
         ${If} $UnattendedBeforeInstall = 1
             Call FailUnattendedUpgrade
         ${EndIf}
-        MessageBox MB_ICONSTOP|MB_OK "Failed to register the BanDesk service. The installation will be aborted." /SD IDOK
+        MessageBox MB_ICONSTOP|MB_OK "$(SVC_REGISTER_FAILED)" /SD IDOK
         Abort
     ${EndIf}
 
-    DetailPrint "BanDesk service registered"
+    DetailPrint "$(SVC_REGISTERED)"
     Return
 
 missing_service_binary:
-    MessageBox MB_ICONSTOP|MB_OK "BanDesk service files are missing from the installer package. The installation will be aborted." /SD IDOK
+    MessageBox MB_ICONSTOP|MB_OK "$(SVC_FILES_MISSING)" /SD IDOK
     Abort
 FunctionEnd
 
 Function FailUnattendedUpgrade
-    DetailPrint "服务升级未完成。请从开始菜单打开“BanDesk 服务修复”，或双击 $INSTDIR\${REPAIR_FILENAME}。"
-    MessageBox MB_ICONSTOP|MB_OK "服务升级未完成。请从开始菜单打开“BanDesk 服务修复”，并允许管理员授权。也可以双击以下文件：$\r$\n$INSTDIR\${REPAIR_FILENAME}" /SD IDOK
+    DetailPrint "$(UPGRADE_FAILED_LOG)"
+    MessageBox MB_ICONSTOP|MB_OK "$(UPGRADE_FAILED)" /SD IDOK
     StrCpy $InstallFailureCode 42
     SetErrorLevel 42
     Abort
@@ -484,10 +586,10 @@ Function un.UnregisterInstalledService
     SetRegView 32
     IfFileExists "$INSTDIR\BanDesk.exe" 0 unregister_with_sc
 
-    DetailPrint "Stopping BanDesk service"
+    DetailPrint "$(SVC_STOPPING)"
     ExecWait '"$INSTDIR\BanDesk.exe" --service-stop' $0
     ${If} $0 = 0
-        DetailPrint "Removing BanDesk service"
+        DetailPrint "$(SVC_REMOVING)"
         ExecWait '"$INSTDIR\BanDesk.exe" --service-uninstall' $0
         ${If} $0 = 0
             Return
@@ -495,12 +597,12 @@ Function un.UnregisterInstalledService
     ${EndIf}
 
 unregister_with_sc:
-    DetailPrint "Removing BanDesk service via Service Control Manager"
+    DetailPrint "$(SVC_REMOVING_SC)"
     ExecWait '"$SYSDIR\sc.exe" stop ${PRODUCT_SERVICE_NAME}' $0
     ${If} $0 != 0
     ${AndIf} $0 != 1060
     ${AndIf} $0 != 1062
-        MessageBox MB_ICONSTOP|MB_OK "Failed to stop the BanDesk service. Uninstall will be aborted."
+        MessageBox MB_ICONSTOP|MB_OK "$(SVC_STOP_FAILED)"
         Abort
     ${EndIf}
     Sleep 1500
@@ -508,7 +610,7 @@ unregister_with_sc:
     ExecWait '"$SYSDIR\sc.exe" delete ${PRODUCT_SERVICE_NAME}' $0
     ${If} $0 != 0
     ${AndIf} $0 != 1060
-        MessageBox MB_ICONSTOP|MB_OK "Failed to remove the BanDesk service. Uninstall will be aborted."
+        MessageBox MB_ICONSTOP|MB_OK "$(SVC_REMOVE_FAILED)"
         Abort
     ${EndIf}
 FunctionEnd
@@ -540,7 +642,7 @@ Function un.RemoveUsbmmiddDriver
         ClearErrors
         WriteRegDWORD HKLM "Software\${PRODUCT_NAME}" "UsbmmiddDriverInstalled" 2
         ${If} ${Errors}
-            DetailPrint "Could not record pending usbmmidd removal; leaving the driver untouched"
+            DetailPrint "$(USBMMIDD_RECORD_FAILED)"
             Goto done
         ${EndIf}
     ${ElseIf} $0 != 2
@@ -553,7 +655,7 @@ Function un.RemoveUsbmmiddDriver
         Goto confirm_absence
     ${EndIf}
 
-    DetailPrint "Removing the usbmmidd virtual display driver installed by BanDesk"
+    DetailPrint "$(USBMMIDD_REMOVING)"
     ; Unplug every virtual monitor first (the driver allows up to four).
     StrCpy $1 0
 unplug_loop:
@@ -569,10 +671,10 @@ unplug_loop:
     nsExec::ExecToLog '"$3" remove usbmmidd'
     Pop $2
     ${If} $2 = 1
-        DetailPrint "usbmmidd driver removal requires a restart; keeping its installation marker"
+        DetailPrint "$(USBMMIDD_RESTART)"
         Goto leave_driver_dir
     ${ElseIf} $2 != 0
-        DetailPrint "usbmmidd driver removal returned $2; keeping its installation marker. Remove 'USB Mobile Monitor Virtual Display' from Device Manager if it remains"
+        DetailPrint "$(USBMMIDD_RETURNED)"
         Goto leave_driver_dir
     ${EndIf}
 
@@ -585,7 +687,7 @@ confirm_absence:
     Pop $4
     ${If} $2 != 0
     ${OrIf} $4 S!= "No matching devices found.$\r$\n"
-        DetailPrint "Could not confirm usbmmidd removal (query returned $2); keeping its installation marker"
+        DetailPrint "$(USBMMIDD_UNCONFIRMED)"
         DetailPrint "$4"
         Goto leave_driver_dir
     ${EndIf}

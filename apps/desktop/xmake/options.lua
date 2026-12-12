@@ -1,11 +1,13 @@
 function setup_options_and_dependencies(enable_dependencies)
     option("CROSSDESK_UPDATE_PUBLIC_KEY")
+        -- BanDesk release signing key; the private half is on the update server.
+        set_default("a42f551dc58c28a3fa85fe28b665a4a3f7592cb5fa6677f879ba030b00ce8ed8")
         set_showmenu(true)
         set_description("Ed25519 public key (64 lowercase hex characters); empty disables automatic installation")
     option_end()
 
     option("CROSSDESK_VERSION")
-        set_default("1.7.10")
+        set_default("1.0.0")
         set_showmenu(true)
         set_description("Set CROSSDESK_VERSION for build")
     option_end()

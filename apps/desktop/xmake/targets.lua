@@ -392,6 +392,13 @@ function setup_targets()
             add_frameworks("Security", "CoreFoundation")
         end
 
+    target("update_signature_test")
+        set_kind("binary")
+        set_default(false)
+        add_deps("updater_core")
+        add_packages("openssl3", "nlohmann_json")
+        add_files("apps/desktop/tests/update_signature_test.cpp")
+
     target("update_checker_test")
         set_kind("binary")
         set_default(false)
@@ -677,8 +684,11 @@ function setup_targets()
         add_packages("cpp-httplib", "openssl3", "nlohmann_json")
         add_deps("crossdesk_wire")
         add_includedirs("apps/desktop/src", {public = true})
-        local update_key = get_config("CROSSDESK_UPDATE_PUBLIC_KEY") or
-            os.getenv("CROSSDESK_UPDATE_PUBLIC_KEY") or ""
+        -- BanDesk release signing key unless a build passes another one.
+        local function nonempty(value) return value ~= nil and value ~= "" and value or nil end
+        local update_key = nonempty(get_config("CROSSDESK_UPDATE_PUBLIC_KEY")) or
+            nonempty(os.getenv("CROSSDESK_UPDATE_PUBLIC_KEY")) or
+            "a42f551dc58c28a3fa85fe28b665a4a3f7592cb5fa6677f879ba030b00ce8ed8"
         on_load(function ()
             assert(update_key == "" or (#update_key == 64 and update_key:match("^[0-9a-f]+$")),
                 "CROSSDESK_UPDATE_PUBLIC_KEY must be a 32-byte lowercase hex Ed25519 public key")

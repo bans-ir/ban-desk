@@ -4,7 +4,7 @@
 import { GalleryStrings } from "device_strings.slint";
 
 export global UiDirection {
-    out property <bool> rtl: GalleryStrings.language == 11 || GalleryStrings.language == 12;
+    out property <bool> rtl: GalleryStrings.language == 0;
     // Mirror a left offset inside a container of the given width.
     public pure function mx(container-width: length, width: length, x: length) -> length {
         return self.rtl ? container-width - width - x : x;

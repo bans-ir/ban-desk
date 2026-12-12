@@ -9,15 +9,8 @@ export function setLanguageProvider(provider: () => string): void {
 export function languageIndex(tag: string): number {
   const value = tag.toLowerCase().replace(/_/g, '-').split('.')[0].split('@')[0];
   const base = value.split('-')[0];
-  if (base === 'zh') {
-    const parts = '-' + value + '-';
-    if (parts.includes('-hans-')) return 0;
-    return ['-hant-', '-tw-', '-hk-', '-mo-'].some((part: string) => parts.includes(part)) ? 3 : 0;
-  }
-  const codes = ['zh', 'en', 'ru', 'zh-hant', 'ja', 'ko', 'de', 'fr', 'es', 'pt', 'tr', 'he'];
-  // iw הוא הקוד הישן לעברית.
-  const index = codes.indexOf(base === 'iw' ? 'he' : base);
-  return index < 0 ? 1 : index;
+  // BanDesk ships Persian (0) and English (1); anything else uses English.
+  return base === 'fa' ? 0 : 1;
 }
 
 export function currentLanguage(): number {

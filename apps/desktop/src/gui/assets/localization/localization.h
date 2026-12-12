@@ -37,10 +37,7 @@ class LocalizedString {
 
 inline const std::vector<LanguageOption>& GetSupportedLanguages() {
   static const std::vector<LanguageOption> kSupportedLanguages = {
-      {"zh-CN", "简体中文"}, {"en-US", "English"}, {"ru-RU", "Русский"},
-      {"zh-Hant", "繁體中文"}, {"ja", "日本語"}, {"ko", "한국어"},
-      {"de", "Deutsch"}, {"fr", "Français"}, {"es", "Español"},
-      {"pt-BR", "Português (Brasil)"}, {"tr", "Türkçe"}, {"he", "עברית"}, {"fa", "فارسی"}};
+      {"fa", "فارسی"}, {"en-US", "English"}};
   return kSupportedLanguages;
 }
 

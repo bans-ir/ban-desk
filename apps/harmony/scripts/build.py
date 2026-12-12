@@ -71,7 +71,7 @@ def mobile_project():
         shutil.copy2(APP / 'entry/src/main/resources/base' / name, target)
     catalog = json.loads((ROOT / 'localization/catalog.json').read_text())
     reasons = catalog['strings']['开启共享后，CrossDesk 会将此设备的麦克风声音传到当前连接的电脑。']
-    locales = {'en': 'base', 'zh-Hans': 'zh_CN', 'zh-Hant': 'zh_TW', 'pt-BR': 'pt_BR'}
+    locales = {'en': 'base'}
     for lang in catalog['languages']:
         resource = project / 'entry/src/main/resources' / locales.get(lang, lang) / 'element/string.json'
         resource.parent.mkdir(parents=True, exist_ok=True)

@@ -21,11 +21,11 @@
 namespace crossdesk {
 namespace localization {
 
-inline constexpr int kSystemLanguage = 13;
-inline constexpr int kHebrewLanguage = 11;
+inline constexpr int kPersianLanguage = 0;
 inline constexpr int kEnglishLanguage = 1;
+inline constexpr int kSystemLanguage = 2;
 
-// Keep 0/1/2 compatible with existing Chinese/English/Russian config files.
+// BanDesk ships Persian (0) and English (1).
 inline int MatchLanguage(std::string tag) {
   for (char& c : tag) {
     if (c == '_') c = '-';
@@ -33,20 +33,8 @@ inline int MatchLanguage(std::string tag) {
   }
   tag = tag.substr(0, tag.find_first_of(".@"));
   const auto base = tag.substr(0, tag.find('-'));
-  if (base == "zh") {
-    const auto parts = "-" + tag + "-";
-    if (parts.find("-hans-") != std::string::npos) return 0;
-    return parts.find("-hant-") != std::string::npos ||
-                   parts.find("-tw-") != std::string::npos ||
-                   parts.find("-hk-") != std::string::npos ||
-                   parts.find("-mo-") != std::string::npos ? 3 : 0;
-  }
-  const char* codes[] = {"zh", "en", "ru", "zh", "ja", "ko", "de", "fr", "es", "pt", "tr", "he", "fa"};
-  for (int i = 1; i < kSystemLanguage; ++i)
-    if (i != 3 && base == codes[i]) return i;
-  // iw הוא קוד ה-ISO הישן לעברית, ש-Java ו-glibc ישנים עדיין מחזירים.
-  if (base == "iw") return kHebrewLanguage;
-  if (base == "c" || base == "posix") return kEnglishLanguage;
+  if (base == "fa") return kPersianLanguage;
+  if (base == "en" || base == "c" || base == "posix") return kEnglishLanguage;
   return -1;
 }
 

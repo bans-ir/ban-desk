@@ -1,7 +1,6 @@
 <div align="center">
   <img src="docs/images/crossdesk-banner.svg" width="420" alt="CrossDesk logo with the icon on the left and a two-tone wordmark on the right" />
   <p>A lightweight, cross-platform remote desktop for computers, browsers, mobile devices, and terminals, with DeskHub for viewing and controlling multiple desktops.</p>
-  <p><a href="https://www.crossdesk.cn/">Website</a> · <a href="https://github.com/kunkundi/crossdesk/releases">Download</a> · <a href="#quick-start">Quick start</a> · <a href="#build">Build guide</a> · <a href="https://web.crossdesk.cn/">Open Web Client</a> · <a href="README_ZH.md">中文</a> · <a href="README_RU.md">Русский</a> · <a href="README_JA.md">日本語</a></p>
 </div>
 
 <div align="center">
@@ -63,7 +62,7 @@
 
 CrossDesk connects your computers from desktop, browser, mobile, and terminal clients, with a desktop wall for viewing and controlling multiple devices together. It is built on [MiniRTC](https://github.com/kunkundi/minirtc) and supports self-hosting.
 
-[Features](#features) · [Download and platforms](#download) · [Build guide](#build) · [Quick start](#quick-start) · [Terminal CLI](#cli) · [Agent / MCP](#mcp) · [Agent skills](#agent-skills) · [Direct IP](#lan-direct) · [Trusted devices](#trusted-devices) · [Preview](#preview) · [User guide](docs/USER_GUIDE_EN.md) · [Self-hosting](#self-hosting) · [Documentation and feedback](#development) · [Sponsor](#sponsor)
+[Features](#features) · [Download and platforms](#download) · [Build guide](#build) · [Quick start](#quick-start) · [Terminal CLI](#cli) · [Agent / MCP](#mcp) · [Agent skills](#agent-skills) · [Direct IP](#lan-direct) · [Trusted devices](#trusted-devices) · [Preview](#preview) · [User guide](docs/USER_GUIDE.md) · [Self-hosting](#self-hosting) · [Documentation and feedback](#development) · [Sponsor](#sponsor)
 
 <a id="features"></a>
 
@@ -87,7 +86,7 @@ Get a package matching your OS and CPU architecture from the [website](https://w
 
 | Platform | Support and installation |
 | --- | --- |
-| Windows | **Control + host**. Windows 10+, x64 and x86. Installer and portable packages for both architectures. [Build instructions](docs/BUILD_EN.md#windows). |
+| Windows | **Control + host**. Windows 10+, x64 and x86. Installer and portable packages for both architectures. [Build instructions](docs/BUILD.md#windows). |
 | macOS | **Control + host**. macOS 14.0+; x64 / arm64 `.pkg` for Intel / Apple Silicon |
 | Linux | **Control + host**. Ubuntu 20.04+, glibc 2.31 baseline; amd64 / arm64 `.deb` |
 | iOS / iPadOS | **Control only**. Install from the [App Store](https://apps.apple.com/app/id6828859211); check the listing for its OS requirements. Current source targets iOS 16.0+ and can also be built and signed locally |
@@ -100,8 +99,8 @@ Get a package matching your OS and CPU architecture from the [website](https://w
 
 This README describes the current development branch. Check the release notes for the features included in your download.
 
-- **Linux:** use `crossdesk-linux-…deb` for an existing desktop, or `crossdesk-virtual-desktop-xfce-…deb` for a server needing a separate Xfce desktop. Choose one. See [installation details](docs/USER_GUIDE_EN.md#installation) and [headless operation](docs/HEADLESS_EN.md).
-- **macOS:** grant Screen Recording and Accessibility when prompted on first launch. These enable desktop capture and remote keyboard/mouse input. See [permissions](docs/USER_GUIDE_EN.md#installation).
+- **Linux:** use `crossdesk-linux-…deb` for an existing desktop, or `crossdesk-virtual-desktop-xfce-…deb` for a server needing a separate Xfce desktop. Choose one. See [installation details](docs/USER_GUIDE.md#installation) and [headless operation](docs/HEADLESS.md).
+- **macOS:** grant Screen Recording and Accessibility when prompted on first launch. These enable desktop capture and remote keyboard/mouse input. See [permissions](docs/USER_GUIDE.md#installation).
 - **iOS:** install from the [App Store](https://apps.apple.com/app/id6828859211). Unsigned GitHub artifacts still require signing; see the [iOS build guide](apps/ios/README.md).
 - **HarmonyOS.** The CI workflow builds separate unsigned HAPs for PC and mobile. Sign the package for your device before installing it. [HarmonyOS build and signing guide (Chinese)](apps/harmony/README.md#github-actions-构建)
 
@@ -116,7 +115,7 @@ git clone --recurse-submodules https://github.com/kunkundi/crossdesk.git
 cd crossdesk
 ```
 
-- **Desktop:** follow the [Windows](docs/BUILD_EN.md#windows), [macOS](docs/BUILD_EN.md#macos), or [Linux](docs/BUILD_EN.md#linux) steps to configure, build, and run. See the [full build guide](docs/BUILD_EN.md) for packaging, signing, and CI configuration.
+- **Desktop:** follow the [Windows](docs/BUILD.md#windows), [macOS](docs/BUILD.md#macos), or [Linux](docs/BUILD.md#linux) steps to configure, build, and run. See the [full build guide](docs/BUILD.md) for packaging, signing, and CI configuration.
 - **Mobile and HarmonyOS:** [iOS / iPadOS](apps/ios/README.md), [Android](apps/android/README.md), [HarmonyOS phones / tablets](apps/harmony/README.md), and [HarmonyOS PC](apps/harmony/desktop-port/README.md) (Chinese).
 - **Terminal and integrations:** [CLI build and usage](apps/cli/README.md) and [MCP build and integration](apps/mcp/DEVELOPMENT.md) (Chinese).
 
@@ -132,9 +131,9 @@ cd crossdesk
 
 For temporary access from another desktop, open **Fixed password → Temporary password** on the host. Choose an expiry and a connection limit, generate the password, then select **Copy invite**. The recipient enters it in the usual password prompt. Expiry or revocation blocks new connections and leaves active sessions running. ID invitations require a compatible signaling server.
 
-For self-hosting, connect both ends to the same service and update the server before upgrading clients. See the [user guide](docs/USER_GUIDE_EN.md#quick-start) for connection steps and the [FAQ](docs/FAQ.md#english) for connection, video, and input problems.
+For self-hosting, connect both ends to the same service and update the server before upgrading clients. See the [user guide](docs/USER_GUIDE.md#quick-start) for connection steps and the [FAQ](docs/FAQ.md#english) for connection, video, and input problems.
 
-**If your network requires a proxy**, open **Settings → General → Network** on the desktop and select the system proxy or enter an HTTP or SOCKS5 proxy. On phones and tablets, enter a proxy that allows unauthenticated access under **Settings → Server → Network proxy** and enable **Use proxy for remote sessions**. The proxy must allow access to both the signaling service and the TURN relay. [Proxy setup and checks](docs/USER_GUIDE_EN.md#settings)
+**If your network requires a proxy**, open **Settings → General → Network** on the desktop and select the system proxy or enter an HTTP or SOCKS5 proxy. On phones and tablets, enter a proxy that allows unauthenticated access under **Settings → Server → Network proxy** and enable **Use proxy for remote sessions**. The proxy must allow access to both the signaling service and the TURN relay. [Proxy setup and checks](docs/USER_GUIDE.md#settings)
 
 <a id="lan-direct"></a>
 
@@ -144,7 +143,7 @@ For self-hosting, connect both ends to the same service and update the server be
 2. **Enter the address on the controller.** On a desktop, open the Direct IP view. On a phone or tablet, use **Device ID, IP or hostname** on the home screen. Enter the host’s address and select **Connect**. You can use IPv4, IPv6 or a hostname, such as `192.168.1.20:52888`, `[2001:db8::20]:52888` or `home.example.net`. The default port is `52888`.
 3. **Enter the direct IP password.** Use the six-character, case-sensitive fixed password shown on the host. Select **Remember password** to reuse it. Desktop controllers can also use a temporary password generated in the host’s IP mode.
 
-The LAN or VPN must allow TCP and UDP traffic between the devices. By default the host listens on the same port across all local interfaces. Selecting **ID connections only** and saving disconnects active IP sessions and stops listening for new ones. [Addresses, ports and firewall settings](docs/USER_GUIDE_EN.md#lan-direct)
+The LAN or VPN must allow TCP and UDP traffic between the devices. By default the host listens on the same port across all local interfaces. Selecting **ID connections only** and saving disconnects active IP sessions and stops listening for new ones. [Addresses, ports and firewall settings](docs/USER_GUIDE.md#lan-direct)
 
 <a id="trusted-devices"></a>
 
@@ -194,7 +193,7 @@ Choose **Add → Add by device ID** or **Add → Add by IP** to build a wall of 
   <img src="docs/images/desktop-deskhub-en.png" width="960" alt="DeskHub with six remote desktops and its management toolbar" />
 </p>
 
-Group control sends input to all connected devices; closing DeskHub disconnects all remote connections. See the [DeskHub user guide](docs/USER_GUIDE_EN.md#deskhub) for exact scopes and controls.
+Group control sends input to all connected devices; closing DeskHub disconnects all remote connections. See the [DeskHub user guide](docs/USER_GUIDE.md#deskhub) for exact scopes and controls.
 
 <a id="dual-pane-file-transfers"></a>
 
@@ -202,7 +201,7 @@ Group control sends input to all connected devices; closing DeskHub disconnects 
 
 Open the folder button in the session toolbar to browse local and remote directories side by side. Select files or folders and drag them between panes. The task list shows progress and lets you cancel a transfer.
 
-With both desktops updated, you can also drag items between a local file manager and the main remote session window. Drop on a folder to copy into it, or on empty space to copy into the open directory. Supported file managers include Windows File Explorer, macOS Finder, and single-tab GNOME Files on X11 with accessibility enabled. [File transfers and permissions](docs/USER_GUIDE_EN.md#browse-directories-and-transfer-files)
+With both desktops updated, you can also drag items between a local file manager and the main remote session window. Drop on a folder to copy into it, or on empty space to copy into the open directory. Supported file managers include Windows File Explorer, macOS Finder, and single-tab GNOME Files on X11 with accessibility enabled. [File transfers and permissions](docs/USER_GUIDE.md#browse-directories-and-transfer-files)
 
 <p align="center">
   <img src="docs/images/desktop-files-en.png" width="960" alt="Dual-pane file transfer with local and remote paths, file lists, send controls, and a transfer task" />
@@ -215,7 +214,7 @@ With both desktops updated, you can also drag items between a local file manager
 
 Use the title-bar tabs to switch remote monitors. Detach a tab to view that monitor full screen in its own window, then close the window to return the tab. **Network** shows the platforms and CrossDesk versions at both ends and the host’s capture method. The toolbar also lets you toggle the privacy screen. When automatic locking is off, the last controller can choose **Lock and disconnect** if the host supports locking.
 
-To use your microphone in a meeting or recording app on the host, click the microphone button in the desktop session toolbar or select **Share microphone** from the floating menu on iOS, Android or HarmonyOS. Sharing starts off in each session. One controller at a time can share its microphone with a host. [Microphone setup for Windows, macOS and Linux hosts](docs/USER_GUIDE_EN.md#microphone-forwarding)
+To use your microphone in a meeting or recording app on the host, click the microphone button in the desktop session toolbar or select **Share microphone** from the floating menu on iOS, Android or HarmonyOS. Sharing starts off in each session. One controller at a time can share its microphone with a host. [Microphone setup for Windows, macOS and Linux hosts](docs/USER_GUIDE.md#microphone-forwarding)
 
 For Windows, macOS, and Linux X11 hosts, **Video settings → Resolution** selects a mode supported by the current remote display without reconnecting. Desktop and native mobile controllers remember confirmed choices and reapply them on reconnection when still supported. When the last controller disconnects, the host restores the display mode used before the first change in that connection period. Linux requires X11 capture and RandR; Wayland / XWayland resolution changes are not currently supported.
 
@@ -223,8 +222,8 @@ For Windows, macOS, and Linux X11 hosts, **Video settings → Resolution** selec
   <img src="docs/images/desktop-stream-video-settings-en.png" width="960" alt="Two monitor tabs, session toolbar, and video settings with resolution and capture rates up to 144 fps" />
 </p>
 
-- [Session controls](docs/USER_GUIDE_EN.md#session): toolbar, text clipboard, received files, and privacy screens.
-- [Client settings and updates](docs/USER_GUIDE_EN.md#settings): general options, DeskHub video settings, and version checks.
+- [Session controls](docs/USER_GUIDE.md#session): toolbar, text clipboard, received files, and privacy screens.
+- [Client settings and updates](docs/USER_GUIDE.md#settings): general options, DeskHub video settings, and version checks.
 - [DeskHub guide](docs/deskhub.md) (Chinese): organize devices, use group control, distribute files, and reduce bandwidth use.
 
 <a id="cli"></a>
@@ -338,7 +337,7 @@ Remote control is optional. To enable it, install the platform MCP package and r
 
 On iOS, Android, and HarmonyOS, choose **… → View only** on a recent device card to watch its desktop. In mouse mode, tap with two fingers to right-click, slide them together to scroll, or pinch to zoom the local view. Turn on **Pin pointer** with the virtual mouse to drag the desktop beneath a fixed pointer.
 
-On a compatible host, **Native touch** sends gestures to the remote app, so you can pinch to zoom a map or photo. **Game mode** provides a configurable stick and action buttons. [Mobile gestures and host requirements](docs/USER_GUIDE_EN.md#mobile-input)
+On a compatible host, **Native touch** sends gestures to the remote app, so you can pinch to zoom a map or photo. **Game mode** provides a configurable stick and action buttons. [Mobile gestures and host requirements](docs/USER_GUIDE.md#mobile-input)
 
 <a id="ios"></a>
 
@@ -346,7 +345,7 @@ On a compatible host, **Native touch** sends gestures to the remote app, so you 
 
 Install the native controller from the [App Store](https://apps.apple.com/app/id6828859211). It supports touch and a virtual mouse, multiple monitors, remote audio, file transfers, and text clipboard. In the floating **Clipboard** panel, enter or paste up to 128 KiB of text and tap **Send text**. Focus a field on the host, then tap **Paste to remote**. Video settings can change supported remote display resolutions and remember confirmed choices. iPhone and iPad cannot currently act as remote hosts; in-app update checks point to the App Store.
 
-[User guide](docs/USER_GUIDE_EN.md#ios) · [Build and signing](apps/ios/README.md)
+[User guide](docs/USER_GUIDE.md#ios) · [Build and signing](apps/ios/README.md)
 
 <a id="android"></a>
 
@@ -354,7 +353,7 @@ Install the native controller from the [App Store](https://apps.apple.com/app/id
 
 The native controller supports touch, external keyboards and mice, monitor switching, file transfers, text clipboard, and video settings. By default, switching apps opens Picture in Picture when available. You can turn this off in Settings. When Picture in Picture is inactive, the client tries to keep the session connected with a foreground service and notification. Use the floating menu to toggle the computer’s privacy screen. Android phones and tablets cannot currently act as hosts.
 
-[User guide](docs/USER_GUIDE_EN.md#android) · [Build from source](apps/android/README.md) (Chinese)
+[User guide](docs/USER_GUIDE.md#android) · [Build from source](apps/android/README.md) (Chinese)
 
 <a id="harmonyos"></a>
 
@@ -362,15 +361,15 @@ The native controller supports touch, external keyboards and mice, monitor switc
 
 The PC client acts as both controller and host, sharing the desktop UI and DeskHub. Phones and tablets use a native ArkUI controller with touch, external input devices, monitors, text clipboard, and file transfers. PC screen capture and input control require system authorization. Physical-device and long-session validation are ongoing.
 
-[Usage and limits](docs/USER_GUIDE_EN.md#harmonyos) · [Build and signing](apps/harmony/README.md) · [PC guide](apps/harmony/desktop-port/README.md) · [Mobile features](apps/harmony/MOBILE_PARITY.md) (platform guides in Chinese)
+[Usage and limits](docs/USER_GUIDE.md#harmonyos) · [Build and signing](apps/harmony/README.md) · [PC guide](apps/harmony/desktop-port/README.md) · [Mobile features](apps/harmony/MOBILE_PARITY.md) (platform guides in Chinese)
 
 <a id="windows-service"></a>
 
 ## Unattended and headless access
 
-- **Windows:** CrossDesk Service supports lock screens, sign-in, and secure desktops. Enable **Auto Start** in an installed Release build to connect before sign-in. In ID mode the same ID and password work before and after sign-in. In **IP direct only** mode, use the host’s LAN address, port and direct IP password, even if it has never obtained a device ID. After sign-in, the client starts in the system tray, and the existing remote connection continues. Portable and Debug builds do not offer this switch. Without a monitor, the host attempts to prepare a virtual display and restore a previously recorded resolution. See the [Windows unattended guide](docs/USER_GUIDE_EN.md#windows-service) for capabilities, limits, and commands.
+- **Windows:** CrossDesk Service supports lock screens, sign-in, and secure desktops. Enable **Auto Start** in an installed Release build to connect before sign-in. In ID mode the same ID and password work before and after sign-in. In **IP direct only** mode, use the host’s LAN address, port and direct IP password, even if it has never obtained a device ID. After sign-in, the client starts in the system tray, and the existing remote connection continues. Portable and Debug builds do not offer this switch. Without a monitor, the host attempts to prepare a virtual display and restore a previously recorded resolution. See the [Windows unattended guide](docs/USER_GUIDE.md#windows-service) for capabilities, limits, and commands.
 - On **macOS**, CrossDesk can automatically create a virtual display on a signed-in Mac with no monitor attached. This feature is built into CrossDesk and uses code adapted from [Snug 2.8.0](https://github.com/zephyr4123/snug/tree/v2.8.0).
-- **Linux** headless console hosts accept connections by device ID and can share an existing desktop or start a separate Xvfb / Xfce session. Starting the console with an IP-only configuration causes it to exit. [Linux headless operation](docs/HEADLESS_EN.md)
+- **Linux** headless console hosts accept connections by device ID and can share an existing desktop or start a separate Xvfb / Xfce session. Starting the console with an IP-only configuration causes it to exit. [Linux headless operation](docs/HEADLESS.md)
 
 <a id="self-hosting"></a>
 
@@ -378,22 +377,22 @@ The PC client acts as both controller and host, sharing the desktop UI and DeskH
 
 Host your own signaling and TURN services, then enable them under **Settings → General → Self-Hosted Config**. Both the controller and host must use the same service.
 
-[Deployment guide](docs/SELF_HOSTING_EN.md) · [Client setup](docs/USER_GUIDE_EN.md#self-hosting) · [Server source](https://github.com/kunkundi/crossdesk-server) · [Web client deployment](https://github.com/kunkundi/crossdesk-web-client)
+[Deployment guide](docs/SELF_HOSTING.md) · [Client setup](docs/USER_GUIDE.md#self-hosting) · [Server source](https://github.com/kunkundi/crossdesk-server) · [Web client deployment](https://github.com/kunkundi/crossdesk-web-client)
 
 <a id="development"></a>
 
 ## Documentation and feedback
 
 - [Documentation index](docs/README.md) (Chinese): find help by task.
-- [User guide](docs/USER_GUIDE_EN.md): installation, connections, session controls, settings, and unattended access.
+- [User guide](docs/USER_GUIDE.md): installation, connections, session controls, settings, and unattended access.
 - [FAQ](docs/FAQ.md#english): connection failures, blank video, permissions, and received files.
 - [Connections and trusted devices](docs/CONNECTIONS.md) (Chinese): connection modes, pairing, and identity migration.
 - [Client updates](docs/UPDATER.md) (Chinese): check, install, and recover from update failures.
-- [Build from source](docs/BUILD_EN.md): dependencies, compilation, packaging, and signing.
+- [Build from source](docs/BUILD.md): dependencies, compilation, packaging, and signing.
 - [Architecture and integration](docs/README.md#构建与集成) (Chinese): GUI and connection architecture, CLI / MCP interfaces, and platform support.
 - [Versions and releases](docs/VERSIONING.md) (Chinese): component version synchronization, release numbering, and update manifests.
 
-On a desktop, open **Main menu → Feedback & suggestions → Export diagnostic logs**. For ID connection issues on iOS, Android or HarmonyOS mobile, open **Settings → About** to copy the diagnostic ID or the last error details. Include the time of the failure, both operating systems and client versions, the connection mode, and steps to reproduce. Review logs and screenshots for private information before sharing. [Report an issue](https://github.com/kunkundi/crossdesk/issues) · [Desktop diagnostic logs](docs/USER_GUIDE_EN.md#feedback)
+On a desktop, open **Main menu → Feedback & suggestions → Export diagnostic logs**. For ID connection issues on iOS, Android or HarmonyOS mobile, open **Settings → About** to copy the diagnostic ID or the last error details. Include the time of the failure, both operating systems and client versions, the connection mode, and steps to reproduce. Review logs and screenshots for private information before sharing. [Report an issue](https://github.com/kunkundi/crossdesk/issues) · [Desktop diagnostic logs](docs/USER_GUIDE.md#feedback)
 
 <a id="sponsor"></a>
 

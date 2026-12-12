@@ -705,6 +705,9 @@ bool VerifyMainWindowGeometry() {
 // callbacks directly: overlapping surfaces must not swallow these actions.
 bool VerifyWorkbenchActions() {
   auto window = crossdesk::ui::MainWindow::create();
+  // English (1): the click coordinates below assume a left-to-right layout;
+  // the default language 0 is Persian, which mirrors the UI.
+  window->global<crossdesk::ui::GalleryStrings>().set_language(1);
   const float width = window->get_minimum_window_width();
   window->window().set_size(
       slint::LogicalSize(slint::Size<float>{width, window->get_minimum_window_height()}));

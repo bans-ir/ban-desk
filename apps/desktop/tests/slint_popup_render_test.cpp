@@ -21,7 +21,9 @@ auto CreateMainWindow() {
   auto main = crossdesk::ui::MainWindow::create();
   // Text and language options now come from the application. Load them before
   // measuring or clicking layouts whose geometry depends on their labels.
-  crossdesk::ui_localization::ApplyMainWindowStrings(main, 0);
+  // English (1): the click coordinates below assume a left-to-right layout;
+  // Persian (0) mirrors the UI.
+  crossdesk::ui_localization::ApplyMainWindowStrings(main, 1);
   main->set_language_index(0);
   return main;
 }
@@ -375,6 +377,8 @@ bool VerifyUpdateRecovery(RenderTestPlatform& platform) {
 
 bool VerifyServerPanel(RenderTestPlatform& platform) {
   auto panel = crossdesk::ui::ServerWindow::create();
+  // English (1): the click coordinates below assume a left-to-right layout.
+  panel->global<crossdesk::ui::GalleryStrings>().set_language(1);
   auto& screen = *platform.adapter;
   panel->set_controllers(std::make_shared<slint::VectorModel<crossdesk::ui::ControllerEntry>>(
       std::vector<crossdesk::ui::ControllerEntry>{{"1", "First"}, {"2", "Second"}}));

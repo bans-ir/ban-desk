@@ -26,17 +26,19 @@ std::optional<bool> Boolean(const std::string& value) {
   return std::nullopt;
 }
 const char* OnOff(bool value) { return value ? "on" : "off"; }
-const char* languages[] = {"zh-CN", "en-US", "ru-RU", "zh-Hant", "ja", "ko", "de", "fr", "es", "pt-BR", "system", "tr", "he", "fa"};
+const char* languages[] = {"fa", "en-US"};
 constexpr const char* codecs[] = {"h264", "h265", "av1"};
 static_assert(std::size(codecs) == ConfigCenter::kVideoEncodeFormats.size());
 const char* turn_modes[] = {"off", "auto", "udp", "tcp", "relay"};
 }  // namespace
 
 std::vector<ConsoleSetting> GetConsoleSettings(const ConfigCenter& config) {
-  const auto language = ConfigCenter::LanguageSettingValue(config.GetLanguage());
+  const auto language = config.GetLanguage();
   const auto turn = std::clamp(static_cast<int>(config.GetTurnMode()), 0, static_cast<int>(MiniRtcTurnForceUdpTcp));
   return {
-      {"language", "console_setting_language", languages[language], "system / zh-CN / en-US / ru-RU / zh-Hant / ja / ko / de / fr / es / pt-BR / tr / he"},
+      {"language", "console_setting_language",
+       language == ConfigCenter::LANGUAGE::SYSTEM ? "system" : languages[static_cast<int>(language)],
+       "system / fa / en-US"},
       {"codec", "console_setting_codec", codecs[config.GetVideoEncodeFormatIndex()], "h264 / h265 / av1"},
       {"turn", "console_setting_turn", turn_modes[turn], "off / auto / udp / tcp / relay"},
       {"self_hosted", "console_setting_self_hosted", OnOff(config.IsSelfHosted()), "on / off"},
@@ -73,20 +75,11 @@ SettingResult ApplyConsoleSetting(ConfigCenter& config, const std::string& key,
   std::string canonical = input;
   std::function<int()> save;
   if (key == "language") {
-    // iw הוא הקוד הישן לעברית, ועדיין מופיע בחלק מהמערכות.
-    int language = value == "zh" ? 0 : value == "en" ? 1 : value == "ru" ? 2
-                 : value == "iw" || value == "he-il" ? 12
-                 : value == "fa-ir" || value == "per" ? 13 : -1;
-    if (language < 0) {
-      for (int i = 0; i < static_cast<int>(std::size(languages)); ++i) {
-        if (value == Lower(languages[i]) || value == std::to_string(i)) {
-          language = i;
-          break;
-        }
-      }
-    }
+    const int language = value == "fa" || value == "fa-ir" || value == "per" || value == "0" ? 0
+                       : value == "en" || value == "en-us" || value == "1" ? 1
+                       : value == "system" || value == "10" ? ConfigCenter::kSystemLanguageSetting : -1;
     if (language < 0) return result;
-    canonical = languages[language];
+    canonical = language == ConfigCenter::kSystemLanguageSetting ? "system" : languages[language];
     save = [&config, language] { return config.SetLanguage(ConfigCenter::LanguageFromSetting(language)); };
   } else if (key == "codec") {
     canonical = value == "h264/h265" ? "h265" : value;

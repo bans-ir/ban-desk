@@ -1,280 +1,274 @@
-# CrossDesk 使用指南
+# CrossDesk user guide
 
-[返回项目首页](../README_ZH.md) · [English](USER_GUIDE_EN.md)
+[Project overview](../README.md) · [中文](USER_GUIDE.md)
 
-首次使用请先查看 [下载与安装](../README_ZH.md#download)。本文按安装、连接和日常操作介绍客户端；部分新功能可能尚未包含在已发布安装包中，请同时查看对应版本说明。
+Start with [download and installation](../README.md#download). This guide covers connections and everyday controls. Some new features may not be included in released packages; check the notes for your version.
 
-[安装与权限](#installation) · [快速连接](#quick-start) · [IP 直连](#lan-direct) · [可信设备](#trusted-devices) · [桌面墙](#deskhub) · [会话操作](#session) · [设置与更新](#settings) · [移动端触控](#mobile-input) · [iOS](#ios) · [Android](#android) · [鸿蒙](#harmonyos) · [Windows 无人值守](#windows-service) · [自托管](#self-hosting)
+[Installation and permissions](#installation) · [Quick start](#quick-start) · [Direct IP](#lan-direct) · [Trusted devices](#trusted-devices) · [DeskHub](#deskhub) · [Session controls](#session) · [Settings and updates](#settings) · [Mobile touch controls](#mobile-input) · [iOS](#ios) · [Android](#android) · [HarmonyOS](#harmonyos) · [Windows unattended access](#windows-service) · [Self-hosting](#self-hosting)
 
 <a id="installation"></a>
 
-## 安装补充与系统权限
+## Installation details and permissions
 
-Windows 安装版会同时准备 Amyuni 虚拟显示驱动和标准版 VB-CABLE，已有驱动会直接复用。虚拟显示器只在无屏连接或隐私模式需要时接入。便携版在首次使用相应功能时准备驱动。
+Windows Setup prepares the Amyuni virtual display driver and standard VB-CABLE, reusing drivers already on the host. CrossDesk attaches a virtual monitor when a headless session or privacy mode needs one. The portable edition prepares the drivers on first use.
 
-Linux 每个架构提供两个可独立安装的包，**选择其中一个**：
+Linux provides two standalone packages per architecture. **Choose one**:
 
-| 安装包 | 适用场景 |
+| Package | Intended use |
 | --- | --- |
-| `crossdesk-linux-<arch>-<version>.deb`（推荐） | 已有桌面的电脑；不会额外安装 Xfce 或 Xvfb |
-| `crossdesk-virtual-desktop-xfce-linux-<arch>-<version>.deb` | 需要创建独立桌面的服务器；APT 会额外安装 **Xfce、Xvfb 和 D-Bus 会话工具** |
+| `crossdesk-linux-<arch>-<version>.deb` (recommended) | Computers with an existing desktop; does not install Xfce or Xvfb |
+| `crossdesk-virtual-desktop-xfce-linux-<arch>-<version>.deb` | Servers needing an independent desktop; APT additionally installs **Xfce, Xvfb and D-Bus session tools** |
 
-普通版安装示例（将文件名替换为实际下载名称，arm64 选择对应架构）：
+To install the standard package, replace the example filename with your download (use arm64 for that architecture):
 
 ```bash
 sudo apt install "./crossdesk-linux-amd64-<version>.deb"
 ```
 
-如需虚拟桌面版，改为安装：
+For the virtual desktop package, install this file instead:
 
 ```bash
 sudo apt install "./crossdesk-virtual-desktop-xfce-linux-amd64-<version>.deb"
 ```
 
-两个包包含相同的完整程序，互相替换并保留用户配置；普通版自行补齐依赖后也能创建虚拟桌面。安装虚拟桌面版不会自动启动会话或切换默认桌面，启动方法见 [Linux 无头运行](HEADLESS.md)。应用更新的下载按钮会选择已安装的包类型。已有版本升级后不会自动删除先前安装的 Xfce。
+Both contain the same complete application, replace each other and preserve user settings. The standard package can also create virtual desktops after you install the optional dependencies. Installing the virtual desktop package does not start a session or change the default desktop; see [Linux headless operation](HEADLESS.md) to start one. The app's update download button selects the installed package type. Upgrading an existing installation does not automatically remove previously installed Xfce components.
 
-**Linux NVIDIA 硬件加速：** amd64 预编译包的 NVIDIA 编解码路径需要兼容的显卡、驱动及其运行库（`libcuda.so.1`、`libnvidia-encode.so.1`、`libnvcuvid.so.1`），不需要安装完整的 `nvidia-cuda-toolkit` 开发工具链。请通过发行版或显卡厂商提供的方式安装匹配的驱动运行库；具体包名随发行版和驱动版本而异。新版安装包不再推荐安装 CUDA Toolkit，但不会自动移除此前已安装的组件。
+**NVIDIA hardware acceleration on Linux:** the NVIDIA codec paths in the prebuilt amd64 packages require compatible hardware, drivers and their runtime libraries (`libcuda.so.1`, `libnvidia-encode.so.1` and `libnvcuvid.so.1`), not the full `nvidia-cuda-toolkit` development toolchain. Install matching driver runtimes through your distribution or GPU vendor; package names vary by distribution and driver version. New packages no longer recommend CUDA Toolkit, but do not automatically remove previously installed components.
 
-**macOS 首次运行：** 按应用提示，在“系统设置 → 隐私与安全性”中授予 CrossDesk **屏幕录制**（新系统可能显示为“屏幕与系统音频录制”）及 **辅助功能**权限，再按系统提示重新打开应用。前者用于捕获桌面，后者用于远程键鼠输入。
+**First launch on macOS:** follow the app prompts to grant **Screen Recording** (called **Screen & System Audio Recording** on newer systems) and **Accessibility** under **System Settings → Privacy & Security**. Reopen the app if prompted. These permissions allow desktop capture and remote keyboard/mouse input respectively.
 
-要在 CrossDesk 内查看授权状态，打开 **设置 → 常规 → 隐私保护 → 管理系统权限**。升级后仍然黑屏或无法操作键鼠时，见 [macOS 权限修复](FAQ.md#macos-有连接但黑屏或无法操作键鼠)。
+To check permission status in CrossDesk, open **Settings → General → Privacy → Manage system permissions**. If the screen stays black or remote input stops working after an upgrade, see [macOS permission repair](FAQ.md#repair-macos-permissions).
 
-你也可以在这个弹窗查看内置虚拟麦克风的安装状态。[查看麦克风设置步骤](#macos-virtual-microphone)
+The same dialog shows whether the built-in virtual microphone is installed on the host Mac. [Set up the microphone on macOS](#macos-virtual-microphone)
 
 <a id="quick-start"></a>
 
-## 快速连接
+## Quick start
 
-### 通过设备 ID 从另一台电脑连接
+### Connect from another computer by device ID
 
-1. **准备被控电脑。** 安装并运行 CrossDesk，切换至 ID 连接模式，等待底部显示“已连接服务器”。在左侧“本桌面”查看 **本机 ID** 和 **密码**，提供给控制端。
-2. **输入对端 ID。** 在控制端右侧“远程桌面 → 对端 ID”输入被控电脑的 **9 位 ID**，点击 **连接**。
-3. **完成密码验证。** 按弹窗输入被控电脑当前的连接密码，确认后等待远程画面出现。需要保存密码时勾选“记住密码”。
-4. **查看近期连接。** 标题旁可切换 **主控记录** 和 **被控记录**。默认打开主控记录，可重连、修改别名、管理分组或删除设备。切到被控记录可查看成功连接过本机的主控端标识和最近连接时间，IP 直连显示来源 IP。同一来源再次连接会更新这张卡片，可通过“…”菜单修改别名或删除记录。
+1. **Prepare the host.** Install and run CrossDesk on the computer to control and select ID mode. Wait for the bottom status bar to show that the server is connected. Share the **Local ID** and **Password** shown under **Local Desktop** with the controller.
+2. **Enter the remote ID.** On the controlling computer, enter the host's **9-digit ID** in **Remote Desktop → Remote ID**, then click **Connect**.
+3. **Verify the password.** Enter the host's current connection password when prompted and confirm. Select **Remember password** if you want to save it.
+4. **View recent connections.** Use the buttons beside **Recent Connections** to switch between outgoing and incoming connections. The outgoing list opens by default and lets you reconnect, rename devices, edit groups, or remove records. The incoming list shows who connected to this computer and when. Each card shows the controller’s ID or, for direct IP connections, the source IP address. A new connection from the same source updates its card. Use **…** to rename or delete the record.
 
-桌面控制端把记住的连接密码保存在当前系统用户的凭据库中。升级后，打开对应服务器的近期连接时，CrossDesk 会逐台迁移旧缓存中的密码。写入并回读校验成功后才清除旧密文。凭据库暂时不可用时会保留旧记录，下次加载时重试。迁移后回退到旧版本，可能需要重新输入连接密码。锁屏密码仍需在解锁弹窗中单独选择保存。
+The eye button shows or hides the local password, the refresh button generates a new random password, and the pencil button lets you edit it. Passwords use **6 ASCII letters or digits**. Stay connected to the server when editing or refreshing a password. Wait for the change to succeed and the client to reconnect, then copy the current password. Controllers that saved the old password must enter it again.
 
-在 macOS 上，首次打开主窗口时，CrossDesk 会为当前用户准备一个共享钥匙串项目 `CrossDesk Saved Passwords`。如果 macOS 请求访问，选择“始终允许”，之后保存连接密码、锁屏密码或添加设备都可复用这次授权。仅在菜单栏运行时会等到主窗口打开。签名身份变化后，系统可能再次要求授权。
+The desktop controller saves remembered connection passwords in the current user’s system credential store. After an upgrade, opening a server’s recent connections migrates its saved passwords one device at a time. CrossDesk removes the old ciphertext after reading back and verifying the stored password. If the store is unavailable, it keeps the old record and retries when history is loaded again. An older client may ask for the password again after a downgrade. Saving a lock-screen password requires a separate choice in the unlock dialog.
 
-旧正式版缓存中的连接密码会直接迁入共享项目。使用过逐设备钥匙串开发版的用户，首次打开主窗口时会自动迁移当前服务器中可读取的旧连接密码。受独立权限保护的旧项目会保留到手动连接该设备时，再由 macOS 请求访问。
+On macOS, CrossDesk prepares a shared Keychain item named `CrossDesk Saved Passwords` the first time you open the main window. If macOS requests access, choose **Always Allow** to reuse that approval when saving connection or lock-screen passwords and adding devices. When CrossDesk starts in the menu bar, it waits until you open the main window. A change in the app’s signing identity can prompt macOS to request access again.
 
-在**主控记录 → 设备卡片「…」**中选择**修改连接密码**或**修改锁屏密码**，输入新密码并保存。这里更新控制端记住的密码。远端系统账号尚未绑定时，首次连接到锁屏界面需确认使用已填写的密码；勾选**下次直接登录**后，验证成功即可绑定该账号。
+Connection passwords cached by older releases migrate directly into the shared item. If you used a development build with per-device Keychain items, CrossDesk also migrates readable connection passwords for the current server on first opening the window. It keeps individually protected items until you manually connect to that device, when macOS can request access.
 
-本机固定密码旁的眼睛按钮用于显示 / 隐藏密码，刷新按钮用于生成新的随机密码，铅笔按钮用于手动修改。固定密码为 **6 位数字或英文字母**。修改或刷新时需保持连接服务器；等待修改成功、客户端重新连接后，再复制当前密码。已保存旧密码的控制端需重新输入。
-
-**临时密码。** 在被控桌面的「本桌面」卡片展开「固定密码」，选择「临时密码」。在「有效期」下拉框中选择 5 分钟、10 分钟（默认）、30 分钟、1 小时、1 天或 7 天。在「可连接次数」下拉框中选择不限次数（默认）、1、3、5、10，或选择「自定义次数」并输入 1–9999 的整数。每次准许新连接后扣一次，密码错误不扣次。点击「生成」后，「复制邀请」会一起复制当前模式的设备 ID 或直连地址和临时密码。对方在桌面端原有的连接密码框输入即可，带或不带中间的短横线均可。
-
-被控端可查看剩余时间和剩余次数，或点击「撤销」提前结束邀请。密码到期、次数用完或撤销后，已经建立的会话仍可继续。临时密码用于本次邀请，控制端保留原先记住的固定密码。ID 模式需要支持临时密码的信令服务，IP 直连由被控桌面本机签发和校验，关闭被控端或停用直连也会结束邀请。
+To update a password remembered on the controller, open **…** on the device’s outgoing recent connection card and choose **Edit connection password** or **Edit lock-screen password**. If the remote system account is not yet linked, confirm the password on the next locked connection. Select **Sign in automatically next time** to link the account after a successful unlock.
 
 <a id="lan-direct"></a>
 
-### 通过局域网 IP 直连
+### Connect directly over LAN
 
-Windows、macOS、Linux 普通桌面客户端可以发起或接受 IP 直连。Android、iOS 和鸿蒙手机或平板可以发起连接。控制端和电脑的 IPv4 或 IPv6 地址需要互相可达，连接可在无外网时建立。
+The regular Windows, macOS, and Linux desktop clients can initiate and accept direct IP sessions. Android, iOS, and HarmonyOS phones and tablets can initiate them. The controller and desktop host need mutually reachable IPv4 or IPv6 addresses. A signaling server connection is optional.
 
-**手机或平板连接电脑。** 在电脑端开启 IP 直连并复制显示的地址。在移动端首页的 **设备 ID、IP 或域名** 中粘贴地址，点击 **连接**，输入电脑的 **IP 直连密码**。iOS 首次提示访问本地网络时请选择允许。
+**From a phone or tablet.** Enable direct IP on the computer and copy its displayed address. Paste it into **Device ID, IP or hostname** on the mobile home screen, tap **Connect**, and enter the computer’s **Direct IP password**. On iOS, allow Local Network access when prompted.
 
-1. **选择连接模式。** 在 **设置 → 常规 → 网络连接** 中选择 **仅 IP 直连** 或 **ID/IP 双模式** 并保存。双模式下可用主窗口左上角按钮切换到 IP 直连。
-2. **获取对方地址。** 被控端在“本机 IP / 端口”查看地址，复制按钮会复制完整的 `IP:端口`。有多个地址时，选择控制端能够访问的地址。
-3. **连接并验证。** 控制端在“远端 IP 或域名”输入例如 `192.168.1.20:52888` 或 `[2001:db8::20]:52888`，点击“连接”，再输入被控端此模式下的固定密码或临时密码。省略端口时使用 **52888**。也可输入 `home.example.net` 或 `home.example.net:55001`。仅有 AAAA 记录的公网 IPv6 DDNS 名称可以直接输入，公网防火墙需放行协商 TCP 端口和实际使用的 UDP 路径。在同一局域网中，可输入被控端发布的名称，例如 `mini.local`。Windows 和 Linux 桌面控制端支持通过局域网组播查找此类名称。
-4. **保存与重连。** 密码弹窗可勾选“记住密码”。桌面端近期连接按 ID / IP 模式分别显示；不勾选也会保存设备记录，下次连接需重新输入密码。可从卡片重连、修改别名或删除记录。
+1. **Choose a connection mode.** In **Settings → General → Network**, select **IP direct only** or **ID and direct IP**. In dual mode, use the top-left button to open the Direct IP view.
+2. **Get the host address.** Read **Local IP / Port** on the host. The copy button copies the full `IP:port`. If several addresses are available, choose one reachable from the controller.
+3. **Connect and verify.** Enter an address such as `192.168.1.20:52888` or `[2001:db8::20]:52888` under **Remote IP or hostname**, click **Connect**, and enter the host's six-character password for this mode. Omitting the port uses **52888**. You can also enter a hostname such as `home.example.net` or `home.example.net:55001`. An IPv6-only DDNS name needs an AAAA record and reachable TCP negotiation and UDP media paths. On the same LAN, enter a name advertised by the host, such as `mini.local`. Windows and Linux desktop controllers can also look up these names using multicast DNS.
+4. **Save and reconnect.** Select **Remember password** in the password dialog if needed. Desktop clients show separate recent connections for ID and IP modes. Device records are kept even without a saved password; you will be prompted next time. Cards let you reconnect, rename devices, or remove records.
 
-使用域名时，近期记录保留域名和端口。保存密码时也保存被控端 TLS 公钥指纹。域名解析到新 IP 后沿用同一记录，遇到公钥变化时先核对指纹，再手输密码。可在被控端直连配置目录中使用 `openssl x509 -in certificate.pem -noout -pubkey | openssl pkey -pubin -outform DER | openssl dgst -sha256` 核对指纹。
+For hostname connections, recent entries retain the hostname and port and bind a saved password to the host’s TLS public key. If the address changes, reconnect through the same entry. If the key changes, verify the fingerprints before entering the password again. On the host, run `openssl x509 -in certificate.pem -noout -pubkey | openssl pkey -pubin -outform DER | openssl dgst -sha256` in the direct connection configuration directory to verify the fingerprint.
 
 <p align="center">
-  <img src="images/desktop-lan-password-zh.png" width="720" alt="IP 直连密码弹窗与记住密码选项，背景为演示局域网设备" />
+  <img src="images/desktop-lan-password-en.png" width="720" alt="Direct IP password dialog with Remember password and demonstration LAN devices in the background" />
 </p>
 
-**地址和端口：** 点击“切换 IP”选择展示与分享的地址，点击“修改端口”编辑该 IP 的端口。默认所有接口共用一个端口；关闭“监听所有 IP 接口”后，程序同时监听可用物理网卡上的 IPv4 和 IPv6，每个 IP 单独保存端口。切换展示地址不会停用其他地址。首次为某个 IP 分配端口时优先使用 **52888**，被占用时自动分配并保存可用端口。已有配置的端口发生冲突时会提示，需手动修改。端口范围为 **1–65535**，修改失败会保留原设置；连接方需要使用界面显示的实际端口。局域网防火墙需允许 CrossDesk 的 TCP 协商连接和 UDP 远控流量。
+**Addresses and ports:** use **Switch IP** to choose the displayed address and **Edit port** to change its port. By default all interfaces share one port. When **Listen on all IP interfaces** is disabled, the app listens on available physical-interface IPv4 and IPv6 addresses simultaneously and saves a separate port for each IP. Selecting a displayed address keeps the others listening. The first port assignment for an IP tries **52888**; if busy, it allocates and saves an available port. A conflict on an already saved port is reported and requires a manual change. Valid ports are **1–65535**; failed changes preserve the previous settings. Connect using the actual port displayed on the host. The LAN firewall must allow CrossDesk's TCP negotiation connection and UDP remote-control traffic.
 
-**Docker bridge 中的被控桌面。** 在被控端容器中设置 `MINIRTC_DIRECT_UDP_PORT_RANGE=47570-47601`，并以该环境启动 CrossDesk。假设界面显示 TCP 端口 `52888`，对应的 Docker 发布参数为 `-p 21118:52888/tcp -p 47570-47601:47570-47601/udp`。控制端连接 `宿主机IP:21118`。防火墙应允许控制端访问这些端口，两端均需使用包含 Docker 地址转换支持的版本。
+**Hosting a desktop in Docker bridge mode.** Start CrossDesk in the container with `MINIRTC_DIRECT_UDP_PORT_RANGE=47570-47601`. If the desktop shows TCP port `52888`, publish `-p 21118:52888/tcp -p 47570-47601:47570-47601/udp` and connect to `HOST_IP:21118`. Allow the controller through the firewall on those ports and use builds with Docker address translation support on both ends.
 
-UDP 范围包含两个端点，容器内外的 UDP 端口号须一一相同。也可填写单个端口，重连时需等上一会话释放该端口。并发连接或快速重连时请预留多个 UDP 端口。未设置时由系统动态分配，配置无效或端口用尽时，本次入站 IP 直连失败。
+The UDP range includes both endpoints. Publish each UDP port under the same number on the host. A single port is also valid and can be reused once the previous session releases it. Reserve multiple UDP ports for concurrent sessions or rapid reconnects. With the variable unset, the OS assigns ports dynamically. An invalid setting or an exhausted range causes the incoming direct session to fail.
 
-**所有接口监听：** 默认开启，可通过有线、Wi-Fi、VPN 或虚拟网卡的地址访问，共用一个端口。修改任一地址的端口会同时修改共享端口；关闭该选项后恢复各物理网卡 IP 的独立端口。修改后需保存。请分享界面中的实际地址，不要输入 `0.0.0.0` 或 `::`。VPN 两端仍需允许 TCP 和 UDP 互通；不支持连接本机回环地址，也不自动穿透公网路由器。
+**Listen on all interfaces:** enabled by default, this shares one port across Ethernet, Wi-Fi, VPN, and virtual interfaces. Editing any displayed address’s port changes the shared port. Turning it off restores separate physical-interface ports. Save to apply changes. Use the actual displayed address, not `0.0.0.0` or `::`. Both VPN ends must allow TCP and UDP; loopback remote control and automatic public NAT traversal are not supported.
 
-**IPv6 地址：** 不带端口时可输入 `2001:db8::20`，指定端口用 `[2001:db8::20]:52888`。链路本地地址还需要控制端网卡的作用域，例如 `[fe80::1234%14]:52888` 或系统支持的 `%en0`。从被控端复制的作用域编号可能不同，连接时需换成控制端用于访问该网络的网卡编号或名称。
+**IPv6 addresses:** use `2001:db8::20` with the default port, or `[2001:db8::20]:52888` with an explicit port. Link-local addresses need the controller’s interface zone, for example `[fe80::1234%14]:52888` or a supported name such as `%en0`. Replace a copied host zone with the controller’s interface index or name for that network.
 
-**密码：** IP 直连使用独立的 **6 位英文字母或数字密码，区分大小写**。没有设置时自动生成，眼睛、刷新和铅笔按钮分别用于显示 / 隐藏、随机生成和自定义；修改成功后即时生效，无需重启或连接服务器。已保存旧密码的控制端需要重新输入。
+**Passwords:** direct IP has its own **six-character, case-sensitive ASCII letter/digit password**. A missing password is generated automatically. Use the eye, refresh, and pencil buttons to show/hide, randomly generate, or customize it. A successful change applies immediately without restarting or connecting to a server. Controllers that saved the old password must enter the new one.
 
-**仅 ID 连接** 会断开 IP 会话并释放监听端口。切回 **ID/IP 双模式** 会沿用原有直连密码和端口。双模式下，主窗口左上角按钮用于切换连接入口。
+**ID connections only** closes IP sessions and releases their listening ports. Switching back to **ID and direct IP** restores the saved IP password and ports. In dual mode the top-left button selects the connection view.
 
-**仅 IP 直连** 会断开已有的 ID 会话并停止官方和自建服务器的 ID 信令。IP 会话继续使用直连密码和已配置的可信设备规则。选择其他模式可恢复 ID 连接。
+**IP direct only** closes active ID sessions and stops public and self-hosted ID signaling. IP sessions keep using the direct password and the configured trusted-device policy. Choose another mode to resume ID access.
 
-- **Windows** 上的纯内网电脑可在安装版中选择 **仅 IP 直连**，勾选 **开机自启** 并保存。重启后，可用局域网地址、端口和直连密码连接 Windows 登录界面。已有常驻宿主时，切换后等主窗口确认模式已生效。
-- **Linux：** 图形桌面的异常退出守护进程重启同一配置，设置仍生效。以终端无头模式运行同一启用配置时会退出而不是回退到 ID；使用独立用户或不同 XDG 目录的配置不受影响。
-- **此设置不是网络防火墙。** ID 密码变更、设备在线查询和公告依赖信令，在此模式下不可用；IP 密码和可信设备认证在本机处理。独立的应用版本检查及打开网页等操作仍可联网。
+- On **Windows**, to reach an offline PC before sign-in, select **IP direct only**, enable **Auto Start** in the installed Release client and save. Use the host’s LAN address, port and direct IP password. The persistent host accepts connections before the desktop client starts. Wait for the main window to confirm the mode when changing an existing host.
+- **Linux:** The graphical desktop watchdog restarts the same profile and preserves the setting. Linux headless mode exits with that profile rather than falling back to ID. A different user or separate XDG profile has its own settings.
+- **This is not a network firewall.** ID password changes, device presence, and announcements require signaling and are unavailable in IP-only mode. IP passwords and trusted-device authentication still work locally. Independent app update checks and links can still use the network.
 
-### 从浏览器连接
+### Connect from a browser
 
-1. 保持被控电脑上的 CrossDesk 运行，并确认已连接服务器。
-2. 打开 [Web 客户端](https://web.crossdesk.cn/)，输入 **远程设备 ID** 和 **密码**，点击“连接”。
-3. 连接后使用页面提供的显示器、鼠标模式和键盘控件操作远端；手机和平板也可通过浏览器访问。
+1. Keep CrossDesk running and connected to the server on the host computer.
+2. Open the [Web Client](https://web.crossdesk.cn/), enter the **Remote Device ID** and **Password**, and click **Connect**.
+3. Use the page's display, mouse-mode, and keyboard controls during the session. Phone and tablet browsers can also connect.
 
-如果使用自建服务器，需要让控制端与被控端接入同一服务；Web 部署配置见 [CrossDesk Web Client](https://github.com/kunkundi/crossdesk-web-client)。
+For self-hosting, connect both sides to the same service. Browser deployment is documented in [CrossDesk Web Client](https://github.com/kunkundi/crossdesk-web-client).
 
 <p align="center">
-  <img src="images/web-client.png" width="800" alt="Web 客户端连接首页" />
+  <img src="images/web-client.png" width="800" alt="Web client connection page (Chinese)" />
 </p>
 
 <a id="deskhub"></a>
 
-## 桌面墙：集中查看与操控多台设备
+## DeskHub: view and control multiple devices
 
-点击主窗口左上角 **桌面墙**，打开独立窗口；连接窗口仍可用于普通远程连接和全局设置。桌面墙会保存设备成员、分组、排序与窗口布局，重启后需要手动连接设备。
+Click **DeskHub** at the top left of the main window to open a separate window. The connection window remains available for ordinary remote sessions and global settings. DeskHub saves its device membership, groups, order, and window layout; connections must be started manually after relaunching.
 
-1. **添加设备。** 点击 **添加 → 通过设备 ID 添加**，填写 ID、密码及可选分组，点击“添加并连接”；只有勾选“记住密码”才保存凭据。使用 IP 直连时，选择 **添加 → 通过 IP 添加**，在同一弹窗填写 IP 地址或域名（可指定端口）、被控端的 6 位 IP 直连密码及可选分组，点击“添加并连接”。也可选择 **从近期连接添加**，多选已有记录并导入；导入后用“选择 → 连接”发起连接。
-2. **查看与整理。** 从“全部设备”切换到指定分组；拖动网格分隔线统一调整画面大小，拖动设备到另一台设备上交换位置。精简模式隐藏名称和管理工具栏，全屏用于扩大查看区域；翻页保留连接。
-3. **放大与操控。** 点击设备画面进入只读放大视图，上方缩略图可切换设备，拖动中间分隔条可调整上下区域。点击 **接管操控** 后才发送键鼠；点击“释放操控”或按 **Ctrl / ⌘ + Shift + Esc** 释放。切换设备或窗口失焦也会释放操控。
-4. **批量操作。** 点击 **选择**，勾选设备或“全选”，执行连接、断开，或从“更多”中静音 / 取消静音、分发文件。“全选”覆盖当前分组的全部分页；切换分组会清空选择。
+1. **Add devices.** Choose **Add → Add by device ID**, enter an ID, password, and optional group, then click **Add and connect**. Credentials are saved only when you select **Remember password**. For a direct connection, choose **Add → Add by IP**, enter an IP address or hostname with an optional port, and use the remote computer’s direct IP password. Alternatively, choose **Add from recent** and import multiple records; use **Select → Connect** to connect after importing.
+2. **Arrange the view.** Switch from **All devices** to a group, drag grid dividers to resize all previews, or drag a device onto another to swap positions. **Compact** hides device names and management controls; fullscreen provides more viewing space. Changing pages keeps connections open.
+3. **Enlarge and control.** Click a preview to open a read-only enlarged view. Switch devices with the thumbnails above it, and drag the divider to resize the two areas. Click **Control** to send keyboard and mouse input. Click **Release** or press **Ctrl / ⌘ + Shift + Esc** to release; switching devices or losing window focus also releases control.
+4. **Apply batch actions.** Click **Select**, choose devices or **Select all**, and connect, disconnect with **Close**, or use **More** to mute / unmute or send a file. **Select all** includes every page in the current group; switching groups clears the selection.
 
 <p align="center">
-  <img src="images/desktop-deskhub-focus-zh.png" width="960" alt="桌面墙放大视图：上方设备缩略图、下方主画面，以及只读预览、开启群控和接管操控入口；画面为演示" />
+  <img src="images/desktop-deskhub-focus-en.png" width="960" alt="DeskHub enlarged view with thumbnails above the main preview and View only status, Group control, and Control buttons; screens are illustrative" />
 </p>
 
-**群控：** 在放大视图点击“开启群控”，将当前设备的键鼠操作同步到 **所有已连接设备**，包含其他分组、分页及未显示在墙内的连接；范围不受批量勾选限制。各设备接收相同坐标与按键，屏幕尺寸不同时不会另做比例适配。释放操控会同时结束群控。
+**Group control:** click **Group control** in the enlarged view to mirror input from the current device to **all connected devices**, including other groups, pages, and connections not displayed in the wall. The scope is independent of the batch selection. Devices receive the same coordinates and keys without additional scaling for different screen sizes. Releasing control also ends group control.
 
-桌面墙连接默认静音，需要声音时通过“选择 → 更多 → 取消静音”开启。底部 **网络状态** 可查看所有已连接设备的直连 / 中继、加密状态、收发速率、视频延时、丢包率、分辨率与帧率。需要显示器切换、隐私屏等完整单会话工具时，可在主窗口“近期连接”中点击已连接设备，打开独立会话窗口。
+DeskHub connections are muted by default. Enable sound with **Select → More → Unmute**. The bottom **Network** button shows direct / relay mode, encryption, receive/send rates, video latency, packet loss, resolution, and frame rate for all connected devices. For the full single-session toolbar, including display switching and privacy screens, click a connected device under **Recent Connections** in the main window to open its separate session window.
 
-**关闭桌面墙会断开全部远程设备连接，并关闭共用连接的独立会话窗口；最小化不会断开。** 分组、分页和选择范围不会限制关闭时的断开范围。更多操作、预览策略与版本兼容性见 [桌面墙说明](deskhub.md)。
+**Closing DeskHub disconnects all remote devices and closes session windows sharing those connections; minimizing it keeps connections open.** The disconnect scope includes all groups and pages, regardless of selection. See the [DeskHub guide](deskhub.md) (Chinese) for further controls, preview behavior, and compatibility details.
 
 <a id="session"></a>
 
-## 会话中的常用操作
+## Session controls
 
-每个远程连接都有独立的控制窗口，可同时查看多个设备。首次连接设备时使用默认窗口尺寸。再次连接时会恢复该设备上次关闭前的普通窗口尺寸。切换窗口即可切换键鼠控制目标。关闭普通连接的窗口会断开该设备，其他连接继续运行。桌面墙仍在使用该设备时，关闭独立窗口会保留墙内预览。点击展开按钮可打开收起的控制栏。将鼠标悬停在图标上可查看提示。
+Each connection opens its own control window. The first connection uses the default window size. Reconnecting restores the last windowed size for that device. You can view multiple devices at once. Focus a window to direct keyboard and mouse input to that device. Closing a control window disconnects that device and leaves the other connections running. If DeskHub is using the device, its preview stays connected. Expand the control bar if it is collapsed, and hover over icons to see their tooltips.
 
-| 入口 | 用途 |
+| Control | Action |
 | --- | --- |
-| 标题栏的显示器标签 | 点击标签切换远端显示器。点击标签右侧的分离按钮，将该屏幕移到独立窗口。主窗口保留至少一个屏幕，关闭独立窗口可恢复标签。在独立窗口内点击、拖动、滚动和输入文字即可控制对应屏幕。会话开启仅观看模式时，所有窗口均仅供观看。 |
-| 仅观看 | 连接前可在“远程桌面”勾选 **仅观看**。也可点击近期连接卡片底部双段按钮左侧的播放三角，鼠标悬停时会提示 **仅观看**。右半边的箭头用于连接。会话从建立起就不会向远端发送键鼠输入。会话中可点击控制栏带眼睛的显示器图标切换模式。观看时可继续听声音、切换显示器和调整画质 |
-| Windows 快捷键 | 点击 Windows 图标展开菜单。`Ctrl+Alt+Del` 打开远端 Windows 安全界面，需要被控端启用锁屏控制服务。`Win+L` 锁定远端，`Win` 打开或收起远端开始菜单。在 Windows 控制端实体键盘上按 `Ctrl+Alt+Del` 会打开本机的安全界面。 |
-| 扬声器 | 播放声音 / 静音 |
-| 麦克风 | 将控制端的默认麦克风送入被控端应用，见[麦克风透传](#microphone-forwarding) |
-| 文件夹 | 打开双栏文件浏览窗口，浏览本机和远端目录，双向传输文件与文件夹 |
-| 游戏模式 | 点击手柄图标开启，把鼠标移入远端画面即可连续转动视角。在控制栏再次点击手柄可取消，游戏中按 **Esc** 或切换窗口即可退出。被控端支持相对鼠标时显示此选项 |
-| 画面设置 | 在当前会话中调整画面质量、采集帧率、受支持的远端分辨率与画面偏好 |
-| 网络状态 | 查看流量、丢包率、帧率、分辨率、直连 / 中继、加密状态，以及被控端编码器和控制端解码器 |
-| 隐私屏 | 开启或关闭被控电脑的隐私屏；悬停查看当前状态与可用操作 |
-| 全屏 | 在当前会话窗口切换全屏。macOS 按 `Globe+F`，Windows 按 `Ctrl+Alt+F`。仅查看时也可使用。Windows 远控时 Ctrl、Alt 照常透传，F 由本地处理。 |
-| 断开连接 | 结束当前远程会话 |
+| Display tabs in the title bar | Select a tab to switch monitors. Use its detach button to move that monitor to a separate window. At least one monitor stays in the main window. Close a detached window to return its tab. Click, drag, scroll or type in the detached window to control that monitor. View-only mode applies to all windows in the session. |
+| View only | Select **View only** in the Remote desktop panel before connecting, or click the left half of the split button at the bottom of a recent device card. Hover over the play icon to see **View only**. The arrow on the right connects to the device. The session starts with keyboard and mouse input disabled. Click the monitor with an eye in the session toolbar to switch modes. You can still listen to audio, switch monitors and adjust video quality. |
+| Windows shortcuts | Click the Windows icon to open the menu. Select `Ctrl+Alt+Del` to open the remote security screen (requires CrossDesk Service on the host), `Win+L` to lock the host, or `Win` to toggle its Start menu. Pressing `Ctrl+Alt+Del` on a Windows controller's physical keyboard opens its local security screen. |
+| Speaker | Play / mute remote audio |
+| Microphone | Send the controller's default microphone to a host application. See [Microphone forwarding](#microphone-forwarding). |
+| Folder | Open the dual-pane file browser and transfer files or folders between local and remote directories |
+| Game mode | Click the gamepad, then move the mouse into the remote picture to turn continuously. Click the gamepad again to cancel while the pointer is on the toolbar. During play, press **Esc** or switch windows to exit. Available when the host supports relative mouse input. |
+| Video settings | Adjust video quality, capture frame rate, supported remote display resolution, and video preference |
+| Network statistics | Inspect traffic, packet loss, frame rate, resolution, direct / relay mode, encryption status, the remote encoder, and the local decoder |
+| Privacy screen | Enable or disable the host's privacy screen; hover to see its status and available actions |
+| Fullscreen | Toggle the current session window with `Globe+F` on macOS or `Ctrl+Alt+F` on Windows, including in view-only mode. During Windows remote control, Ctrl and Alt are forwarded normally and F is handled locally. |
+| Disconnect | End the current remote session |
 
-**独立显示窗口全屏。** 在 Windows、macOS、Linux 和鸿蒙 PC 控制端，点击独立窗口显示屏标签旁的全屏按钮，可在该窗口所在的显示器上全屏观看。屏幕顶部中央的“退出全屏”会显示 3 秒，然后收成短横线。将鼠标移到短横线上稍作停留，再点击“退出全屏”即可恢复窗口。仅观看模式也可使用。
+**Physical keyboards and local shortcuts.** Click the remote picture and keep the session window in front. While capture is active, Windows, macOS with Accessibility permission, and HarmonyOS PCs with keyboard interception permission can intercept and forward standard F1–F12 keys, navigation keys, and shortcuts delivered to the app. If the top row on a Mac controls brightness or volume, hold Fn or Globe to send a standard function key. CrossDesk does not grab the keyboard on X11. On Wayland it receives only keys delivered to the window. Super and Alt+Tab may still act on the local Linux desktop.
 
-**实体键盘与本机快捷键。** 先点击远端画面并保持会话窗口在前台。Windows、已获辅助功能权限的 macOS，以及已获键盘拦截权限的鸿蒙 PC，可以在捕获启用时拦截并转发标准 `F1–F12`、导航键和系统交给应用的组合键。Mac 顶行处于亮度、音量等模式时，按住 `Fn` 或地球仪键再按对应键，才能发出标准功能键。Linux 的 X11 捕获不独占键盘，Wayland 只接收桌面交给窗口的事件，`Super`、`Alt+Tab` 等可能仍在本机生效。
+On macOS, fullscreen moves the session into its own Space. Swipe left or right with three fingers on the trackpad to switch between that Space and the desktop.
 
-macOS 会将全屏会话移到独立的空间。用触控板三指左右滑动可切回普通桌面，再滑回来继续会话。
+**Settings → General → Interface → Immersive fullscreen** is on by default. The local menu bar and Dock stay hidden and the session toolbar starts at the bottom. To switch monitors or open a separate display window, leave immersive fullscreen and use the display tabs in the title bar. To use Split View alongside a local app, turn off immersive fullscreen and save. If the session is already fullscreen, exit fullscreen first, then choose Split View from the green window button. The menu bar and Dock return to their usual behavior the next time the session enters fullscreen.
 
-**设置 → 常规 → 界面 → 沉浸式全屏** 默认开启。全屏远控时，本机菜单栏和 Dock 保持隐藏，会话控制栏默认位于底部。如需切换显示器或打开独立屏幕窗口，请先退出沉浸式全屏，再使用标题栏的显示器标签。如需与本机应用并排分屏，请关闭沉浸式开关并保存。已全屏的会话需先退出全屏，再通过绿色窗口按钮选择分屏。下次进入全屏时，菜单栏和 Dock 也会恢复系统原有行为。
+Turning on **View only** releases held keys and mouse buttons, stops microphone forwarding and pauses clipboard sync for this connection. Resume control to turn the microphone back on, start a file transfer or change the remote display resolution.
 
-开启仅观看时，当前会话会释放已按下的键和鼠标按钮、停止麦克风透传，并暂停剪贴板同步。恢复控制后可以重新开启麦克风、发起文件传输或更改远端分辨率。
+When a controller connects, the host shows **Controlled** and the number of connected devices to the left of the **☰** menu in the upper-right corner of the main window. Select **Controlled** to open a dropdown listing the controllers. From there you can send a file or disconnect a session. Click outside the dropdown or press Esc to close it.
 
-远程控制端连接时，被控电脑会在主窗口右上角的 **☰** 菜单左侧显示 **被控中** 和连接设备数。点击 **被控中** 可向下展开设备列表，选择控制端发送文件或断开连接。点击面板外或按 Esc 可收起列表。
+Desktop clients sync copied text and files in both directions by default. **Settings → General → Privacy → Clipboard sync** controls clipboard access for all connections on this computer. When it is on, use the session toolbar to turn sync on or off for the current device. CrossDesk remembers this choice when you reconnect. Turning sync off for a device revokes its outstanding file offers. Turn it back on to share the next copy without reconnecting. Configure the receiving directory under **Settings → General → File Save Path**. Closing the main window hides it and keeps the app running; use the system tray or menu-bar exit command to quit completely.
 
-桌面端默认双向同步文本和文件剪贴板。“设置 → 常规 → 隐私保护 → 剪贴板同步”是本机所有连接的总开关。总开关开启时，可在串流窗口的控制栏单独开启或关闭当前设备的同步，重连时会沿用该设备的选择。关闭某台设备的同步会撤销该设备待粘贴的文件。重新开启后，从下一次复制开始同步，无需重连。接收文件的位置可在“设置 → 常规 → 文件保存路径”调整。关闭主窗口会隐藏窗口并保持程序运行；需要完全退出时使用系统托盘或菜单栏中的退出入口。
+Windows, macOS, and Linux desktop clients support bidirectional file copy and paste when both ends use a version with on-demand pasting. Copy files in the system file manager and return to the current remote session to synchronize the file list only. The transfer starts when you paste on the other computer, using the context menu or `Ctrl+V` on Windows/Linux and `⌘V` in macOS Finder. A compact receiving progress card appears on the destination computer, and the original paste continues automatically after downloading; no second paste is needed. You can also copy remotely and paste locally without opening the transfer window.
 
-Windows、macOS 和 Linux 桌面端支持双向复制粘贴文件，两端均需使用支持按需粘贴的版本。在系统文件管理器中复制文件，切回当前远控窗口后，只同步文件清单；在另一端执行粘贴（右键菜单或快捷键：Windows/Linux 使用 `Ctrl+V`，macOS Finder 使用 `⌘V`）时才开始传输。接收端右下角显示本批文件的接收进度，完成后本次粘贴自动继续，无需再次粘贴。也可在远端复制文件后回到本机粘贴，无需打开文件传输窗口。
+Copy up to 128 regular files at a time; use the dual-pane transfer window for folders. Clipboard transfers copy files without deleting their sources. Cancel the whole batch from the receiving card. The card closes automatically after completion or cancellation; no sending progress window appears on the source. Keep both CrossDesk apps and the connection running until pasting finishes. Downloaded files are cached for repeated pastes and cleaned up when the clipboard is replaced, the session disconnects, or CrossDesk exits. A newer clipboard copy invalidates the old file list. Background sessions and DeskHub previews do not receive locally copied files.
 
-每次最多复制 128 个普通文件；文件夹请使用双栏文件传输。剪贴板传输按复制处理，不删除源文件，接收端可取消整批传输。进度提示在完成或取消后自动收起；发送端不弹出文件发送进度框。粘贴完成前请保持连接及两端 CrossDesk 运行。下载缓存随剪贴板替换、断开连接或退出清理；同一批文件再次粘贴可使用缓存。重新复制文本或文件会使旧清单失效，旧批次不会覆盖新的剪贴板。后台会话和桌面墙预览不会接收本机复制的文件。
+Linux receivers support both FUSE 2 and FUSE 3, using the installed runtime and mount helper for on-demand file reads. CrossDesk first tries FUSE 3 (`libfuse3.so.3` or `libfuse3.so.4`), then FUSE 2 (`libfuse.so.2`) if unavailable. The current user still needs access to `/dev/fuse` and permission to mount FUSE filesystems.
 
-Linux 接收端兼容 FUSE 2 和 FUSE 3，使用系统已有的运行库和挂载工具提供按需读取的文件。运行时先尝试 FUSE 3（`libfuse3.so.3` 或 `libfuse3.so.4`），不可用时尝试 FUSE 2（`libfuse.so.2`）。当前用户仍需能够访问 `/dev/fuse` 并挂载 FUSE 文件系统。
+The Debian package declares the alternative dependency `fuse3 (>= 3.2) | fuse (>= 2.9)`. APT installation and in-app upgrades accept either installed version without forcing a replacement; if neither is installed, the package manager installs FUSE 3 and its runtime. In-app upgrades retain the protection against automatic package removal. Unlike APT, `dpkg -i` does not download missing dependencies; use `sudo apt install ./package.deb` instead.
 
-Debian 安装包声明 `fuse3 (>= 3.2) | fuse (>= 2.9)` 二选一依赖。通过 APT 安装或应用内升级时，已有任一版本即可满足依赖，不强制替换另一版本；两者都没有时，由包管理器安装 FUSE 3 及其运行库。应用内升级保留禁止自动移除软件包的保护。直接使用 `dpkg -i` 不会下载缺失依赖，应使用 `sudo apt install ./安装包.deb`。
+If a manually deployed environment lacks FUSE, or container/system permissions prevent mounting, the receiver suggests checking the FUSE installation and mount permissions. The file transfer window, remote control, text clipboard, and copying files to other devices remain available.
 
-若手动部署的环境缺少 FUSE，或容器、系统权限阻止挂载，接收端会提示检查 FUSE 安装和挂载权限，并可继续使用文件传输窗口；远程控制、文本剪贴板和向其他设备复制文件不受此限制。
+On macOS, paste into a local folder in Finder; existing files are preserved by adding a numbered suffix to conflicting names.
 
-macOS 使用 Finder 粘贴到本地目录，同名文件会保留并另存为带编号的文件名。
+On Windows, the main window and remote control windows use separate taskbar groups, so you can switch to or minimize either window independently. Closing the main window leaves the remote control window and its connections running; reopen the main window from the system tray. The remote control button appears only while the session window is present; use the main window's button to pin the application.
 
-Windows 任务栏将主窗口与远程控制窗口分组显示，可分别切换和最小化。关闭主窗口后，远程控制窗口及其连接继续保留；需要主窗口时从系统托盘重新打开。远程控制窗口的任务栏图标仅在会话窗口存在时显示，固定应用请使用主窗口的图标。
+On Linux, the main and remote control windows use different application grouping IDs on X11, XWayland, and native Wayland. Taskbar presentation depends on the desktop environment and its grouping settings. Closing the main window keeps remote connections running; reopen it from the system tray. Use the main application's launcher for pinning.
 
-Linux 的主窗口与远程控制窗口使用不同的应用分组标识，支持 X11、XWayland 和原生 Wayland；实际任务栏显示方式由桌面环境及分组设置决定。关闭主窗口不影响远控连接，可从系统托盘重新打开主窗口。固定应用请使用主窗口的启动器。
+On macOS, CrossDesk keeps one application icon in the Dock. The main and remote control windows can be switched and minimized independently and do not automatically merge into native window tabs. Closing the main window keeps the Dock icon while another window is visible or minimized, and remote connections continue running. Once all windows are closed, the application remains in the menu bar, where you can reopen the main window.
 
-macOS 保留一个 CrossDesk Dock 应用图标，主窗口与远程控制窗口可独立切换和最小化，不会自动合并为系统窗口标签页。关闭主窗口后，只要还有可见或已最小化的窗口，Dock 图标就会保留，远控连接继续运行；所有窗口关闭后，应用保留在菜单栏中。可从菜单栏重新打开主窗口。
+For H.265, Windows can use Media Foundation. CUDA-enabled Windows and Linux x86-64 builds can use NVIDIA codecs. Macs use VideoToolbox. Linux arm64 builds use software H.264 and AV1 codecs.
 
-H.265 在 Windows 上可使用 Media Foundation 或启用 CUDA 的 NVIDIA 编解码器，在 macOS 上使用 VideoToolbox，在启用 CUDA 的 Linux x86-64 上使用 NVIDIA 编解码器。Linux arm64 构建支持 H.264 和 AV1 软件编解码。
+Network statistics show the platform and CrossDesk version for both the controller and the host. Capture Method shows how the host captures its screen, such as DXGI or ScreenCaptureKit. The host encoder and controller decoder show the codecs actually in use, including software fallback. These details can help diagnose video performance. “—” means the information is unavailable or the host version does not support reporting it.
 
-网络状态中的“控制端”和“被控端”分别显示平台和 CrossDesk 版本号。“采集方式”显示被控端当前使用的屏幕采集后端，例如 DXGI 或 ScreenCaptureKit。“被控端编码器”和“控制端解码器”显示当前实际使用的视频处理方式，可用于判断是否使用硬件加速。旧版设备不支持或尚未收到数据时显示“—”。反馈画面卡顿时，可附上这些信息。
-
-被控端使用 Windows 11 时，可在控制端打开会话工具栏的扬声器，收听应用声音，包括单独输出到 VB-CABLE 的应用。开启“仅在控制端播放音频”后，无需切换 Windows 默认输出。CrossDesk 会静音扬声器、耳机等播放设备，保留标准 VB-CABLE 供远端麦克风使用。如果系统无法启动跨设备采集，则只能收听默认输出。
+On a Windows 11 host, turn on the speaker in the session toolbar to hear apps, including those routed to VB-CABLE. With **Sound on controller only** enabled, you can keep your usual Windows default output. CrossDesk mutes speakers and headphones while keeping standard VB-CABLE available for remote microphone sharing. If Windows cannot start cross-device capture, you can hear only the default output.
 
 <a id="microphone-forwarding"></a>
 
-### 麦克风透传
+### Microphone forwarding
 
-麦克风透传可以把你的声音送进被控电脑上的会议、录音或浏览器应用。被控端需要使用支持此功能的 Windows、macOS 或 Linux 桌面版 CrossDesk。Android、iOS 和鸿蒙手机或平板可作为控制端。
+Use your microphone in a call, recording, or browser app on the remote computer. The host needs a Windows, macOS, or Linux desktop version of CrossDesk that supports microphone forwarding. You can also share from an Android, iOS, or HarmonyOS phone or tablet.
 
-1. **在控制端**连接被控电脑，点击会话工具栏上的麦克风图标。移动端打开悬浮菜单，选择 **共享麦克风**。首次出现权限提示时，允许 CrossDesk 访问麦克风。CrossDesk 使用控制端的系统默认输入设备。
-2. **在被控端**打开要使用的应用。Windows 在第一个控制端连接后会将默认录音和通话麦克风切到 `CABLE Output`，应用可直接选择“系统默认”。已指定其他麦克风的应用可以手动选择下表中的设备。控制端开启共享后，对着麦克风说话，确认被控端应用的输入电平随之变化。
-3. **结束共享**时，再次点击控制端的麦克风图标，或断开会话。移动端切到后台或开启仅观看也会停止共享，返回后可手动重新开启。新会话默认关闭共享，同一台被控电脑同时只接收一个控制端的麦克风。工具栏上的扬声器按钮单独控制回传给你的被控端声音。
+1. **On the controller**, connect and click the microphone icon in the session toolbar. On mobile, open the floating session menu and tap **Share microphone**. Allow CrossDesk to use the microphone if prompted. CrossDesk uses the controller’s default audio input.
+2. **On the host**, open the app you want to use. When the first controller connects to a Windows host, CrossDesk selects `CABLE Output` as the default recording and communications microphone. Apps can use the system default. In apps configured for a specific microphone, select the device listed below. After enabling sharing on the controller, speak into its microphone and check that the host app’s input meter moves.
+3. **To stop sharing**, click the microphone icon again or disconnect. On mobile, entering the background or switching to view-only mode also stops sharing. Tap the microphone control to share again. Sharing starts off in every new session. One controller at a time can share a microphone with a host. The speaker button separately controls the audio you hear from the host.
 
-最后一个控制端断开后，Windows 被控端会恢复连接前的默认麦克风。如果你在会话中改选了其他默认麦克风，CrossDesk 会保留你的选择。
+When the last controller disconnects, CrossDesk restores the Windows host’s previous default microphones. If you chose a different default microphone during the session, CrossDesk keeps your selection.
 
-| 被控电脑 | 在被控端应用中选择 | 首次准备 |
+| Host | Microphone to select in the host app | First-time setup |
 | --- | --- | --- |
-| macOS | `CrossDesk Microphone` | 内置虚拟麦克风随 CrossDesk 安装包一起安装。 |
-| Windows | `CABLE Output (VB-Audio Virtual Cable)` | 安装版会准备驱动，录放音设备就绪后即可共享。便携版首次共享时会安装缺少的驱动，也可在 **设置 → 常规 → 隐私保护 → 接收远端麦克风** 提前安装或重试。若刚卸载过旧驱动，请先重启 Windows 再安装。VB-CABLE 是 VB-Audio 的捐赠软件，欢迎[支持原作者或购买许可](https://vb-audio.com/Cable/)。 |
-| Linux | `CrossDesk-Microphone` | 开启共享时，CrossDesk 会在桌面用户的音频会话中自动创建设备。 |
+| macOS | `CrossDesk Microphone` | The CrossDesk installer includes the virtual microphone. |
+| Windows | `CABLE Output (VB-Audio Virtual Cable)` | Windows Setup prepares the driver. You can share the microphone as soon as its audio endpoints are ready. The portable edition installs a missing driver on first use. To install ahead of time or retry, open **Settings → General → Privacy → Receive a remote microphone**. If you just removed VB-CABLE, restart before reinstalling. VB-CABLE is donationware from VB-Audio. [Support the author or buy a license](https://vb-audio.com/Cable/). |
+| Linux | `CrossDesk-Microphone` | CrossDesk creates the device in the desktop user's audio session when sharing starts. |
 
 <a id="macos-virtual-microphone"></a>
 
-#### 在被控 Mac 上检查虚拟麦克风
+#### Check the virtual microphone on a Mac host
 
-打开 macOS **系统设置 → 声音 → 输入**。如果列表中已经有 `CrossDesk Microphone`，直接回到会议或录音应用选用它。**本机自连测试**时，保留实体麦克风作为系统默认输入，只在录音应用中选择 `CrossDesk Microphone`。
+Open macOS **System Settings → Sound → Input**. If `CrossDesk Microphone` is listed, select it in the meeting or recording app. **When connecting to the same Mac for a test**, keep the physical microphone as the system default input and select `CrossDesk Microphone` only in the recording app.
 
-- **尚未安装。** CrossDesk 启动时会显示“系统权限”。在 **内置虚拟麦克风** 一栏点击 **安装**，按系统提示授权。也可以选择 **稍后**，需要时从 CrossDesk 的 **设置 → 常规 → 隐私保护 → 管理系统权限** 重新打开。
-- **显示“已安装”，但输入列表里没有设备。** 可以先重启被控 Mac 的音频服务。此操作会短暂中断整台 Mac 的声音，请先结束通话或录音，再在终端执行以下命令。
+- **The microphone is not installed.** At startup, CrossDesk opens the System permissions dialog. Click **Install** next to **Built-in virtual microphone** and authorize the installer. You can choose **Later** and return to **Settings → General → Privacy → Manage system permissions** in CrossDesk.
+- **CrossDesk shows “Installed,” but Sound → Input does not list the device.** Try restarting the audio service on the host Mac. This briefly interrupts all audio on that Mac, so finish any calls or recordings before running this command in Terminal.
 
   ```sh
   sudo killall coreaudiod
   ```
 
-  等设备出现在 **声音 → 输入** 后，重新打开录音应用并选择 `CrossDesk Microphone`。如果系统仍未列出设备，再重启 Mac。
+  Once the device appears in **Sound → Input**, reopen the recording app and select `CrossDesk Microphone`. If the system still does not list the device, restart the Mac.
 
-#### 在被控 Linux 电脑上选择麦克风
+#### Select the microphone on a Linux host
 
-被控端需要运行 PulseAudio 或 PipeWire-Pulse。先在控制端开启共享，再在被控端应用的输入设备列表中选择 `CrossDesk-Microphone`。如果应用已经打开，可以刷新设备列表或重新打开音频设置。
+The host needs a running PulseAudio or PipeWire-Pulse session. Start sharing on the controller, then select `CrossDesk-Microphone` in the host app’s input device list. If the app was already open, refresh its device list or reopen its audio settings.
 
-关闭共享或断开连接后，CrossDesk 会移除本次创建的设备。如果此前按旧版指南手工创建了虚拟麦克风，CrossDesk 会复用并保留它。
+When sharing stops or the controller disconnects, CrossDesk removes the devices it created. If you created the virtual microphone manually using the earlier guide, CrossDesk reuses it and leaves it available.
 
-### 浏览目录与传输文件
+### Browse directories and transfer files
 
-将本机文件夹窗口和 CrossDesk 会话主窗口并排放置。在任一端选中一个或多个文件或文件夹，按住其中一项并拖到另一端。**松在文件夹图标上**会复制到该文件夹，**松在目录空白处**会复制到当前打开的目录。源文件保留，同名文件另存。从远端拖回本机时，在远端画面内按下，拖出会话窗口后再松手。按 Esc 可取消。
+Place a local folder window beside the main CrossDesk session window. Select one or more files or folders on either side and drag one of the selected items to the other side. Drop **on a folder icon** to copy into that folder, or **on empty space in an open folder** to copy into the current directory. The originals stay in place. Name conflicts create separate copies. To copy from the remote computer, start the drag inside the remote picture and release outside the session window. Press Esc to cancel.
 
-双向拖放需要两端都升级。可识别的位置包括 Windows 文件资源管理器和桌面、macOS 访达和桌面，以及 X11 上启用辅助功能的 GNOME 文件管理器单标签窗口。Linux 控制窗口可运行于 X11 或 XWayland，本机拖出目标也须可通过 X11 识别。macOS 需要授予 CrossDesk 辅助功能权限，读取访达窗口的目录时还可能需要自动化权限。使用原生 Wayland 或其他文件管理器时，可在会话工具栏的双栏文件管理器中指定目录。
+Update both computers for bidirectional dragging. CrossDesk recognizes Windows File Explorer and the desktop, macOS Finder and the desktop, and single-tab GNOME Files windows on X11 with accessibility enabled. A Linux control window can run on X11 or XWayland. Local destinations for files dragged out of it must also be visible to X11. On macOS, grant CrossDesk Accessibility permission. Reading a Finder window’s current directory may also require Automation permission. On native Wayland or with another file manager, choose the destination in the session toolbar’s dual-pane file browser.
 
-点击会话工具栏中的文件夹按钮，同时查看本机和远端文件列表。可输入路径、返回上级目录、按名称筛选、选择多个文件或文件夹，再点击 **发送到远端** / **发送到本机**，也可在两栏之间拖放。目标目录需已存在，同名文件按冲突命名规则另存；远端目录浏览需要兼容的被控端。
+Open the folder button in the session toolbar to view local and remote file lists side by side. Enter a path, go to the parent directory, filter by name, select files or folders, then click **Send to remote** / **Send to local**, or drag between panes. The destination directory must exist; conflicting names are saved under an alternate name. Remote directory browsing requires a compatible host.
 
-底部任务列表显示传输状态和进度，支持取消未完成任务与清除已完成记录。图中的路径、文件名和完成状态均为演示数据。
-
-<p align="center">
-  <img src="images/desktop-files-zh.png" width="960" alt="文件传输窗口：本机和远端文件列表、发送方向与任务状态；数据为演示" />
-</p>
-
-### 在会话中调整画面
-
-连接成功后，点击工具栏中的 **画面设置**（滑杆图标），可在会话中切换低 / 中 / 高画质、目标帧率，以及帧率优先 / 画质优先 / 平衡。支持高帧率的被控端可选 **30 / 60 / 120 / 144 FPS**。支持画面设置的旧版被控端可选 30 / 60 FPS。实际能看到的帧率取决于画面更新速度、两端的显示刷新率、编解码性能和网络条件。
-
-桌面控制端会按设备记住被控端已确认的画质、目标帧率和画面偏好。例如，为一台设备选定 120 FPS 后，断开重连或重启控制端都会再次请求 120 FPS。如果被控端只支持 30 / 60 FPS，本次连接最多请求 60 FPS。
-
-会话的「网络状态」中，「显示帧率」是窗口每秒呈现的新画面数。将鼠标悬停在标签或数值上，可查看被控端确认的目标帧率和控制端的解码帧率。静止桌面的读数可以降到每秒零到几帧。测试高刷新率时，让被控画面持续变化。例如目标为 120、解码接近 120、显示约 60 时，先检查控制端显示器的刷新率和呈现性能。
-
-在**画面设置 → 滚轮灵敏度**中调整水平和垂直滚动速度。控制端会为这台被控设备记住设置，下次连接时自动恢复。桌面墙群控时，各设备使用各自的滚轮灵敏度。
-
-从 Windows 或 Linux 控制 macOS 时，可在**画面设置 → 互换 Ctrl 与 Command**（或主窗口 **设置 → 键盘**）中开启键位互换，将本地 `Ctrl` 映射为远端 `Command`，将 Windows 的 `Win` 键或 Linux 的 `Super` 键映射为远端 `Control`。从 macOS 控制 Windows 或 Linux 时，也可在同一位置开启，将本地 `Command` 映射为远端 `Ctrl`，将本地 `Control` 映射为远端 `Win` 或 `Super`。
-
-被控端为 Windows、macOS 或 Linux X11 时，还可在 **画面设置 → 分辨率** 中选择当前显示器支持的桌面分辨率。调整无需重连，最后一个控制端断开后会恢复连接期间首次调整前的显示模式。Linux 需要使用 X11 采集及支持 RandR 的显示服务器；Wayland、XWayland 和使用自定义缩放或平移的显示配置暂不支持。可选分辨率由显示器或虚拟显示服务器提供，仅提供一个模式的虚拟屏不会额外生成模式。
+The task list shows transfer status and progress, with controls to cancel unfinished tasks and clear completed records. Paths, filenames, and completion states in the image are illustrative.
 
 <p align="center">
-  <img src="images/desktop-stream-video-settings-zh.png" width="800" alt="当前远程会话的画面设置菜单：分辨率、画面质量、采集帧率与画面偏好；背景为公开页面演示图" />
+  <img src="images/desktop-files-en.png" width="960" alt="File transfer window with local and remote file lists, transfer direction, and task status; all data is illustrative" />
 </p>
 
-桌面和原生移动端会按远端设备及显示器记住已确认成功的分辨率。再次连接时，若该显示器仍支持保存的模式，会重新请求应用；被控端在最后一个控制端断开时恢复原显示模式的行为不变。
+### Adjust video during a session
 
-#### 桌面串流码率参考
+After connecting, open **Video settings** (the sliders icon) to change quality (low, medium, or high), target frame rate, and adaptation preference (frame-rate priority, quality priority, or balanced). Hosts with high frame rate support offer **30 / 60 / 120 / 144 FPS**. Older hosts with live video settings offer 30 / 60 FPS. The visible frame rate depends on how often the content changes, both displays’ refresh rates, encoding and decoding performance, and network conditions.
 
-每格为**推荐预算 / 视频目标码率上限**，单位为 Mbps，数值已取近似。推荐预算适用于持续运动的 SDR 桌面。静止文字、弱网和解码性能受限时，实际码率可以更低。15 FPS 是桌面墙预览档，新版被控端支持三种画面偏好。
+The desktop controller remembers the quality, target frame rate, and adaptation preference confirmed by each host. For example, choosing 120 FPS requests that rate again after a reconnect or controller restart. A host that supports only 30 / 60 FPS receives a request for at most 60 FPS.
 
-| 分辨率 | 15 FPS | 30 FPS | 60 FPS | 120 FPS | 144 FPS |
+In Network status, Display FPS shows how many new frames the window presents each second. Hover over the label or its value to see the target FPS acknowledged by the host and the rate at which the controller receives decoded frames. An idle desktop may produce few or no new frames. Use continuously moving content to test high refresh rates. For example, if the target and decode rates are near 120 while display FPS stays near 60, check the controller’s display refresh rate and rendering path.
+
+Adjust horizontal and vertical scrolling under **Video settings → Scroll sensitivity**. The controller remembers the value for each host and restores it on reconnect. DeskHub group control uses each host’s own scroll sensitivity.
+
+When controlling macOS from Windows or Linux, you can enable **Swap Ctrl and Command** under **Video settings** (or **Settings → Keyboard** in the main window) to map local `Ctrl` to remote `Command` and the Windows `Win` key or Linux `Super` key to remote `Control`. When controlling Windows or Linux from macOS, the same setting maps local `Command` to remote `Ctrl` and local `Control` to remote `Win` or `Super`.
+
+For Windows, macOS, and Linux X11 hosts, **Video settings → Resolution** also lists supported desktop resolutions for the selected monitor. Changes take effect without reconnecting; when the last controller disconnects, the display mode from before the first change is restored. Linux requires X11 capture and a RandR-capable display server. Wayland, XWayland, and custom scaling or panning configurations are not supported. Choices come from the monitor or virtual display server; no additional modes are created for virtual screens that expose only one mode.
+
+<p align="center">
+  <img src="images/desktop-stream-video-settings-en.png" width="800" alt="Current session video menu with resolution, quality, capture frame rate, and video preference; the background is a public page used for demonstration" />
+</p>
+
+Desktop and native mobile controllers remember confirmed resolutions per remote device and display. On reconnection, a saved mode is requested again if still supported. The host still restores the original mode when the last controller disconnects.
+
+#### Desktop streaming bitrates
+
+Each cell shows the **recommended budget / maximum video target** in Mbps, rounded. The recommended budget represents sustained motion on an SDR desktop. Static content, limited bandwidth or a slow decoder can use less. The 15 FPS column applies to DeskHub previews. Updated hosts support all three preferences at this cadence.
+
+| Resolution | 15 FPS | 30 FPS | 60 FPS | 120 FPS | 144 FPS |
 |---|---:|---:|---:|---:|---:|
 | 320 × 180 | 0.09 / 0.12 | 0.17 / 0.25 | 0.35 / 0.5 | 0.49 / 0.71 | 0.54 / 0.77 |
 | 480 × 270 | 0.2 / 0.28 | 0.4 / 0.56 | 0.8 / 1.1 | 1.1 / 1.6 | 1.2 / 1.7 |
@@ -285,62 +279,62 @@ H.265 在 Windows 上可使用 Media Foundation 或启用 CUDA 的 NVIDIA 编解
 | 2560 × 1440 | 8.5 / 10 | 17 / 20 | 34 / 40 | 48.1 / 56.6 | 52.7 / 62 |
 | 3840 × 2160 | 12.5 / 16 | 25 / 32 | 50 / 64 | 70.7 / 90.5 | 77.5 / 99.1 |
 
-**画质优先**尽量保留所选画质和视口允许的分辨率，随单路视频预算调整帧率，最低目标为 5 FPS。**帧率优先**保留目标帧率，普通桌面达到表中推荐预算的 60% 即可尝试对应分辨率。**平衡**先在 30 FPS 下恢复像素，再用富余带宽提高帧率（设置低于 30 FPS 时使用设置值）。普通桌面的平衡模式按该帧率推荐预算的 48% 尝试分辨率，原生连接的高画质 HEVC 使用专门的文字预算。实际升档还取决于编码队列、关键帧大小和传输反馈。浏览器接收端还有协商出的解码限制和网络帧率上限。表中上限按所选分辨率和帧率计算，桌面墙还受多会话总带宽约束。音频、RTP 和修复流量会减少可用的视频预算。
+**Quality priority** preserves the resolution allowed by the viewport and quality setting and adjusts the frame rate down to a target of 5 FPS as the stream’s media budget falls. **Frame-rate priority** keeps the requested cadence and can try a resolution at 60% of its recommended motion budget. **Balanced** restores resolution at 30 FPS, or the configured rate if lower, then spends additional bandwidth on frame rate. Its ordinary spatial threshold is 48% of the recommendation at that cadence. Native high-quality HEVC uses its own text budget. Actual upgrades also depend on encoder queues, keyframe size and transport feedback. Browser sessions also apply negotiated decoder limits and a network frame-rate cap. The table gives the ceiling for each resolution and frame rate. DeskHub shares bandwidth across sessions, and audio, RTP and repair traffic consume part of the total.
 
-作为参考，LiveKit 屏幕共享预设为 720p15 配 1.5 Mbps、720p30 配 2 Mbps、1080p30 配 5 Mbps。CrossDesk 将持续运动的推荐预算与试升档门槛分别计算，两者均可随帧率调整。[LiveKit 屏幕共享预设](https://github.com/livekit/client-sdk-js/blob/main/src/room/track/options.ts#L514-L524)
+For comparison, LiveKit screen-share presets use 1.5 Mbps for 720p15, 2 Mbps for 720p30, and 5 Mbps for 1080p30. CrossDesk calculates a sustained-motion budget and a separate threshold for trying a higher resolution at each cadence. [LiveKit screen-share presets](https://github.com/livekit/client-sdk-js/blob/main/src/room/track/options.ts#L514-L524)
 
-60 FPS 的 720p、1080p、1440p、4K 推荐值参考 YouTube 的 H.264 推流参数。高运动上限参考 Moonlight 的交互串流默认值，4K60 取 64 Mbps，使 144 FPS 的单路视频上限约为 99 Mbps。桌面墙开启丢包修复或同时显示多路视频时，实际可分配的视频码率会更低。其余分辨率按像素数插值；60 FPS 及以下按帧率比例折算，超过 60 FPS 按帧率比例的平方根增长。低分辨率档和 4K 上限属于 CrossDesk 的工程取值。[YouTube 编码建议](https://support.google.com/youtube/answer/2853702?hl=en) · [Moonlight 默认码率计算](https://github.com/moonlight-stream/moonlight-qt/blob/master/app/settings/streamingpreferences.cpp#L347-L397)
+The 60 FPS recommendations for 720p through 4K use YouTube's H.264 ingest guidance. The high-motion ceilings draw on Moonlight's interactive defaults, with 4K60 set to 64 Mbps so one 144 FPS stream has a payload ceiling of about 99 Mbps. Repair traffic or additional sessions can reduce the payload available under DeskHub’s shared budget. Intermediate sizes are interpolated by pixel count. Rates scale linearly through 60 FPS and by the square root of the frame-rate ratio above 60 FPS. The lower-resolution tiers and 4K ceiling are CrossDesk policy choices. [YouTube encoder guidance](https://support.google.com/youtube/answer/2853702?hl=en) · [Moonlight bitrate defaults](https://github.com/moonlight-stream/moonlight-qt/blob/master/app/settings/streamingpreferences.cpp#L347-L397)
 
 <a id="settings"></a>
 
-## 客户端设置与更新
+## Client settings and updates
 
-点击主窗口右上角 **☰ → 设置**，顶部切换 **常规 / 桌面墙**，修改后点击 **保存**。切换选项卡会保留未保存的修改，点击“取消”放弃修改。“常规”按界面、视频、网络连接等类别组织选项，可向下滚动查看其余设置。编码与连接选项建议在建立连接前调整；会话进行中部分选项不可修改。普通会话的画质、帧率和画面偏好在远程会话工具栏中调整。
+Open **☰ → Settings** in the top-right corner, choose **General / DeskHub**, and click **Save** to apply changes. Switching tabs preserves pending changes; **Cancel** discards them. General settings are grouped into interface, video, networking, and further sections available by scrolling. Configure codecs and connections before connecting; some settings are disabled during an active session. Adjust ordinary session quality, frame rate, and video preference from its toolbar.
 
 <p align="center">
-  <img src="images/desktop-settings-zh.png" width="720" alt="新版常规设置：常规与桌面墙选项卡、语言、视频编码及网络连接设置" />
+  <img src="images/desktop-settings-en.png" width="720" alt="Updated General settings with General and DeskHub tabs, language, video codec, and networking options" />
 </p>
 
-| 设置 | 说明 |
+| Setting | Purpose |
 | --- | --- |
-| 语言 | 默认跟随系统，也可手动选择简体中文、繁体中文、英语、俄语、日语、韩语、德语、法语、西班牙语、巴西葡萄牙语、土耳其语或希伯来语，见 [本地化说明](../localization/README.md) |
-| 视频编码格式 | 可选 H.264、H.265 或 AV1。默认选择 H.265，两端支持时使用 H.265，否则回退到 H.264。选择 H.264 可固定使用该格式。升级后，原 H.264/H.265 选项变为 H.265，原 AV1 选项保持不变。Windows 和启用 CUDA 的 Linux x86-64 可在兼容硬件上使用 AV1 硬编和硬解。macOS 使用 SVT-AV1 编码，支持的机型可硬解。桌面端缺少 AV1 硬编或硬解时，分别使用 SVT-AV1 或 dav1d |
-| 低负载编码 | 默认开启，从下一次桌面连接起优先使用编码器支持的低负载设置 |
-| 最小化时暂停视频 | 默认开启，最小化普通控制窗口可减少本机视频解码开销。已开启的远端声音在窗口失焦或最小化时仍会播放，需要静音时点击会话工具栏的扬声器 |
-| 控制 Windows 或 Linux 时互换 Ctrl 与 Command | macOS 客户端可用，默认关闭。控制 Windows 或 Linux 时，`Command` 对应 `Ctrl`，`Control` 对应 `Win` 或 `Super`。也可在会话工具栏的画面设置中即时切换 |
-| 控制 macOS 时互换 Ctrl 与 Command | Windows 和 Linux 客户端可用，默认关闭。控制 macOS 时，`Ctrl` 对应 `Command`，`Win` 或 `Super` 对应 `Control`。也可在会话工具栏的画面设置中即时切换 |
-| 连接模式 | 可选仅 ID 连接、仅 IP 直连、ID/IP 双模式。新安装默认使用 ID/IP 双模式。 |
-| 强制中继连接 | 关闭时自动选择连接方式，允许 P2P 和 TURN 中继回退；开启时仅通过中继连接 |
-| 保存远程画面预览 | 默认开启，保存远程画面预览；关闭后缩略图区域显示被控端平台，并清除已有预览，保留连接记录和密码 |
-| 仅在控制端播放音频 | 在被控端开启并保存，默认关闭。第一个控制端收听时生效，最后一个停止收听或断开时恢复。Windows 会静音活动的播放设备（标准 VB-CABLE 除外），包括收听期间接入的设备。Linux 静音默认输出，使用其他输出的应用仍可能在本机播放。macOS 需 14.2 或更高版本，并允许录制系统音频。 |
-| 被连接时开启隐私屏 | 默认关闭。开启后，本机被远程连接时会自动启用隐私屏。会话中也可从控制端工具栏切换 |
-| 隐私屏模式 | Windows x64 和 macOS 默认显示「隐私提示画面」，也可以选择「纯黑画面」。Windows x86 被控端仅可选择「关闭实体显示器」，其他两项显示为灰色。选择「关闭实体显示器」并保存后，下次开启隐私屏时，Windows 使用 CrossDesk 虚拟显示驱动，macOS 14 及以上使用虚拟显示器。退出隐私屏或断开连接会恢复显示。Linux X11 固定使用「纯黑画面」，设置中没有模式选项。Wayland 暂不支持隐私屏。 |
-| 允许被控时解锁隐私屏 | 开启后，本机用户可以用快捷键退出隐私屏。此设置适用于所有隐私屏模式。 |
-| 连接断开后锁屏 | 默认关闭。开启后，所有控制端断开后会请求锁定本机。关闭时，桌面、Android、iOS 和鸿蒙控制端可在断开确认框选择「锁屏并断开」，仅对本次生效。此操作需要被控端支持锁屏，且没有其他控制端在线。 |
-| 网络代理 | 在网络连接设置中选择「系统代理」或「手动设置」。手动填写 HTTP 或 SOCKS5 地址，可单独填写账号和密码。「检测」使用草稿连接 ID 信令服务，「保存」后对本机发起和接受的 ID 会话生效。选择「不使用代理」恢复原来的连接策略。 |
-| 自托管配置 | 点击“编辑”填写服务器地址和信令服务端口，使用右侧开关启用 |
-| 开机自启 | Windows 安装版 Release：使用现有 ID、密码在登录前提供远控；用户登录后 GUI 自动启动并接入后台服务，恢复完整功能。Windows 便携版和 Debug 不支持此开关。开启后，登录桌面时 CrossDesk 自动启动到系统托盘，可从托盘打开主窗口。 |
-| 启用守护进程 | Windows / macOS / Linux 桌面模式保存后立即启用或停用异常退出后的自动重启，无需重启程序；正常退出或注销不会重新拉起，无头控制台模式不启用内置守护 |
-| 文件保存路径 | 选择接收文件的目录 |
+| Language | Follow the system by default, or select Simplified / Traditional Chinese, English, Russian, Japanese, Korean, German, French, Spanish, Brazilian Portuguese, Turkish, or Hebrew. See [localization](../localization/README.md) (Chinese) |
+| Video Encode Format | Choose H.264, H.265, or AV1. The default, H.265, falls back to H.264 when either peer lacks support. Select H.264 to use it exclusively. Upgrading maps the combined H.264/H.265 setting to H.265 and preserves AV1. Windows and CUDA-enabled Linux x86-64 builds support hardware AV1 encoding and decoding on compatible GPUs. Macs encode AV1 with SVT-AV1 and can decode it in hardware on supported models. Desktop software fallbacks are SVT-AV1 for encoding and dav1d for decoding. |
+| Low-load encoding | On by default. New desktop connections prefer the encoder’s low-load settings when available. |
+| Pause video when minimized | On by default. Minimizing a regular control window reduces local video decoding work. Remote audio stays on when the window loses focus or is minimized. Use the speaker button in the session toolbar to mute it. |
+| Swap Ctrl and Command on Windows and Linux | Available on macOS, off by default. When controlling Windows or Linux, `Command` sends `Ctrl` and `Control` sends `Win` or `Super`. You can also change this in the session toolbar’s Video settings menu. |
+| Swap Ctrl and Command on macOS | Available on Windows and Linux, off by default. When controlling macOS, `Ctrl` sends `Command` and `Win` or `Super` sends `Control`. You can also change this in the session toolbar’s Video settings menu. |
+| Connection mode | ID connections only, IP direct only, or ID and direct IP. New installations default to ID and direct IP. |
+| Force Relay | When off, automatically select a connection path with P2P and TURN relay fallback; when on, use relay connections only |
+| Save remote screen previews | On by default. When disabled, the thumbnail area shows the remote device’s platform and existing previews are cleared; connection records and passwords are preserved |
+| Sound on controller only | Off by default. Enable and save on the host. Muting starts with the first listener and ends when the last listener stops or disconnects. Windows mutes active playback devices, including devices connected while listening, and leaves standard VB-CABLE available. Linux mutes the default output. Apps routed to other Linux outputs can still play locally. macOS requires version 14.2 or later and permission to record system audio. |
+| Privacy screen on connect | Off by default. Enable it to turn on the privacy screen when a controller connects. The controller can also toggle it from the session toolbar. |
+| Privacy screen mode | Windows x64 and macOS default to **Privacy notice** and also offer **Black screen**. On a Windows x86 host, only **Turn off physical displays** is selectable. The other two modes appear dimmed. Select **Turn off physical displays** and save to use it the next time privacy starts. Windows uses the CrossDesk virtual display driver and macOS 14 or later uses a virtual display. Ending privacy or disconnecting restores the displays. Linux X11 always uses **Black screen** and has no mode selector. Wayland sessions currently do not support privacy screens. |
+| Allow privacy screen unlock while controlled | Lets someone at the computer exit the privacy screen with the local keyboard shortcut. Applies to every privacy screen mode. |
+| Lock screen on disconnect | Off by default. When enabled, CrossDesk requests a desktop lock after the last controller disconnects, on desktops that support locking. When disabled, desktop, Android, iOS, and HarmonyOS controllers can choose **Lock and disconnect** for this session when the host supports it and no other controller is connected. |
+| Network proxy | In Network settings, select the system proxy or enter a manual HTTP or SOCKS5 endpoint. Enter credentials separately if needed. Check tests the draft against the ID signaling service. Save applies it to incoming and outgoing ID sessions on this computer. Select No proxy to restore your previous connection policy. |
+| Self-Hosted Config | Click Edit to set the server address and signaling port, then enable the switch on the right |
+| Auto Start | Installed Windows Release builds use the same ID and password before and after sign-in, with the GUI attaching to the background service after login. Unavailable in portable and Debug Windows builds. With Auto Start enabled, CrossDesk starts in the system tray at desktop login. Open the main window from the tray. |
+| Enable Daemon | On Windows / macOS / Linux desktops, saving immediately enables or disables restart after an abnormal exit. Normal exit or logoff does not relaunch the app; headless console mode does not use the built-in daemon |
+| File Save Path | Choose where received files are saved |
 
-选择网络代理后，信令和远控中继都经本机指定的代理。远控使用 TURN/TCP 或 TURN/TLS，代理需允许访问信令和中继两个目标。检测成功只表示 ID 信令可达，中继在实际会话中验证。检测显示 HTTP 403 表示代理拒绝连接所示目标，407 表示代理要求认证。官方代理信令入口默认使用 TCP 9099，自托管使用所填端口。
+With a network proxy enabled, the computer connects to both signaling and the TURN/TCP or TURN/TLS relay through that proxy. The proxy must permit both destinations. A successful check confirms ID signaling connectivity. Relay connectivity is verified when a session starts. HTTP 403 means the proxy refused the displayed target. HTTP 407 means it requires authentication. The default public signaling port is TCP 9099. Self-hosted connections use the configured port.
 
-旧版已保存的 HTTP 代理仍以「仅信令」工作。要让音视频、输入和文件也经代理，请选择「手动设置」并保存。系统模式读取固定代理地址，要求 PAC/WPAD 或按目标匹配例外的环境应手动选择适用于两个服务的代理。Windows 登录前的后台需要能访问保存的代理地址。HTTP Basic 和 SOCKS5 用户名密码认证均通过客户端到代理的 TCP 连接发送，请在可信网络上使用。
+An existing HTTP proxy keeps its signaling-only behavior after upgrading. To route video, audio, input and files through the proxy, select manual mode and save. System mode reads a fixed proxy endpoint. Networks that require PAC/WPAD or per-destination exceptions need a manual endpoint suitable for both services. A Windows host running before sign-in needs access to the saved endpoint. HTTP Basic and SOCKS5 username/password credentials travel over the client-to-proxy TCP connection. Use these modes over a trusted network.
 
-在 Android、iOS / iPadOS 和鸿蒙手机或平板上，打开 **设置 → 服务器 → 网络代理**。原有 HTTP 地址默认仅用于信令。要通过代理远控，请打开「远控数据也使用代理」，填写免认证的 HTTP 或 SOCKS5 代理地址并点「完成」。清空地址可恢复直连。
+On Android, iOS / iPadOS, and HarmonyOS phones and tablets, open **Settings → Server → Network proxy**. Existing HTTP addresses initially apply only to signaling. To route a remote session, enable **Use proxy for remote sessions**, enter an HTTP or SOCKS5 proxy that permits unauthenticated access, and tap **Done**. Clear the address to restore direct access.
 
-网络连接分组可以选择连接模式，也可以单独配置 ID 连接的中继设置。
+The connection mode in the Network group is independent of the relay settings used for ID connections:
 
 <p align="center">
-  <img src="images/desktop-settings-network-zh.png" width="720" alt="常规设置中的网络连接分组" />
+  <img src="images/desktop-settings-network-en.png" width="720" alt="Network connection settings" />
 </p>
 
 <details>
-<summary>进阶：手动调整连接起始带宽</summary>
+<summary>Advanced: adjust initial connection bandwidth</summary>
 
-通常无需修改这些值。画面卡顿时先尝试会话中的画质与帧率设置。
+Most users can keep the defaults. Try the session’s video quality and frame rate controls first.
 
-退出客户端后，编辑缓存目录中 `config.ini` 的 `[Settings]` 节，重启后生效：
+Quit the client, edit the `[Settings]` section in its cache directory's `config.ini`, then restart:
 
 ```ini
 [Settings]
@@ -349,166 +343,159 @@ relay_start_bitrate_bps = 1500000
 disable_receiver_padding_probing = true
 ```
 
-两个值的单位均为 bps，分别控制本机原生媒体发送端在 P2P / IP 直连和 TURN 中继路径上的拥塞控制起始估计。桌面端默认值为 2.5 Mbps 和 1.5 Mbps，允许范围为 300000–20000000；缺失或非法值使用对应默认值，启动时补写到配置文件。如果填写的值无效，主窗口底部会显示受影响的配置项和采用的默认值。提示可随时关闭，显示期间仍可连接设备。连接后仍按网络反馈动态调整，桌面墙带宽预算继续生效。观看远程画面时，应修改发送画面的被控端配置。浏览器连接使用独立的带宽控制，不受这两个选项影响。
+Both values are in bps and set the local native media sender's initial congestion-control estimate for P2P / direct IP and TURN relay paths, respectively. Desktop defaults are 2.5 Mbps and 1.5 Mbps; the accepted range is 300000–20000000. Missing or invalid values use the corresponding default, which is written to the file on startup. If an entered value is invalid, a dismissible notice at the bottom of the main window lists the affected setting and its default. You can still connect to a device while the notice is visible. Network feedback continues to adjust bandwidth, and DeskHub bandwidth budgets still apply. To change the stream you watch remotely, edit the host that sends the video. Browser connections use separate bandwidth control and are unaffected.
 
-该文件在 macOS / Linux 上默认位于 `~/.cache/CrossDesk/`（设置 `XDG_CACHE_HOME` 时使用该目录下的 `CrossDesk/`）；Windows 安装版 Release 位于 `%LOCALAPPDATA%\CrossDesk\cache\`，Windows Debug 使用工作目录下的 `cache/`，便携版使用可执行文件旁的 `data/`。
+The file is in `~/.cache/CrossDesk/` on macOS / Linux (`CrossDesk/` under `XDG_CACHE_HOME` when set), and `%LOCALAPPDATA%\CrossDesk\cache\` for installed Windows Release builds. Windows Debug builds use `cache/` under the working directory; portable builds use `data/` beside the executable.
 
-Windows 已配置后台主机时，以 `%ProgramData%\CrossDeskUnattended\shared-identity.json` 的 `host_config` 中保存的 INI 配置为准。管理员须在 GUI 与后台服务均停止时修改其中这些配置项，再重启服务和 GUI；单独修改用户缓存或 `host/config.ini` 会在启动时被共享配置覆盖。
+With a Windows background host configured, the INI string in `host_config` inside `%ProgramData%\CrossDeskUnattended\shared-identity.json` is authoritative. An administrator must stop both the GUI and background service before editing these entries there, then restart both. Editing only the user cache or `host/config.ini` is overwritten by the shared configuration on startup.
 
-桌面端的 `disable_receiver_padding_probing` 默认为 `true`，禁止尚未发送过本地视频的连接发送填充探测包；设为 `false` 可恢复接收端填充探测。开始发送本地视频后仍保留正常探测和静态画面时的带宽恢复。缺失或非法值使用默认值，已有显式配置保持不变。该选项适用于原生直连和中继，配置位置及重启要求同上；Windows 后台主机共享配置也包含此项。
+The desktop default for `disable_receiver_padding_probing` is `true`, suppressing padding probes on connections that have not yet sent local video. Set it to `false` to restore receiver-side padding probes. After local video starts, normal probing and bandwidth recovery during static content remain available. Missing or invalid values use the default; existing explicit settings are preserved. It applies to native direct and relay connections, uses the configuration locations and restart procedure above, and is included in the Windows background host's shared configuration.
 
 </details>
 
-### 桌面墙画面传输
+### DeskHub video transmission
 
-在 **设置 → 桌面墙** 中统一配置墙内设备，保存后立即应用到当前桌面墙会话，并用于后续连接；普通连接不受影响。
+Use **Settings → DeskHub** to configure wall sessions together. Saving applies changes immediately to current DeskHub sessions and future connections; ordinary connections are unaffected.
 
-| 设置 | 说明 |
+| Setting | Purpose |
 | --- | --- |
-| 分辨率上限 | 自动、320 × 180、640 × 360、1280 × 720、1920 × 1080、2560 × 1440、3840 × 2160 或原始分辨率；自动模式按网格 / 放大视图调整，固定上限保持比例且不放大源画面 |
-| 帧率 | 跟随设备设置，或指定 15 / 30 / 60 / 120 / 144 FPS |
-| 视频总带宽 | 默认 20 Mbps，可选 2 / 5 / 10 / 20 / 50 / 100 Mbps；由支持该能力的桌面墙会话共享，放大画面优先分配，不包含音频、文件传输与普通连接，也不是瞬时流量的硬上限 |
+| Resolution limit | Auto, 320 × 180, 640 × 360, 1280 × 720, 1920 × 1080, 2560 × 1440, 3840 × 2160, or Original resolution; Auto adapts to grid / enlarged views, while fixed limits preserve aspect ratio without upscaling the source |
+| Frame rate | Follow device settings, or choose 15 / 30 / 60 / 120 / 144 FPS |
+| Video budget | Defaults to 20 Mbps; choose 2 / 5 / 10 / 20 / 50 / 100 Mbps, shared by compatible DeskHub sessions with priority for enlarged views. Audio, file transfers, and ordinary connections are excluded; this is not a hard limit on instantaneous traffic |
 
 <p align="center">
-  <img src="images/desktop-settings-deskhub-zh.png" width="720" alt="桌面墙传输设置：自动分辨率、跟随设备帧率和 20 Mbps 视频总带宽" />
+  <img src="images/desktop-settings-deskhub-en.png" width="720" alt="DeskHub video settings with Auto resolution, Follow device settings frame rate, and a 20 Mbps video budget" />
 </p>
 
-支持预览订阅的设备在不可见时可暂停视频传输，重新可见时恢复；旧版被控端按其能力回退，不保证所有分辨率、帧率或带宽选项都生效。
+Devices supporting preview subscriptions can pause video while their views are hidden and resume when visible. Older hosts fall back according to their capabilities, so not every resolution, frame-rate, or bandwidth setting will apply.
 
-### 检查更新
+### Check for updates
 
-客户端启动后会检查版本，有新版本时显示提示。也可打开 **☰ → 关于 → 检查更新** 手动检查，点击 **更新日志** 查看说明。按界面提示选择安装更新或下载；安装前保存工作并等待文件传输完成。具体步骤与失败处理见 [更新指南](UPDATER.md)。
-
-<p align="center">
-  <img src="images/desktop-about-zh.png" width="720" alt="关于窗口与检查更新按钮，development 为演示版本，未执行在线版本检查" />
-</p>
+CrossDesk checks for new versions on startup. You can also open **Menu → About → Check for updates** and read the release notes. Follow the available install or download option. Save work and finish file transfers before installing; connections will be interrupted. See the [update guide](UPDATER.md) (Chinese) for recovery steps.
 
 <a id="feedback"></a>
 
-### 反馈与诊断日志
+### Feedback and diagnostic logs
 
-打开主窗口 **☰ → 反馈与建议 → 导出诊断日志**，按界面显示的路径找到 ZIP。排查 Windows 屏幕采集问题时，先看 `crossdesk-wgc.log`。服务和会话助手的日志分别在 `service/` 和 `session_helper/` 下。后台主机使用独立目录时，其日志归入 `host/`。如果主机在本次前台运行期间断开，仍会尝试读取它上次报告的目录，并在清单中注明。便携版会话助手回退到用户目录时，其日志归入 `profile/session_helper/`。
+Open **☰ → Feedback & suggestions → Export diagnostic logs** in the main window and open the ZIP at the path shown. For Windows capture issues, start with `crossdesk-wgc.log`. Service and session helper logs are under `service/` and `session_helper/`. Logs from a background host with a separate log directory are under `host/`. If the host disconnects during the current GUI session, the exporter checks its last reported directories and notes this in the manifest. If a portable session helper uses its account profile, look under `profile/session_helper/`.
 
-诊断包收集当前日志及最多三份轮转备份，`.1.log` 是最新的备份。日志内容合计最多 24 MiB，超出预算时优先保留当前日志和较新备份的末尾。`environment.txt` 列出版本、源码提交、每份已导出日志的时间范围，以及截取或读取失败的情况。
+The archive includes current logs and up to three rotated files per log. The newest backup ends in `.1.log`. Log contents are limited to 24 MiB in total. Larger collections retain the end of each file, with more space for current logs and newer backups. `environment.txt` lists the version, source revisions, each exported log’s time range, and any truncation or read failures.
 
-日志按原文导出。通过 **前往 GitHub 反馈** 提交前，检查日志中是否含有个人信息，并在问题中注明故障时间、两端版本、系统和连接方式。
+The archive contains unredacted logs. Review them before selecting **Give feedback on GitHub**. Include the time of the issue, both operating systems and versions, and the connection mode in your report.
 
 <p align="center">
-  <img src="images/desktop-feedback-zh.png" width="720" alt="反馈与建议：GitHub 反馈入口和导出诊断日志按钮" />
+  <img src="images/desktop-feedback-en.png" width="720" alt="Feedback and suggestions with GitHub feedback and diagnostic log export buttons" />
 </p>
 
 <a id="trusted-devices"></a>
 
-## 可信设备与配对
+## Trusted devices and pairing
 
-如果电脑开启了“仅允许可信设备控制”，先在控制端复制配对信息，再到电脑的可信名单中添加并核对指纹。桌面端入口是 **设置 → 常规 → 隐私保护 → 管理可信设备**；iOS、Android、鸿蒙移动端入口是 **设置 → 本机配对信息**。配对后仍需验证连接密码。
+If the computer enables **Only allow trusted devices**, first copy the controller’s pairing information, add it to the computer’s trusted list, and compare fingerprints. On desktop, open **Settings → General → Privacy → Manage trusted devices**; on iOS, Android, and HarmonyOS mobile, open **Settings → This device’s pairing info**. The connection password is still required.
 
-开启限制前请确认控制端支持配对。终端 CLI 和使用它建立会话的 MCP 均无法连接开启此限制的电脑。完整步骤和重装迁移说明见 [可信设备指南](CONNECTIONS.md#trusted-devices)。
+Check that every controller you intend to use supports pairing before enabling the restriction. The current CLI and MCP, which uses the CLI to connect, cannot access a host with this restriction enabled. See the [pairing and migration guide](CONNECTIONS.md#trusted-devices) (Chinese).
 
 <a id="mobile-input"></a>
 
-## 手机和平板的触控方式
+## Touch controls on phones and tablets
 
-iOS、Android 和鸿蒙原生控制端都可以在会话悬浮菜单中切换输入方式。
+The native iOS, Android and HarmonyOS controllers offer these input modes in the floating session menu.
 
-| 想做什么 | 操作 |
+| To do this | Choose this mode |
 | --- | --- |
-| 只看画面，避免误操作 | 点按最近连接卡片即可连接。若要仅观看，可在卡片右上角的 **更多操作（…）** 中选择 **仅观看**，也可在连接前开启“远程桌面”里的 **仅观看** 开关。会话中也可在悬浮菜单切换 **仅观看**。开启时会释放已按下的键和按钮，并暂停发送键鼠、触控和游戏输入。双指捏合可缩放本机画面，放大后可用双指拖动查看细节 |
-| 移动鼠标或点击指定位置 | 选 **相对鼠标** 可像用触控板一样移动指针。选 **绝对鼠标** 可直接点击目标位置，显示虚拟鼠标时也可这样操作 |
-| 精确点击小目标 | 显示 **虚拟鼠标**。在相对鼠标模式下，滑动画面将箭头尖端对准目标，再按虚拟左键 |
-| 固定指针，移动桌面 | 在悬浮菜单中点亮 **固定指针**，或在 **会话设置 → 鼠标控制** 中开启 **固定虚拟鼠标指针**。点 **虚拟鼠标** 展开面板。收起或展开时，画面保留当前的位置和缩放倍率。桌面初始居中。以 1× 转入横屏或在横屏缩回 1× 时，桌面会重新居中。按键面板位于右下区域，箭头在面板外部上方靠左的位置。单指拖动画面，把目标移到固定的箭头尖端，再按左键、右键或滑动滚轮。原始倍率和放大后都可以对准桌面四角 |
-| 单独摆放鼠标按键 | 关闭 **固定虚拟鼠标指针** 后，拖动按键面板的顶边即可调整位置。面板默认位于右下角 |
-| 用手写笔在远端书写或绘图 | 退出游戏模式，用笔尖直接在远端画面上书写。支持原生笔输入的 Windows 被控端可接收压感和倾斜角，其他被控端按鼠标左键拖动处理。无需开启「原生触控」 |
-| 用双指缩放远端应用的内容 | 在悬浮菜单开启 **原生触控**，画面上的触点交给远端应用处理。在普通模式下，关闭 **原生触控** 可恢复鼠标手势 |
-| 在游戏模式下点选地图 | 被控端支持触摸输入时，打开 **游戏模式**，轻点控件外的传送点即可选中。按住摇杆时也能点选，滑动空白区域仍可转向。如需拖动地图或双指缩放，同时开启 **原生触控** |
-| 用摇杆和动作键玩游戏 | 打开 **游戏模式**。默认摇杆对应 WASD。在悬浮菜单中点 **编辑游戏按键** 可移动控件、调整大小或改键，并在 **布局方案** 中保存多套布局。点 **✓** 返回游戏 |
+| Watch without sending input | Tap a recent device card to connect. To watch, choose **View only** from the card’s **More actions (…)** menu, or turn on **View only** in the Remote desktop panel before connecting. During a session, use **View only** in the floating menu to switch modes. Turning it on releases held keys and buttons and pauses remote keyboard, pointer, touch and game input. Pinch to zoom the local view and drag with two fingers to pan while zoomed in. |
+| Move the pointer or click a specific spot | **Relative mouse** moves the pointer like a trackpad. **Absolute mouse** clicks where you tap, including when the mouse bar is visible. |
+| Click a small target precisely | Show the **Virtual mouse**. In relative mode, slide a finger across the video to aim the arrow, then press the virtual left button. |
+| Move the desktop under a fixed pointer | Turn on **Pin pointer** in the floating menu or **Pin the virtual mouse pointer** in **Session settings → Mouse control**. Tap **Virtual mouse** to show the panel. Hiding or showing it preserves the current pan and zoom. The desktop opens centered. Rotating into landscape at 1× or pinching back to 1× in landscape centers it again. The buttons sit toward the lower right with space beneath them, and the arrow sits just above the panel near its left edge. Drag the desktop with one finger to bring a target under the arrow, then use the buttons or wheel. All four corners are reachable at the original size and when zoomed in. |
+| Reposition the mouse buttons | With **Pin the virtual mouse pointer** turned off, drag the top edge of the button panel to move it. The panel starts in the lower-right corner. |
+| Pinch to zoom inside a remote app | Turn on **Native touch**. The remote app receives the touch contacts and handles the gesture. Outside game mode, turn it off to return to mouse gestures. |
+| Select a point on a map in game mode | On a host that supports touch input, open **Game mode** and tap a waypoint outside the controls. You can tap while holding the stick and swipe open space to turn. Also turn on **Native touch** to drag or pinch the map. |
+| Play with a stick and action buttons | Open **Game mode**. The stick defaults to WASD. In the floating menu, tap **Edit game controls** to move, resize or rebind controls. Use **Layout profiles** to keep multiple layouts. Tap the checkmark to resume play. |
 
-在相对和绝对鼠标模式下，单指轻点左击，连点两次双击，直接滑动移动光标。拖动文件时，先在目标上长按，等左键按住后再移动，抬手放下。双指轻点一次可右击，也可点虚拟右键。相对模式在当前光标处右击，绝对模式在两指中点右击。双指同向滑动可横向或纵向滚动远端内容，捏合可缩放本机画面。放大后可用三指平移，原始倍率下也能用三指拖出被键盘遮住的区域。
+In either mouse mode, tap to left-click, tap twice to double-click, and slide one finger to move the pointer. To drag a file, hold one finger on it, move it, then lift to drop. Tap with two fingers or use the virtual right button to right-click. A two-finger tap targets the current pointer in relative mode and the midpoint between your fingers in absolute mode. Slide two fingers together to scroll horizontally or vertically, or pinch to zoom the local view. Drag three fingers to pan a zoomed view or reveal an area covered by the keyboard at 1×.
 
-打开悬浮菜单中的**剪贴板**，输入文字或点**从本机粘贴**，再点**发送文本**。在目标窗口点**粘贴到远端**即可输入。收到远端文本后，点**复制到本机**可写入手机剪贴板。每次最多发送 128 KiB 的 UTF-8 文本。
+Open **Clipboard** in the floating menu. Type text or tap **Paste from this device**, then **Send text**. Focus the destination on the remote computer and tap **Paste to remote**. To use received text locally, tap **Copy to this device**. Each transfer supports up to 128 KiB of UTF-8 text.
 
-在 iOS、Android 和鸿蒙手机或平板的 **设置 → 会话设置** 中，可选择一个最近连接的设备并开启 **使用设备专属设置**。它从当前全局默认值开始，之后单独保存该设备的输入和画面设置。关闭此开关会清除专属设置并恢复使用全局默认值。会话中修改的画质、帧率和偏好模式在被控端确认后保存。
+On iOS, Android and HarmonyOS phones and tablets, open **Settings → Session settings**, select a recent device, and turn on **Use device-specific settings** to start it with a copy of your global defaults. Changes to input and video settings then apply to that device. Turning the switch off clears its custom settings and restores the global defaults. In-session changes to video quality, frame rate and adaptation preference are saved after the host confirms them.
 
-**设置 → 切换应用时进入画中画** 默认开启，适用于所有远端设备。如果希望离开 CrossDesk 时隐藏远端画面，可以关闭此开关。
+**Settings → Enter Picture in Picture when switching apps** is on by default for all remote devices. Turn it off to hide the remote screen when you leave CrossDesk.
 
-**原生触控** 仅在被控端报告支持时出现。Windows 需要在支持触摸注入的普通用户桌面上使用。Linux X11 需要 CrossDesk 能写入 `/dev/uinput` 且 Xorg 已识别虚拟触摸屏，Wayland 需要桌面门户为当前共享会话授予触摸权限。鸿蒙 PC 需要输入注入授权。连接 macOS 时可使用相对或绝对鼠标模式。
+**Native touch** appears when the host reports support. Windows requires a regular user desktop with touch injection support. On Linux X11, CrossDesk needs write access to `/dev/uinput` and Xorg must recognize the virtual touchscreen. On Wayland, the desktop portal must grant touchscreen access to the shared session. HarmonyOS PCs require input injection permission. For a Mac host, use relative or absolute mouse mode.
 
 <a id="ios"></a>
 
-## 原生 iOS / iPadOS 客户端
+## Native iOS / iPadOS client
 
-iPhone 和 iPad 客户端用于控制远程电脑，当前不能把手机或平板共享为被控桌面。
+Install the native controller on your iPhone or iPad to access a remote computer. It cannot share the iPhone or iPad as a remotely controlled desktop.
 
-1. 从 [App Store](https://apps.apple.com/app/id6828859211) 安装，具体系统要求以商店页面为准；也可按 [iOS 使用与构建说明](../apps/ios/README.md) 使用 Xcode 构建并签名，当前源码目标为 iOS 16+。
-2. 在首页输入对端 ID，点击连接并填写密码；成功连接后可从“最近连接”中重连。
-3. 画面出现后，可用相对鼠标移动指针，再按虚拟左键点击，也可选择绝对鼠标直接点击目标。见 [触控方式](#mobile-input)。
-4. 点击悬浮图标展开菜单，可切换显示器、显示键盘、控制声音或发送文件。收到的文件位于应用的 `Documents/Received`，可通过传输状态旁的分享按钮导出。
+1. Install from the [App Store](https://apps.apple.com/app/id6828859211), checking the listing for OS requirements. Alternatively, follow the [iOS guide](../apps/ios/README.md) to build and sign with Xcode; current source targets iOS 16+.
+2. Enter a remote ID on the home screen, connect, and enter its password. Successful connections become available in the recent devices list.
+3. When the video appears, aim and click with the virtual mouse, or use absolute mouse mode to tap a target directly. See [touch controls](#mobile-input).
+4. Tap the floating icon to expand the menu, then switch displays, open the keyboard, toggle audio, or send files. Received files are stored in `Documents/Received` and can be exported using the share button beside the transfer status.
 
-使用鼠标模式时，双指滑动可滚动远端内容，捏合可缩放本机画面，三指拖动可平移已放大的画面。支持画中画且系统允许时，收到首帧后切换应用可在小窗中继续查看远端画面，点小窗可返回当前会话。应用跟随系统或单独设置的应用语言，支持范围见 [语言说明](../localization/README.md)。
+In iOS mouse mode, pinch to zoom and drag with three fingers to pan while zoomed in. Two-finger swipes scroll the remote app. After the first video frame, switching apps can open Picture in Picture when the device and system settings allow it. Tap the PiP window to return to the session. The app follows the system or per-app language; see the [language guide](../localization/README.md).
 
 <a id="android"></a>
 
-## 原生 Android 控制端
+## Native Android controller
 
-Android 客户端支持 Android 8.0+ 的 arm64 手机和平板，可从 [官网](https://www.crossdesk.cn/) 或 [GitHub Releases](https://github.com/kunkundi/crossdesk/releases) 下载已签名 APK 安装。自行构建见 [Android 使用与构建说明](../apps/android/README.md)。
+The Android client supports Android 8.0+ arm64 phones and tablets. Install the signed APK from the [website](https://www.crossdesk.cn/) or [GitHub Releases](https://github.com/kunkundi/crossdesk/releases). See the [Android build guide](../apps/android/README.md) (Chinese) to build it yourself.
 
-1. 在电脑上运行 CrossDesk，在手机首页输入电脑端的设备 ID，连接后填写密码。
-2. 在设置中选择相对鼠标（触控板）或绝对位置模式。双指同向滑动滚动远端内容，放大后仍可上下或左右滚动；捏合缩放本机画面，放大后的画面可用三指平移。双指轻点右击，也支持外接键鼠。
-3. 展开悬浮菜单，可切换显示器、调节画质与帧率、使用虚拟鼠标、收发文件、查看网络状态，以及发送剪贴板文本。接收的文件可通过保存入口导出。
-4. 切换应用时，已有会话优先通过系统画中画保持；画中画不可用时尝试使用带通知的前台服务。关闭画中画窗口或后台保活未能启动会结束会话。
+1. Run CrossDesk on the computer. Enter its device ID on the phone, connect, and enter its password.
+2. Choose relative mouse (trackpad) or absolute positioning in Settings. Tap with two fingers to right-click, two fingers to scroll, and pinch to zoom. External keyboards and mice are supported.
+3. Open the floating menu to switch displays, adjust video quality and frame rate, use the virtual mouse, send and receive files, inspect network statistics, and send clipboard text. Use the save action to export received files.
+4. When switching apps, an active session uses system Picture in Picture when available, with a foreground service and notification as a fallback. Closing the Picture in Picture window or failing to start background session support ends the session.
 
-Android 可接收 H.264 和 AV1 画面，具备 HEVC 硬解能力的设备还可协商 H.265。Android 客户端仅用作控制端。可在悬浮菜单直接开关电脑的隐私屏，按钮显示电脑确认的状态；开启后会屏蔽电脑本地键鼠。
+Android can receive H.264 and AV1 video. Devices with hardware HEVC decoding can also negotiate H.265. The Android app acts as a controller only. Use **Privacy screen** in the floating menu to toggle the computer’s local cover and block its local keyboard and mouse when supported. The button shows the state confirmed by the computer.
 
 <a id="harmonyos"></a>
 
-## 鸿蒙（HarmonyOS）支持
+## HarmonyOS support
 
-鸿蒙 PC、手机和平板均提供开发版，需要构建与签名后安装。PC 与移动端使用不同的安装包，请选择对应设备类型。
+HarmonyOS PC, phone, and tablet clients are development builds that need building and signing before installation. Select the package for your device type.
 
-| 客户端 | 系统与架构 | 功能 |
+| Client | System and architecture | Features |
 | --- | --- | --- |
-| 鸿蒙 PC（`2in1`） | API 26，arm64 | 可作为控制端和被控端，提供桌面界面、会话管理、桌面墙与文件传输 |
-| 鸿蒙手机 / 平板 | API 20+，arm64 | 原生移动控制端，支持远端画面与声音、触控和外接键鼠、多屏切换、文本剪贴板及双向文件传输 |
+| HarmonyOS PC (`2in1`) | API 26, arm64 | Controller and host roles, with the desktop UI, session management, DeskHub, and file transfer |
+| HarmonyOS phones / tablets | API 20+, arm64 | Native mobile controller with remote video/audio, touch and external keyboard/mouse input, display switching, text clipboard, and bidirectional file transfer |
 
-手机和平板通过系统文件选择器发送和导出文件；PC 可在设置中选择接收目录。
+Mobile clients use the system file picker to send and export files; PC users can choose the receiving directory in Settings.
 
-当前为开发版，需按 [鸿蒙构建说明](../apps/harmony/README.md) 使用 DevEco 构建并签名后安装。PC 录屏和输入控制需获得相应系统授权，真机与长期会话验收仍在进行；具体权限、平台差异及验证范围见 [PC 说明](../apps/harmony/desktop-port/README.md) 与 [移动端功能说明](../apps/harmony/MOBILE_PARITY.md)。
+These are development builds. Follow the [HarmonyOS build guide](../apps/harmony/README.md) to build and sign them with DevEco before installation. PC screen capture and input control require system authorization, and physical-device and long-session validation are ongoing. See the [PC guide](../apps/harmony/desktop-port/README.md) and [mobile feature guide](../apps/harmony/MOBILE_PARITY.md) for permissions, platform differences, and validation coverage (Chinese).
 
-## 连接时自动解锁 Linux
+## Unlock Linux when connecting
 
-两端使用支持此功能的桌面版，Linux 被控端使用 GDM 登录 GNOME 桌面。控制端勾选 **保存密码** 后，连接到已锁定的本机图形会话时才会提示输入 Linux 账号密码。勾选 **下次直接登录** 后，GDM 验证通过且桌面解锁时，控制端才会把密码存入本机系统凭据库，供下次连接同一设备、同一账号时使用。
+Update both desktop clients. The Linux host must have an existing local GNOME session managed by GDM. Select **Remember password** on the controller. A foreground control connection to the locked desktop prompts for the Linux account password. Select **Sign in automatically next time** to save it in the controller’s system credential store after GDM authenticates the account and the desktop unlocks. The saved password applies to that device and account.
 
-仅查看和后台桌面墙连接不会触发解锁。需要验证码或其他交互时，请在系统登录界面完成验证。开机首次登录、虚拟桌面和其他桌面环境暂不支持。
+View-only connections and background DeskHub previews do not trigger an unlock. Complete additional authentication, such as a one-time code, on the system sign-in screen. Initial sign-in after boot, virtual desktops and other desktop environments are outside the current support scope.
 
 <a id="windows-service"></a>
 
-## Windows 锁屏与登录界面
+## Windows lock screens and sign-in
 
-Windows 会自动选择可用的屏幕采集方式，无需手动设置。无显示器时会尝试使用虚拟显示器；不可用时画面分辨率或帧率可能受限。
+Windows selects the screen capture method automatically. When no monitor is attached, CrossDesk tries to prepare a virtual display. See the [Windows headless troubleshooting entry](FAQ.md#english) if resolution or frame rate is limited.
 
-**CrossDesk Service**（服务名 `CrossDeskService`）提供锁屏、登录、凭据输入及安全桌面的状态上报、`Ctrl+Alt+Del` 发送和键鼠输入转发。
+**CrossDesk Service** (`CrossDeskService`) reports protected desktop states and forwards `Ctrl+Alt+Del`, keyboard, and mouse input on lock screens, sign-in screens, credential prompts, and secure desktops.
 
-安装版默认注册按需启动的服务，客户端启动时尝试启动它；未启用无人值守时，本机没有 CrossDesk 客户端进程后服务会自动退出。便携版可在提示窗口或“设置 → 锁屏控制服务”中安装服务，需要管理员权限。
+The installer registers an on-demand service by default. CrossDesk tries to start it on launch. Unless unattended mode is enabled, the service exits when no local CrossDesk client is running. Portable builds offer service installation in the prompt or **Settings → Lock Screen Service**, with administrator privileges.
 
-Windows 安装版开启 **开机自启** 后，可在登录前通过已启用的连接方式远控本机；登录后客户端自动启动到系统托盘，已有连接继续保留。关闭该开关会停用无人值守启动。**启用守护进程** 用于界面异常退出后的恢复，是另一个选项。便携版和 Debug 构建不提供无人值守自启开关。
+In installed Windows Release builds, **Auto Start** enables remote access before sign-in using the selected connection mode. After sign-in, the client starts in the system tray. Existing connections stay active. Turning this off disables unattended startup. **Enable Daemon** separately controls recovery after an interface crash. Portable and Debug builds do not offer unattended Auto Start.
 
-如果旧版已开启“开机自启”，升级时会沿用原设备 ID、密码和配对记录，自动启用登录前无人值守。如果旧凭据需要转换，客户端会在下次运行时完成迁移。已在新版明确关闭无人值守的设置优先。
+If Auto Start was enabled in the old version, the upgrade configures unattended access with the existing device ID, password, and paired devices. If the old credentials need conversion, the client finishes setup the next time it runs. A newer setting that explicitly disabled unattended startup takes precedence.
 
-首次启用仅 IP 直连的无人值守时，无需获取设备 ID。使用 ID 连接时须先取得有效的本机 ID。
+### Unlock Windows when connecting
 
-### 连接时自动解锁 Windows
+Update both desktop clients and use the installer matching the Windows host’s system architecture. Select **Remember password** when connecting from the controller. If the Windows desktop is locked, the control window asks for the remote Windows account password. If the host has a Windows Hello PIN, select **Use PIN on the Windows sign-in screen**. Enter the PIN on the remote sign-in screen. If Windows is asking for a password, choose **Sign-in options → PIN** first.
 
-控制端和 Windows 被控端都需要更新到支持该功能的桌面版。被控端使用与系统架构匹配的 Windows 安装包。在控制端连接设备时勾选 **保存密码**。连接到已锁定的 Windows 桌面时，控制窗口会提示输入远端 Windows 账号密码。若被控端已设置 Windows Hello PIN，点击 **在 Windows 登录界面使用 PIN**。在远端登录界面输入 PIN。如果当前显示密码框，先在 **登录选项** 中选择 **PIN**。
-
-勾选 **下次直接登录** 后，Windows 验证成功才会将密码保存到控制端的系统凭据库，并绑定到该设备和 Windows 账号。以后连接该设备时，只要这个 Windows 账号已登录且屏幕已锁定，就能自动解锁。仅保存连接密码不会保存 Windows 密码。设备已解锁、仅查看或后台设备墙连接时不会提示。此功能沿用已有连接权限；只有被控端启用了「仅允许可信设备」时才需要配对。
+Select **Sign in automatically next time** to save the password in the controller’s system credential store after Windows accepts it. Future foreground connections can unlock the same device and Windows account automatically. Saving the CrossDesk connection password alone does not save the Windows password. Unlocked desktops, view-only sessions and background DeskHub connections do not show the prompt. Pairing is only required when the host has enabled its trusted-devices-only connection policy.
 
 <a id="windows-service-development-update"></a>
 
-### 自行部署时更新 Windows 服务
+### Updating the service in a manual deployment
 
-移动整个程序目录后，请从新目录手动打开 `CrossDesk.exe`。如果安装版使用共享设备 ID，且服务仍指向旧目录，客户端会显示新服务路径。确认修复后即可继续使用原设备 ID 和配对记录。便携版请一起移动 `data` 目录；使用过锁屏控制服务时，可在提示窗口中点“修复”。
+After moving the complete application folder, open `CrossDesk.exe` from its new location. If the installed build uses a shared device ID and the service still points to the old folder, the client shows the new service path. Confirm the repair to continue using the same ID and pairings. For a portable build, move the `data` folder with the executables. If you use its lock-screen service, select **Repair** when prompted.
 
-如果日志显示 `Secure desktop text injection failed: error=unknown_command`，也可手动更新服务，恢复锁屏输入。在包含新版 `CrossDesk.exe`、`crossdesk_service.exe` 和 `crossdesk_session_helper.exe` 的完整构建目录中打开**管理员 PowerShell**，执行：
+You can also update the service manually if lock-screen input fails and the log shows `Secure desktop text injection failed: error=unknown_command`. Open an **administrator PowerShell** in the complete new build directory containing `CrossDesk.exe`, `crossdesk_service.exe` and `crossdesk_session_helper.exe`, then run:
 
 ```powershell
 $repair = Start-Process .\CrossDesk.exe -ArgumentList '--service-repair' -Wait -PassThru
@@ -517,68 +504,68 @@ if ($repair.ExitCode -ne 0) {
 }
 ```
 
-服务重启期间远控可能短暂中断。完成后重新连接，分别测试普通桌面和锁屏输入。服务将使用该构建目录中的程序，请保留该目录；恢复使用安装版时，重新安装完整安装包以恢复对应的服务注册。
+Remote control may briefly disconnect while the service restarts. Reconnect and test text input on both the ordinary desktop and lock screen. Keep this build directory in place because the service now uses its binaries. Reinstall the complete installer package to return to the installed release's service registration.
 
-若已启用“开机自启”，修复服务后从新目录打开一次安装版客户端，以更新当前用户已有的登录启动任务。
+If Auto Start is enabled, open the installed client from the new folder after repairing the service to update the current user's existing login task.
 
-### 开机后尚未登录时远控
+### Remote access before Windows sign-in
 
-在“设置 → 开机自启”中开启并保存，登录前后可使用已配置的连接方式及其密码。也可以在完整安装目录中打开**管理员 PowerShell**启用同一功能；首次使用 CLI 启用前，先关闭普通客户端，或直接使用运行中客户端的设置开关：
+Enable **Settings → Auto Start** and save to use your selected connection mode before and after sign-in. The same feature can be enabled from an **administrator PowerShell** in the complete installation directory. Close the ordinary client before first enabling it through the CLI, or use the running client's settings switch:
 
 ```powershell
 .\CrossDesk.exe --unattended-enable
-# 查看共享的设备 ID、密码、online 状态及当前托管方 mode
+# Show the shared device ID, password, online state, and current hosting mode
 .\CrossDesk.exe --unattended-status
 ```
 
-ID 连接使用返回的 `device_id` 和 `password`。IP 直连使用客户端显示的 IP、端口和直连密码。再次启用会保留共享身份；自建服务器的根证书需安装到本地计算机的信任存储。
+For ID access, use the returned `device_id` and `password`. For direct IP access, use the IP address, port and direct IP password shown in the client. Password changes, device identity keys, and trusted-device records are shared between hosting modes. Re-enabling reuses this identity instead of creating a new ID. Self-hosted server root certificates must be trusted in the Local Computer certificate store.
 
-启用后服务随 Windows 启动，不需要设置 Windows 自动登录或保存系统登录密码。登录后可从系统托盘打开 CrossDesk。若图标被折叠，可点击时钟旁的箭头展开。选择托盘菜单中的“退出”会断开远控，并停止本次运行的客户端、无人值守宿主和 Windows 服务。开机自启设置会保留，重新打开 CrossDesk 或下次开机时服务会再次启动。注销、切换用户、重启服务或网络中断仍可能导致断线。
+Once enabled, the service starts with Windows without automatic sign-in or saved Windows login passwords. After sign-in, open CrossDesk from its system tray icon. If the icon is hidden, expand the arrow next to the clock. Choosing **Exit** in the tray disconnects remote sessions and stops the client, unattended host, and Windows service. Auto Start stays enabled. Opening CrossDesk again or restarting Windows starts the service again. Signing out, switching users, restarting the service, or losing the network can interrupt the connection.
 
-被控记录保存在当前 Windows 用户的近期连接中。登录前建立的连接如果在桌面客户端启动时仍然在线，也会按实际建立时间记录。
+Incoming connections appear in the current Windows user’s recent history. A connection established before sign-in is recorded with its original start time if it is still active when the desktop client starts.
 
-登录前可使用画面、键鼠、多屏及安全桌面控制。声音、文件、剪贴板和隐私屏需要用户登录并运行 CrossDesk 界面，关闭主窗口后，托盘中的客户端仍可提供这些功能。共享资料位于 `%ProgramData%\CrossDeskUnattended`，仅管理员和 SYSTEM 可访问，无人值守宿主的日志位于 SYSTEM 账户本地 AppData 下的 `CrossDesk\logs\unattended`。
+Before sign-in, video, input, monitor switching, and secure-desktop controls are available. Audio, files, clipboard, and privacy screen require the user to sign in and run the CrossDesk interface. Shared identity is in `%ProgramData%\CrossDeskUnattended`, accessible to administrators and SYSTEM. The unattended host writes logs to `CrossDesk\logs\unattended` under the SYSTEM account’s local AppData directory.
 
-没有实体显示器时，会尝试创建虚拟显示器，优先使用已记录的分辨率，没有记录时使用 1920×1080。实际效果取决于驱动是否可用；接入稳定的实体显示器后会尝试切回。
+Without a physical monitor, the unattended host attempts to prepare a virtual display before accepting connections, preferring a previously recorded resolution and using 1920 × 1080 when no valid record exists. These temporary modes do not overwrite persistent Windows display configuration. Once a physical display is stable, the temporary virtual display is released while preserving the remote stream index.
 
 ```powershell
-# 停止无人值守被控端，并恢复服务按需启动
+# Stop the unattended host and restore on-demand service startup
 .\CrossDesk.exe --unattended-disable
 ```
 
-关闭设置中的“开机自启”等同于禁用无人值守模式；CLI 的启停结果也会反映在该开关中。单独禁用或卸载服务会保留机器身份。卸载客户端时，勾选“同时删除 CrossDesk 本地数据”会清除机器设备 ID 和本机访问密码、可信设备、当前用户的设置和连接记录，以及应用和 Windows 服务日志。保存在 Windows 凭据管理器中的远端连接密码和锁屏密码可能仍会保留。清理后，重新安装并成功注册会获得新的设备 ID 和密码。默认不勾选，静默卸载也会保留这些数据。
+Turning off **Auto Start** disables unattended mode; CLI enable/disable operations are also reflected in the switch. Disabling or uninstalling the service alone retains the machine identity. The optional data removal checkbox in the Windows uninstaller deletes the machine device ID and its local access password, trusted devices, settings and connection history for the current user, and application and service logs. Remote connection and lock-screen passwords saved in Windows Credential Manager may remain. After a clean uninstall, a fresh registration assigns a new device ID and password. The checkbox is clear by default. Silent uninstalls also retain this data.
 
-自建服务器拒绝本机 ID 时，点击状态栏的**重新连接**，可重试原 ID 或选择**注册新设备 ID**。注册成功后，客户端会保存该服务器分配的新 ID 和密码，远控端需要用它们重新连接。后台主机拥有信令连接时，由它完成重连和注册。
+If your self-hosted server rejects the saved device ID, select **Reconnect** in the status bar. You can retry the saved ID or select **Register a new device ID**. After registration succeeds, the client saves the new ID and password assigned by that server. Controllers must use them for subsequent connections. When the background host owns signaling, it processes the request.
 
 <details>
-<summary>手动部署与服务管理命令</summary>
+<summary>Manual deployment and service commands</summary>
 
-保留完整安装目录；自行部署构建产物时，将 `CrossDesk.exe`、`crossdesk_service.exe`、`crossdesk_session_helper.exe` 及同次构建输出的全部 `.dll` 放在同一目录。在该目录打开管理员 PowerShell，按需执行：
+Keep the complete installation directory. For manual deployment, place `CrossDesk.exe`, `crossdesk_service.exe`, `crossdesk_session_helper.exe`, and all `.dll` files from the same build together. Open an administrator PowerShell in that directory and run the commands you need:
 
 ```powershell
 .\CrossDesk.exe --service-install
 .\CrossDesk.exe --service-start
 .\CrossDesk.exe --service-status
 .\CrossDesk.exe --service-ping
-# 停止或卸载服务
+# Stop or uninstall the service
 .\CrossDesk.exe --service-stop
 .\CrossDesk.exe --service-uninstall
 ```
 
 </details>
 
-出现“远端 Windows 服务不可用”时，检查被控电脑的安装和服务状态；普通桌面连接仍可使用，受保护界面的控制能力会受限。
+If **Remote Windows service unavailable** appears, check installation and service status on the host. Ordinary desktop connections remain available, while control of protected screens is limited.
 
 <a id="self-hosting"></a>
 
-## 自托管服务器
+## Self-hosting
 
-可自行部署信令服务与 TURN 中继，并在桌面客户端 **☰ → 设置 → 常规 → 自托管配置** 中填写连接信息。控制端与被控端都需要启用同一套配置。
+Host your own signaling and TURN services, then enter their connection details under **☰ → Settings → General → Self-Hosted Config**. Enable the same server configuration on both the controller and host.
 
-- [自托管指南](SELF_HOSTING.md)：当前 Compose 部署入口、客户端设置、证书信任与排查。
-- [CrossDesk Server](https://github.com/kunkundi/crossdesk-server)：服务端源码与发布配置。
-- [CrossDesk Web Client](https://github.com/kunkundi/crossdesk-web-client)：浏览器端源码与自托管说明。
+- [Self-hosting guide](SELF_HOSTING.md): current Compose deployment, client settings, certificate trust, and troubleshooting.
+- [CrossDesk Server](https://github.com/kunkundi/crossdesk-server): server source and release configuration.
+- [CrossDesk Web Client](https://github.com/kunkundi/crossdesk-web-client): browser source and deployment instructions.
 
 <p align="center">
-  <img src="images/desktop-self-hosted-zh.png" width="720" alt="自托管服务器设置" />
+  <img src="images/desktop-self-hosted-en.png" width="720" alt="Self-hosted server settings" />
 </p>

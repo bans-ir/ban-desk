@@ -5,7 +5,7 @@ description: Build CrossDesk from this repository with Git, Xmake, and platform 
 
 # Build and deploy CrossDesk
 
-Authoritative guides: [docs/BUILD_EN.md](https://github.com/kunkundi/crossdesk/blob/dev/docs/BUILD_EN.md) (desktop), [apps/cli/README.md](https://github.com/kunkundi/crossdesk/blob/dev/apps/cli/README.md) / [apps/cli/docs/terminal-client.md](https://github.com/kunkundi/crossdesk/blob/dev/apps/cli/docs/terminal-client.md) (CLI), [apps/mcp/DEVELOPMENT.md](https://github.com/kunkundi/crossdesk/blob/dev/apps/mcp/DEVELOPMENT.md) (MCP), [docs/SELF_HOSTING_EN.md](https://github.com/kunkundi/crossdesk/blob/dev/docs/SELF_HOSTING_EN.md), [docs/HEADLESS_EN.md](https://github.com/kunkundi/crossdesk/blob/dev/docs/HEADLESS_EN.md), [docs/COMMAND_LINE.md](https://github.com/kunkundi/crossdesk/blob/dev/docs/COMMAND_LINE.md).
+Authoritative guides: [docs/BUILD.md](https://github.com/kunkundi/crossdesk/blob/dev/docs/BUILD.md) (desktop), [apps/cli/README.md](https://github.com/kunkundi/crossdesk/blob/dev/apps/cli/README.md) / [apps/cli/docs/terminal-client.md](https://github.com/kunkundi/crossdesk/blob/dev/apps/cli/docs/terminal-client.md) (CLI), [apps/mcp/DEVELOPMENT.md](https://github.com/kunkundi/crossdesk/blob/dev/apps/mcp/DEVELOPMENT.md) (MCP), [docs/SELF_HOSTING.md](https://github.com/kunkundi/crossdesk/blob/dev/docs/SELF_HOSTING.md), [docs/HEADLESS.md](https://github.com/kunkundi/crossdesk/blob/dev/docs/HEADLESS.md), [docs/COMMAND_LINE.md](https://github.com/kunkundi/crossdesk/blob/dev/docs/COMMAND_LINE.md).
 
 ## Clone
 
@@ -14,11 +14,11 @@ git clone --recurse-submodules https://github.com/kunkundi/crossdesk.git
 cd crossdesk
 ```
 
-Needs **Git**, **Xmake 3.1.1+**, and the platform C++/SDK toolchain. First builds fetch tools and archives via Xmake (CMake 3.x ≥ 3.21 and < 4.0, Rust 1.95.0, and others per [docs/BUILD_EN.md](https://github.com/kunkundi/crossdesk/blob/dev/docs/BUILD_EN.md)).
+Needs **Git**, **Xmake 3.1.1+**, and the platform C++/SDK toolchain. First builds fetch tools and archives via Xmake (CMake 3.x ≥ 3.21 and < 4.0, Rust 1.95.0, and others per [docs/BUILD.md](https://github.com/kunkundi/crossdesk/blob/dev/docs/BUILD.md)).
 
 ## Desktop client
 
-Configure version with `--CROSSDESK_VERSION` when packaging. Examples from [docs/BUILD_EN.md](https://github.com/kunkundi/crossdesk/blob/dev/docs/BUILD_EN.md):
+Configure version with `--CROSSDESK_VERSION` when packaging. Examples from [docs/BUILD.md](https://github.com/kunkundi/crossdesk/blob/dev/docs/BUILD.md):
 
 **Windows (x64, developer PowerShell):**
 
@@ -36,7 +36,7 @@ xmake b -vy crossdesk
 xmake r crossdesk
 ```
 
-**Linux:** follow [docs/BUILD_EN.md#linux](https://github.com/kunkundi/crossdesk/blob/dev/docs/BUILD_EN.md#linux) for distro packages and the optional virtual-desktop Xfce build.
+**Linux:** follow [docs/BUILD.md#linux](https://github.com/kunkundi/crossdesk/blob/dev/docs/BUILD.md#linux) for distro packages and the optional virtual-desktop Xfce build.
 
 Default Xmake options build the desktop target and leave the CLI off. Packaging/signing scripts live under `apps/desktop/scripts/`.
 
@@ -107,7 +107,7 @@ Portable and Debug builds do not offer the unattended auto-start switch.
 
 ## Self-hosting clients
 
-Deploy [crossdesk-server](https://github.com/kunkundi/crossdesk-server) with its Compose/`env` files, then on desktop clients: **Settings → General → Self-Hosted Config** — set address and signaling port, enable, save on **both** ends. Trust the TLS root when using the server’s self-signed cert ([docs/SELF_HOSTING_EN.md](https://github.com/kunkundi/crossdesk/blob/dev/docs/SELF_HOSTING_EN.md)). Device IDs belong to a server; changing servers can change IDs.
+Deploy [crossdesk-server](https://github.com/kunkundi/crossdesk-server) with its Compose/`env` files, then on desktop clients: **Settings → General → Self-Hosted Config** — set address and signaling port, enable, save on **both** ends. Trust the TLS root when using the server’s self-signed cert ([docs/SELF_HOSTING.md](https://github.com/kunkundi/crossdesk/blob/dev/docs/SELF_HOSTING.md)). Device IDs belong to a server; changing servers can change IDs.
 
 ## Mobile / HarmonyOS
 

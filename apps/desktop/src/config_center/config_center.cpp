@@ -124,14 +124,13 @@ ConfigCenter::~ConfigCenter() {}
 
 ConfigCenter::LANGUAGE ConfigCenter::LanguageFromSetting(long value) {
   if (value == kSystemLanguageSetting) return LANGUAGE::SYSTEM;
-  if (value < 0 || value > static_cast<long>(LANGUAGE::SYSTEM)) return LANGUAGE::ENGLISH;
-  return static_cast<LANGUAGE>(value > kSystemLanguageSetting ? value - 1 : value);
+  // Only English is kept besides Persian; older values fall back to Persian.
+  return value == 1 ? LANGUAGE::ENGLISH : LANGUAGE::PERSIAN;
 }
 
 int ConfigCenter::LanguageSettingValue(LANGUAGE language) {
   if (language == LANGUAGE::SYSTEM) return kSystemLanguageSetting;
-  const int index = static_cast<int>(language);
-  return index >= kSystemLanguageSetting ? index + 1 : index;
+  return static_cast<int>(language);
 }
 
 std::vector<ConfigCenter::StartingBitrateCorrection> ConfigCenter::TakeInvalidStartingBitrates() {

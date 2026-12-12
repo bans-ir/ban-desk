@@ -93,19 +93,9 @@ void ConfigureWindowsSlintFontFallback(std::string_view locale) {
   // A launcher can supply its own complete fallback chain.
   if (GetEnvironmentVariableW(L"SLINT_FONT_PATH", nullptr, 0) > 0) return;
 
-  if (locale == "zh-CN") {
-    slint::set_extra_font_fallback({"Microsoft YaHei", "DengXian", "Noto Sans CJK SC",
-                                    "Source Han Sans SC", "SimHei", "SimSun", "Microsoft JhengHei"});
-  } else if (locale == "zh-Hant") {
-    slint::set_extra_font_fallback({"Microsoft JhengHei", "Noto Sans CJK TC", "Source Han Sans TC",
-                                    "PMingLiU", "MingLiU", "Microsoft YaHei"});
-  } else if (locale == "ja") {
-    slint::set_extra_font_fallback({"Yu Gothic UI", "Meiryo", "Noto Sans CJK JP", "MS Gothic"});
-  } else if (locale == "ko") {
-    slint::set_extra_font_fallback({"Malgun Gothic", "Noto Sans CJK KR", "Gulim"});
-  } else {
-    slint::set_extra_font_fallback({});
-  }
+  // Persian and English render with the bundled Vazirmatn FD font.
+  (void)locale;
+  slint::set_extra_font_fallback({});
 }
 
 SlintBackendSelection ConfigureWindowsSlintBackend(SlintBackendPreference preference,

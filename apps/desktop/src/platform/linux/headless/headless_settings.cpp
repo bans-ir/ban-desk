@@ -26,7 +26,7 @@ std::optional<bool> Boolean(const std::string& value) {
   return std::nullopt;
 }
 const char* OnOff(bool value) { return value ? "on" : "off"; }
-const char* languages[] = {"zh-CN", "en-US", "ru-RU", "zh-Hant", "ja", "ko", "de", "fr", "es", "pt-BR", "system", "tr", "he"};
+const char* languages[] = {"zh-CN", "en-US", "ru-RU", "zh-Hant", "ja", "ko", "de", "fr", "es", "pt-BR", "system", "tr", "he", "fa"};
 constexpr const char* codecs[] = {"h264", "h265", "av1"};
 static_assert(std::size(codecs) == ConfigCenter::kVideoEncodeFormats.size());
 const char* turn_modes[] = {"off", "auto", "udp", "tcp", "relay"};
@@ -75,7 +75,8 @@ SettingResult ApplyConsoleSetting(ConfigCenter& config, const std::string& key,
   if (key == "language") {
     // iw הוא הקוד הישן לעברית, ועדיין מופיע בחלק מהמערכות.
     int language = value == "zh" ? 0 : value == "en" ? 1 : value == "ru" ? 2
-                 : value == "iw" || value == "he-il" ? 12 : -1;
+                 : value == "iw" || value == "he-il" ? 12
+                 : value == "fa-ir" || value == "per" ? 13 : -1;
     if (language < 0) {
       for (int i = 0; i < static_cast<int>(std::size(languages)); ++i) {
         if (value == Lower(languages[i]) || value == std::to_string(i)) {

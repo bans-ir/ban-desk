@@ -24,6 +24,10 @@ import { RoundedLineEdit } from "rounded_line_edit.slint";
 import { AnnouncementItem, MessagePanel, MessageStrings } from "message_panel.slint";
 import { FontAwesomeIcons, IconButton, CompactComboBox, ImGuiCheckBox, CompactButton, PrimaryButton, SecondaryButton, ToggleSwitch, MiniToggleSwitch, SectionTitle, DialogSurface, ImGuiFontStyle, ControlStyle } from "common.slint";
 import "../assets/fonts/message_spacing.ttf";
+import "../assets/fonts/Vazirmatn-FD-Regular.ttf";
+import "../assets/fonts/Vazirmatn-FD-Medium.ttf";
+import "../assets/fonts/Vazirmatn-FD-SemiBold.ttf";
+import "../assets/fonts/Vazirmatn-FD-Bold.ttf";
 
 export struct RecentConnection {
     remote-id: string,
@@ -513,6 +517,7 @@ component PasswordInput inherits FlatSurface {
 }
 
 export component MainWindow inherits Window {
+    default-font-family: "Vazirmatn FD";  // BanDesk font
     title: root.window-title;
     out property <string> window-title: root.gallery-mode ? "BanDesk " + GalleryStrings.texts[54] : "BanDesk";
     icon: @image-url("../../../resources/linux/crossdesk_256x256.png");
@@ -1009,7 +1014,7 @@ export component MainWindow inherits Window {
     in property <string> portable-service-status: "";
     in-out property <bool> portable-service-do-not-remind: false;
 
-    in-out property <int> language-index: 12;
+    in-out property <int> language-index: 12;  // BanDesk default: Persian
     in property <[string]> language-options;
     in property <[string]> slint-backend-options;
     in-out property <int> slint-backend-index: 0;

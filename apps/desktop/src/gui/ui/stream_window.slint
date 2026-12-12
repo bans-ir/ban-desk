@@ -8,6 +8,10 @@ import { SettingsSelect } from "settings_controls.slint";
 import { RemoteCursor, AdjustedPointer, StreamCursorSprite, HostCursorPosition } from "remote_cursor.slint";
 import { DetailPopup, DetailPopupRow, EndpointPopup } from "detail_popup.slint";
 import { FontAwesomeIcons, IconButton, PrimaryButton, SecondaryButton, DialogSurface, ImGuiFontStyle, ControlStyle, ButtonStyle, ScrollingText, HoverTooltip, ToggleSwitch } from "common.slint";
+import "../assets/fonts/Vazirmatn-FD-Regular.ttf";
+import "../assets/fonts/Vazirmatn-FD-Medium.ttf";
+import "../assets/fonts/Vazirmatn-FD-SemiBold.ttf";
+import "../assets/fonts/Vazirmatn-FD-Bold.ttf";
 
 export struct FileTransferEntry {
     name: string,
@@ -696,6 +700,7 @@ component DisplayFullscreenExit inherits Rectangle {
 }
 
 export component DisplayWindow inherits Window {
+    default-font-family: "Vazirmatn FD";  // BanDesk font
     in property <image> frame;
     in property <string> status;
     in property <string> display-off-text;
@@ -862,6 +867,7 @@ export component DisplayWindow inherits Window {
 }
 
 export component StreamWindow inherits Window {
+    default-font-family: "Vazirmatn FD";  // BanDesk font
     in property <string> session-title: "BanDesk";
     title: root.session-title;
     icon: @image-url("../../../resources/linux/crossdesk_256x256.png");

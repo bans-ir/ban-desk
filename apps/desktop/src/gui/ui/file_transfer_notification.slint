@@ -2,8 +2,13 @@ import { SurfaceSeparator, UiSurface } from "ui_surface.slint";
 import { FileTransferEntry } from "stream_window.slint";
 import { DialogSurface, FontAwesomeIcons, IconButton, ImGuiFontStyle } from "common.slint";
 import { WorkbenchStyle, WorkbenchButton } from "workbench_controls.slint";
+import "../assets/fonts/Vazirmatn-FD-Regular.ttf";
+import "../assets/fonts/Vazirmatn-FD-Medium.ttf";
+import "../assets/fonts/Vazirmatn-FD-SemiBold.ttf";
+import "../assets/fonts/Vazirmatn-FD-Bold.ttf";
 
 export component FileTransferNotification inherits Window {
+    default-font-family: "Vazirmatn FD";  // BanDesk font
     title: "BanDesk";
     icon: @image-url("../../../resources/linux/crossdesk_256x256.png");
     preferred-width: 360px;

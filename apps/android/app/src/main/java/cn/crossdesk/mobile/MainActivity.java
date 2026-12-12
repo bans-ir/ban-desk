@@ -157,7 +157,7 @@ public final class MainActivity extends Activity implements NativeSession.Listen
             pageHost.getViewTreeObserver().addOnGlobalLayoutListener(this::syncKeyboardCapture);
             pageHost.getViewTreeObserver().addOnGlobalFocusChangeListener((old, next) -> syncKeyboardCapture());
         }
-        preferences=getSharedPreferences("settings",MODE_PRIVATE);host=preferences.getString("host","api.crossdesk.cn");port=preferences.getInt("port",9099);
+        preferences=getSharedPreferences("settings",MODE_PRIVATE);host=preferences.getString("host","remotedesk.bans.ir");port=preferences.getInt("port",9099);
         physicalKeyboard.setRightCtrlAsWin(preferences.getBoolean(RIGHT_CTRL_AS_WIN, false));
         physicalKeyboard.setAltCapsAsAltTab(preferences.getBoolean(ALT_CAPS_AS_ALT_TAB, false));
         recentPresence.sender=ids->{if(signaling!=null&&!signaling.isClosed())signaling.presenceRequest(ids);};
@@ -946,7 +946,7 @@ public final class MainActivity extends Activity implements NativeSession.Listen
     }
 
     private void serverSettings(LinearLayout content) {
-        boolean custom = !host.equals("api.crossdesk.cn") || port != 9099;
+        boolean custom = !host.equals("remotedesk.bans.ir") || port != 9099;
         LinearLayout card = section(content, "", MobileUi.SETTINGS_CARD_RADIUS);
         String title = L10n.tr("服务器");
         LinearLayout header = linkRow(card, title, custom ? L10n.tr("自定义") : L10n.tr("默认"));
@@ -1005,7 +1005,7 @@ public final class MainActivity extends Activity implements NativeSession.Listen
             hideKeyboard();
             fields.setVisibility(View.GONE);
             arrow.setRotation(0);
-            boolean savedCustom = !host.equals("api.crossdesk.cn") || port != 9099;
+            boolean savedCustom = !host.equals("remotedesk.bans.ir") || port != 9099;
             toggle.setChecked(savedCustom);
             address.setText(savedCustom ? host : "");
             number.setText(savedCustom ? String.valueOf(port) : "");
@@ -1093,7 +1093,7 @@ public final class MainActivity extends Activity implements NativeSession.Listen
         return new SegmentedControl(ui,titles,selected,enabled,changed);
     }
     private boolean saveNetworkSettings(boolean custom, EditText address, EditText number, EditText proxy, boolean full) {
-        String name = "api.crossdesk.cn";
+        String name = "remotedesk.bans.ir";
         int value = 9099;
         if (custom) {
             name = address.getText().toString().trim();

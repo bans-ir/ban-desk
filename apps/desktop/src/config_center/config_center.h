@@ -32,9 +32,7 @@ namespace crossdesk {
 class ConfigCenter {
  public:
   enum class LANGUAGE {
-    CHINESE = 0, ENGLISH = 1, RUSSIAN = 2, TRADITIONAL_CHINESE = 3,
-    JAPANESE = 4, KOREAN = 5, GERMAN = 6, FRENCH = 7, SPANISH = 8,
-    BRAZILIAN_PORTUGUESE = 9, TURKISH = 10, HEBREW = 11, PERSIAN = 12, SYSTEM = 13
+    PERSIAN = 0, ENGLISH = 1, SYSTEM = 2
   };
   // config.ini and numeric console commands reserve 10 for "follow system".
   static constexpr int kSystemLanguageSetting = 10;
@@ -228,7 +226,7 @@ class ConfigCenter {
   mutable std::mutex proxy_mutex_;
   ProxySettings proxy_;
   std::string signal_server_host_ = "";
-  std::string signal_server_host_default_ = "api.crossdesk.cn";
+  std::string signal_server_host_default_ = "remotedesk.bans.ir";
   int signal_server_port_ = 0;
   int server_port_default_ = 9099;
   bool enable_self_hosted_ = false;

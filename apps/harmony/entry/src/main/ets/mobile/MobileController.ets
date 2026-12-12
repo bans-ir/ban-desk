@@ -71,7 +71,7 @@ export class MobileState {
   privacyAvailable: boolean = false;
   modal: string = '';
   notice: string = '';
-  server: string = 'api.crossdesk.cn';
+  server: string = 'remotedesk.bans.ir';
   proxyRemoteSession: boolean = false;
   signalingProxy: string = '';
   port: string = '9099';
@@ -217,7 +217,7 @@ export class MobileController {
     this.context = context; this.store = new MobileStore(context);
     this.resolutionStore = new RemoteResolutionStore((key: string) => this.store.text(key, '[]'),
       (key: string, value: string) => this.store.put(key, value));
-    this.state.consent = this.store.flag('consent'); this.state.server = this.store.text('server', 'api.crossdesk.cn');
+    this.state.consent = this.store.flag('consent'); this.state.server = this.store.text('server', 'remotedesk.bans.ir');
     this.state.signalingProxy = this.store.text('signalingProxy');
     this.state.proxyRemoteSession = this.store.flag('proxyRemoteSession');
     this.state.port = this.store.text('port', '9099'); this.state.remote = this.store.text('lastRemote');

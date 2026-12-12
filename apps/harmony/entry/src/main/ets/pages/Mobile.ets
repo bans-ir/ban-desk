@@ -67,7 +67,7 @@ struct Mobile {
       this.editingProxy = this.state.signalingProxy;
       this.proxyRemoteSession = this.state.proxyRemoteSession;
       this.editingServer = this.state.server; this.editingPort = this.state.port;
-      this.customServer = this.state.server !== 'api.crossdesk.cn' || this.state.port !== '9099';
+      this.customServer = this.state.server !== 'remotedesk.bans.ir' || this.state.port !== '9099';
       this.previewToggle = this.state.previews;
     }
     this.getUIContext().animateTo({ duration: 200, curve: Curve.EaseInOut }, () => this.controller?.navigate(page));
@@ -500,7 +500,7 @@ struct Mobile {
             Toggle({ type: ToggleType.Switch, isOn: this.customServer }).selectedColor(MobileTheme.green)
               .margin(0).onChange((value: boolean) => {
                 this.customServer = value;
-                if (!value) { this.editingServer = 'api.crossdesk.cn'; this.editingPort = '9099'; }
+                if (!value) { this.editingServer = 'remotedesk.bans.ir'; this.editingPort = '9099'; }
               }).accessibilityText(tr("使用自定义服务器"))
           }.constraintSize({ minHeight: 48 }).width('100%')
           Column({ space: 12 }) {

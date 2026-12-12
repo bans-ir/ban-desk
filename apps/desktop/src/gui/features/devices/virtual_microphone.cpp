@@ -72,7 +72,7 @@ bool VirtualMicrophone::Open() {
   const auto device = FindVirtualCable();
   if (!device) {
 #ifdef __APPLE__
-    LOG_WARN("Core Audio did not publish the bundled CrossDesk Microphone");
+    LOG_WARN("Core Audio did not publish the bundled BanDesk Microphone");
 #else
     LOG_WARN("Microphone forwarding requires a virtual audio cable on the host");
 #endif

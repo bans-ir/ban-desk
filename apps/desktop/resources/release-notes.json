@@ -1,13 +1,13 @@
 {
   "fa": [
     "تازه‌های BanDesk 1.0.0",
-    "نخستین نسخهٔ BanDesk، بر پایهٔ CrossDesk 1.7.10.",
+    "نخستین نسخهٔ BanDesk.",
     "رابط کاربری فارسی و راست‌به‌چپ با قلم وزیرمتن.",
     "اتصال و رله از طریق سرور اختصاصی remotedesk.bans.ir."
   ],
   "en-US": [
     "What's New in BanDesk 1.0.0",
-    "First BanDesk release, based on CrossDesk 1.7.10.",
+    "First BanDesk release.",
     "Persian right-to-left interface with the Vazirmatn font.",
     "Connects and relays through the dedicated remotedesk.bans.ir server."
   ]

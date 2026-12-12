@@ -422,6 +422,11 @@ int SettingsManager::Load() {
           std::make_shared<Thumbnail>(owner_.cache_path_ + "/thumbnails/");
       legacy_history_->GetKeyAndIv(owner_.aes128_key_, owner_.aes128_iv_);
 
+      // First run returns early; still apply the configured UI language so the
+      // first window does not fall back to index 0 (Simplified Chinese).
+      owner_.language_button_value_ = static_cast<int>(owner_.config_center_->GetLanguage());
+      owner_.language_button_value_last_ = owner_.language_button_value_;
+
       Save();
       return -1;
     }

@@ -3648,7 +3648,9 @@ export component MainWindow inherits Window {
                             rows: 1 + (root.slint-backend-options.length > 0 ? 1 : 0) + (root.immersive-fullscreen-available ? 1 : 0);
                             SettingsRow {
                                 label: UiStrings.language; divider: root.immersive-fullscreen-available || root.slint-backend-options.length > 0;
-                                SettingsSelect { x: parent.width - 192px; y: 4px; width: 180px; model: root.language-options; current-index <=> root.language-index; }
+                                SettingsSelect { x: parent.width - 192px; y: 4px; width: 180px; model: root.language-options; current-index <=> root.language-index;
+                                    // 14 entries (Persian added) overflow the window; keep 13 rows visible and scroll.
+                                    maximum-popup-height: 13 * 23px + 8px; }
                             }
                             if root.immersive-fullscreen-available: SettingsHintToggleRow {
                                 label: UiStrings.immersive-fullscreen;

@@ -65,7 +65,11 @@ li { margin: 4px 0; }
 EOF
     for f in $(ls -t "$SRC"/bandesk-source-*.tar.gz); do
         b=$(basename "$f")
-        printf '<li><a href="%s"><code>%s</code></a> — %s</li>\n' "$b" "$b" "$(date -r "$f" +%Y-%m-%d)"
+        r=${b#bandesk-source-}; r=${r%.tar.gz}
+        # The app's Persian font draws digits in Persian; show both forms.
+        fa=$(printf '%s' "$r" | sed 's/0/۰/g;s/1/۱/g;s/2/۲/g;s/3/۳/g;s/4/۴/g;s/5/۵/g;s/6/۶/g;s/7/۷/g;s/8/۸/g;s/9/۹/g')
+        printf '<li><a href="%s"><code>%s</code></a> — نسخهٔ کد منبع <bdi dir="ltr">%s</bdi> — %s</li>\n' \
+            "$b" "$b" "$fa" "$(date -r "$f" +%Y-%m-%d)"
     done
     echo '</ul>'
     echo '</body>'

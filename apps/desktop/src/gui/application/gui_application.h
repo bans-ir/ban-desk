@@ -161,6 +161,11 @@ private:
   bool UpdateStreamKeyboardCapture(StreamView& view);
   bool AcceptStreamInput(StreamView& view, int slot = -1);
   void SyncIncomingControllers();
+  void SyncConnectionApprovals();
+  void AnswerConnectionApproval(bool allow);
+#ifdef _WIN32
+  void SyncServiceApprovals();
+#endif
   void SyncTrustedDevices();
   void SyncFileTransferNotifications();
   void SyncClipboardNotification();

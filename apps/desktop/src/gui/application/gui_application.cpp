@@ -2363,6 +2363,7 @@ void GuiApplication::ResetSettingsUi(bool gallery_window) {
   main->invoke_sync_swap_macos_ctrl_cmd(main->get_swap_macos_ctrl_cmd());
   main->set_lock_on_disconnect_enabled(config_center_->IsLockOnDisconnect());
   main->set_trusted_devices_only(config_center_->IsTrustedDevicesOnly());
+  main->set_require_connection_approval(config_center_->IsConnectionApprovalRequired());
 #if defined(_WIN32) || defined(__APPLE__) || (defined(__linux__) && !defined(__OHOS__))
   main->set_privacy_setting_available(true);
   main->set_lock_on_disconnect_available(true);
@@ -4088,6 +4089,7 @@ void GuiApplication::Tick() {
   SyncSessionVideoStats();
   UpdateVideoFrameScheduler();
   SyncIncomingControllers();
+  SyncConnectionApprovals();
   SyncTrustedDevices();
   for (auto it = ui_->file_browsers.begin(); it != ui_->file_browsers.end();) {
     if (!it->second->Tick()) it = ui_->file_browsers.erase(it);
@@ -6277,7 +6279,9 @@ void GuiApplication::SyncStreamWindow(StreamView& view) {
               : ConnectionStatusText(status, localization_language_index_)));
   stream->set_receiving_text(UiText(
           waiting_for_frame
-              ? localization::receiving_screen[localization_language_index_]
+              ? props->approval_waiting_
+                    ? localization::Literal("正在等待对方确认连接…", localization_language_index_)
+                    : localization::receiving_screen[localization_language_index_]
               : std::string{}));
   stream->set_mouse_control_enabled(props->control_mouse_);
   stream->set_view_only(props->view_only_);
@@ -6694,6 +6698,7 @@ void GuiApplication::ScheduleNextVideoFrame() {
 
 void GuiApplication::BindTrustedDeviceCallbacks(bool gallery_window) {
   const auto main = ui_->Window(gallery_window);
+  main->on_approval_answer([this](bool allow) { AnswerConnectionApproval(allow); });
   main->on_trust_action([this, main](
       slint::SharedString action, slint::SharedString id, slint::SharedString key) {
     const auto message = [this](const char* text) {
@@ -6796,6 +6801,63 @@ void GuiApplication::SyncTrustedDevices() {
       window->set_trusted_devices_error(UiText(localization::Literal(
           "无法读取设备身份或可信列表，请修复后再启用。", localization_language_index_)));
   }
+}
+
+void GuiApplication::SyncConnectionApprovals() {
+  if (!ui_) return;
+  approval_ui_available_ = true;
+  std::vector<PendingApproval> local = PendingApprovals();
+  const PendingApproval* shown = local.empty() ? nullptr : &local.front();
+  bool remote = false;
+#ifdef _WIN32
+  if (!shown && managed_host_frontend_ && !frontend_approvals_.empty()) {
+    shown = &frontend_approvals_.front();
+    remote = true;
+  }
+#endif
+  auto& main = ui_->main;
+  if (!shown) {
+    if (!approval_shown_id_.empty()) {
+      approval_shown_id_.clear();
+      approval_shown_seconds_ = -1;
+      main->set_approval_device(UiText(std::string{}));
+    }
+    return;
+  }
+  if (shown->id != approval_shown_id_ || remote != approval_shown_remote_) {
+    approval_shown_id_ = shown->id;
+    approval_shown_remote_ = remote;
+    approval_shown_seconds_ = -1;
+    // Controller sessions use "C-" plus the controller device ID.
+    std::string id = shown->id;
+    if (id.rfind("C-", 0) == 0) id.erase(0, 2);
+    const std::string label = id.rfind("lan/", 0) == 0 ? id.substr(4) : FormatPeerId(id.c_str());
+    main->set_approval_device(UiText(label));
+    ShowMainWindow();
+  }
+  if (shown->seconds_left != approval_shown_seconds_) {
+    approval_shown_seconds_ = shown->seconds_left;
+    std::string text = localization::Literal("{0} 秒后自动拒绝", localization_language_index_);
+    const auto at = text.find("{0}");
+    if (at != std::string::npos) text.replace(at, 3, std::to_string(shown->seconds_left));
+    main->set_approval_countdown(UiText(text));
+  }
+}
+
+void GuiApplication::AnswerConnectionApproval(bool allow) {
+  const std::string id = std::exchange(approval_shown_id_, {});
+  approval_shown_seconds_ = -1;
+  if (ui_) ui_->main->set_approval_device(UiText(std::string{}));
+  if (id.empty()) return;
+#ifdef _WIN32
+  if (approval_shown_remote_) {
+    std::erase_if(frontend_approvals_, [&](const auto& item) { return item.id == id; });
+    if (!SendLocalHostCommand({{"op", "approval_result"}, {"id", id}, {"allow", allow}}))
+      LOG_WARN("Cannot send the connection decision to the BanDesk service");
+    return;
+  }
+#endif
+  ResolveApproval(id, allow);
 }
 
 void GuiApplication::SyncIncomingControllers() {
@@ -7714,6 +7776,11 @@ bool GuiApplication::PersistSettingsFromUi(bool gallery_window) {
         "无法保存可信设备设置，请重试。", localization_language_index_)));
     return false;
   }
+  if (config_center_->SetConnectionApprovalRequired(
+          main->get_require_connection_approval()) != 0) {
+    main->set_settings_save_error(UiText(localization::Literal("保存失败，请重试", localization_language_index_)));
+    return false;
+  }
   TickControllerTrust();
   if (!SaveNetworkAccess(main->get_ip_direct_enabled_draft(), ip_only)) {
     main->set_settings_save_error(UiText(localization::ip_only_save_failed[localization_language_index_]));
@@ -8030,6 +8097,12 @@ void GuiApplication::CloseDisconnectedSessions() {
   for (const auto& props : closed) {
     if (props->polling_join_) PollIdJoin(props);
     if (props->join_error_) continue;
+    if (const int rejection = props->approval_rejection_.load()) {
+      offline_warning_text_ = localization::Literal(rejection == 1
+          ? "对方拒绝了连接请求。" : "对方未在规定时间内确认连接请求。",
+          localization_language_index_);
+      show_offline_warning_window_ = true;
+    }
     if (props->remote_trust_rejected_) {
       const auto target = props->lan_session_
           ? lan::FormatEndpoint(props->lan_session_->target.address, props->lan_session_->target.port)

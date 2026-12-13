@@ -94,6 +94,7 @@ int GuiApplication::RunUnattended(void* stop_event, UnattendedPower& power) {
       MiniRtcResumeSignal(peer_);
     }
     TickSignalReconnect();
+    SyncServiceApprovals();
     TickControllerTrust();
     // The GUI owns presence/announcement subscriptions on this transport.
     // Publishing an empty headless subscription would replace its device list.

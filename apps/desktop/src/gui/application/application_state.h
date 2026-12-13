@@ -59,6 +59,10 @@ struct UiState {
   bool reload_recent_connections_ = true;
   bool show_offline_warning_window_ = false;
   std::string offline_warning_text_;
+  // Connection request currently shown in the main window.
+  std::string approval_shown_id_;
+  bool approval_shown_remote_ = false;
+  int approval_shown_seconds_ = -1;
   bool re_enter_remote_id_ = false;
 };
 

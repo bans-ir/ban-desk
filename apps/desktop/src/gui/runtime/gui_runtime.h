@@ -223,6 +223,13 @@ class GuiRuntime : protected gui_detail::GuiState {
   bool HandleDeviceTrustMessage(const std::string& remote_id, PeerEventHandler* events,
                                const char* data, size_t size);
   void TickControllerTrust();
+  // Incoming controllers waiting for someone at this device to allow them.
+  struct PendingApproval {
+    std::string id;
+    int seconds_left = 0;
+  };
+  std::vector<PendingApproval> PendingApprovals();
+  void ResolveApproval(const std::string& remote_id, bool allow);
   void HandleSessionUnlockMessage(const std::string& id, PeerEventHandler* events,
                                   const nlohmann::json& message);
   void SubmitSessionUnlock(const std::shared_ptr<RemoteSession>& session,
@@ -254,6 +261,10 @@ class GuiRuntime : protected gui_detail::GuiState {
     bool unlock_requested = false;
 #endif
     bool pending = false, invalid = false, closing = false, capable = false;
+    enum class Approval { none, waiting, allowed, denied };
+    Approval approval = Approval::none;
+    std::chrono::steady_clock::time_point approval_deadline{};
+    bool approval_announced = false;
     bool IsTrusted(const TrustedDevices* devices) const {
       return devices && !invalid && !closing && verified &&
              devices->Contains(verified->public_key);
@@ -261,6 +272,13 @@ class GuiRuntime : protected gui_detail::GuiState {
   };
   std::mutex controller_trust_mutex_;
   std::map<std::string, ControllerTrust> controller_trust_;
+  // False where nobody can answer a request (headless, or a Windows service
+  // without its desktop app): requests are then refused instead of waiting.
+  std::atomic<bool> approval_ui_available_{false};
+  // Windows desktop app attached to the service: requests the service holds.
+  std::vector<PendingApproval> frontend_approvals_;
+  // Windows service: the request list last sent to the desktop app.
+  std::string approvals_sent_signature_;
   void SetControllerPrivacySupport(const std::string& remote_id, bool supported);
   // Caller holds connection_status_mutex_ exclusively. Turns privacy off when
   // any connected controller lacks support, or on for the first automatic one.

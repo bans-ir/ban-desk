@@ -86,6 +86,11 @@ inline int ApplyMainWindowStrings(
   trust.set_trust(Text(localization::Literal("信任此设备", language)));
   trust.set_remove(Text(localization::Literal("移除信任", language)));
   trust.set_close(Text(localization::message_close[language]));
+  trust.set_approval_setting(Text(localization::Literal("每次连接需本机确认", language)));
+  trust.set_approval_title(Text(localization::Literal("连接请求", language)));
+  trust.set_approval_body(Text(localization::Literal("以下设备请求连接本机：", language)));
+  trust.set_allow(Text(localization::Literal("允许连接", language)));
+  trust.set_deny(Text(localization::Literal("拒绝连接", language)));
   auto& feedback = window->global<ui::FeedbackStrings>();
   feedback.set_title(Text(localization::Literal("反馈与建议", language)));
   feedback.set_copy_current(Text(localization::Literal("复制诊断 ID", language)));

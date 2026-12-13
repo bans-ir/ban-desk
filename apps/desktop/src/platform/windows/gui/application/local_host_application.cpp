@@ -173,6 +173,24 @@ void GuiApplication::PollHostPresence(uint64_t now) {
   }
 }
 
+void GuiApplication::SyncServiceApprovals() {
+  // The service has no window: the attached desktop app asks the user.
+  approval_ui_available_ = local_host_ && local_gui_ready_.load();
+  if (!approval_ui_available_) {
+    approvals_sent_signature_.clear();
+    return;
+  }
+  Json items = Json::array();
+  std::string signature = "approvals";
+  for (const auto& item : PendingApprovals()) {
+    items.push_back({{"id", item.id}, {"seconds", item.seconds_left}});
+    signature += '\0' + item.id + '\0' + std::to_string(item.seconds_left);
+  }
+  if (signature == approvals_sent_signature_) return;
+  if (local_host_->Send({{"op", "approvals"}, {"items", items}}))
+    approvals_sent_signature_ = std::move(signature);
+}
+
 void GuiApplication::TickLocalHost() {
   if (!local_host_) return;
   const auto error = [this](const std::string& message) {
@@ -232,6 +250,7 @@ void GuiApplication::TickLocalHost() {
       if (unattended_host_) {
         if (op == "attached" || op == "hello" || op == "detached") {
           local_gui_ready_ = op != "detached";
+          approvals_sent_signature_.clear();
           // Wait for the frontend to report whether it already owns a LAN session.
           frontend_lan_controller_ = op == "attached" || (op == "hello" && message.value("lan_controller", false));
           if (op == "detached") {
@@ -263,6 +282,10 @@ void GuiApplication::TickLocalHost() {
         if (!local_gui_ready_) continue;
         if (op == "lan_controller") {
           frontend_lan_controller_ = message.at("connected").get<bool>();
+          continue;
+        }
+        if (op == "approval_result") {
+          ResolveApproval(message.at("id").get<std::string>(), message.at("allow").get<bool>());
           continue;
         }
         if (op == "privacy_cursor") {
@@ -471,6 +494,7 @@ void GuiApplication::TickLocalHost() {
           local_reconnect_on_attach_ = !local_host_->Send(
               {{"op", "reconnect"}, {"request", local_reconnect_request_}});
       } else if (op == "detached") {
+        frontend_approvals_.clear();
         SharedDxgiCursorState().SetExternalCursorHidden(false);
         signal_connected_ = false;
         device_presence_cache_.SetSignalConnected(false);
@@ -631,6 +655,13 @@ void GuiApplication::TickLocalHost() {
           local_reconnect_deadline_ = 0;
           if (!message.at("ok").get<bool>())
             error(localization::host_reconnect_failed[localization_language_index_]);
+        }
+      } else if (op == "approvals") {
+        frontend_approvals_.clear();
+        for (const auto& item : message.at("items")) {
+          const auto id = item.at("id").get<std::string>();
+          if (id.empty() || id.size() > 128) continue;
+          frontend_approvals_.push_back({id, item.value("seconds", 0)});
         }
       } else if (op == "ip_policy_rejected") {
         if (host_ip_policy_.Reject(message.at("request").get<uint64_t>())) {

@@ -114,6 +114,7 @@ class ConfigCenter {
   bool IsMuteLocalAudio() const { return mute_local_audio_.load(); }
   int SetLockOnDisconnect(bool enabled);
   int SetTrustedDevicesOnly(bool enabled);
+  int SetConnectionApprovalRequired(bool enabled);
   int SetSaveRemotePreviews(bool enabled);
   int SetPauseVideoWhenMinimized(bool enabled);
   int SetUseRemoteCursor(bool enabled);
@@ -173,6 +174,8 @@ class ConfigCenter {
 #endif
   bool IsLockOnDisconnect() const;
   bool IsTrustedDevicesOnly() const;
+  // Each incoming controller waits until someone at this device allows it.
+  bool IsConnectionApprovalRequired() const;
   bool IsSaveRemotePreviews() const;
   bool IsPauseVideoWhenMinimized() const;
   bool UseRemoteCursor() const { return use_remote_cursor_.load(); }
@@ -244,6 +247,7 @@ class ConfigCenter {
   std::atomic<bool> mute_local_audio_{false};
   std::atomic<bool> lock_on_disconnect_{false};
   std::atomic<bool> trusted_devices_only_{false};
+  std::atomic<bool> connection_approval_required_{false};
   std::atomic<bool> save_remote_previews_{true};
   std::atomic<bool> pause_video_when_minimized_{true};
   std::atomic<bool> use_remote_cursor_{true};

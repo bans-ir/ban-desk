@@ -161,6 +161,10 @@ struct RemoteSession {
   // Transport callbacks request window closure; only the UI thread destroys it.
   std::atomic<bool> remote_close_pending_{false};
   std::atomic<bool> remote_trust_rejected_{false};
+  // The host asked someone there to allow this connection.
+  std::atomic<bool> approval_waiting_{false};
+  // 1: the host declined; 2: nobody answered in time.
+  std::atomic<int> approval_rejection_{0};
   std::string audio_label_ = kAudioStream;
   std::string data_label_ = kDataStream;
   std::string mouse_label_ = kMouseStream;

@@ -320,6 +320,8 @@ int ConfigCenter::Load(LoadMode mode) {
   trusted_devices_only_.store(
       ini_->GetValue(section_, "trusted_devices_only", nullptr) != nullptr &&
       ini_->GetBoolValue(section_, "trusted_devices_only", true));
+  connection_approval_required_.store(
+      ini_->GetBoolValue(section_, "require_connection_approval", false));
   save_remote_previews_.store(
       ini_->GetBoolValue(section_, "save_remote_previews", true));
   pause_video_when_minimized_.store(
@@ -480,6 +482,8 @@ int ConfigCenter::Save() {
   ini_->SetBoolValue(section_, "mute_local_audio", mute_local_audio_.load());
   ini_->SetBoolValue(section_, "lock_on_disconnect", lock_on_disconnect_.load());
   ini_->SetBoolValue(section_, "trusted_devices_only", trusted_devices_only_.load());
+  ini_->SetBoolValue(section_, "require_connection_approval",
+                     connection_approval_required_.load());
   ini_->SetBoolValue(section_, "save_remote_previews",
                     save_remote_previews_.load());
   ini_->SetBoolValue(section_, "pause_video_when_minimized",
@@ -531,6 +535,8 @@ std::string ConfigCenter::ExportSharedHostConfig(std::optional<bool> ip_only,
   host.SetBoolValue(section_, "nvenc_single_pass", realtime_rc);
   host.SetLongValue(section_, "video_encode_format", static_cast<long>(video_encode_format_));
   host.SetBoolValue(section_, "trusted_devices_only", trusted_devices_only_.load());
+  host.SetBoolValue(section_, "require_connection_approval",
+                    connection_approval_required_.load());
   host.SetBoolValue(section_, "lock_on_disconnect", lock_on_disconnect_.load());
   host.SetBoolValue(section_, "enable_privacy_screen", false);
   host.SetBoolValue(section_, "save_remote_previews", false);
@@ -575,6 +581,7 @@ int ConfigCenter::ApplySharedHostConfig(const std::string& contents, bool* save_
       section_, "disable_receiver_padding_probing",
       kDefaultDisableReceiverPaddingProbing);
   const bool trusted = host.GetBoolValue(section_, "trusted_devices_only", false);
+  const bool approval = host.GetBoolValue(section_, "require_connection_approval", false);
   const bool lock = host.GetBoolValue(section_, "lock_on_disconnect", lock_on_disconnect_.load());
   MiniRtcSignalServerAddress address{};
   if (!MiniRtcIsValidTurnMode(turn) || !format ||
@@ -600,6 +607,7 @@ int ConfigCenter::ApplySharedHostConfig(const std::string& contents, bool* save_
                    {"disable_receiver_padding_probing",
                     disable_receiver_padding_probing ? "true" : "false"},
                    {"trusted_devices_only", trusted ? "true" : "false"},
+                   {"require_connection_approval", approval ? "true" : "false"},
                    {"lock_on_disconnect", lock ? "true" : "false"}}) != 0) {
 #ifdef _WIN32
     if (old_proxy.credential != proxy.credential) RemoveProxyPassword(proxy, directory);
@@ -623,6 +631,7 @@ int ConfigCenter::ApplySharedHostConfig(const std::string& contents, bool* save_
   desktop_realtime_rate_control_.store(realtime_rc);
   video_encode_format_ = *format;
   trusted_devices_only_.store(trusted);
+  connection_approval_required_.store(approval);
   lock_on_disconnect_.store(lock);
   return 0;
 }
@@ -1009,6 +1018,15 @@ int ConfigCenter::SetTrustedDevicesOnly(bool enabled) {
   return 0;
 }
 bool ConfigCenter::IsTrustedDevicesOnly() const { return trusted_devices_only_.load(); }
+
+int ConfigCenter::SetConnectionApprovalRequired(bool enabled) {
+  if (StoreValues({{"require_connection_approval", enabled ? "true" : "false"}}) != 0) return -1;
+  connection_approval_required_.store(enabled);
+  return 0;
+}
+bool ConfigCenter::IsConnectionApprovalRequired() const {
+  return connection_approval_required_.load();
+}
 
 int ConfigCenter::SetMuteLocalAudio(bool enabled) {
   if (mute_local_audio_.load() == enabled) return 0;

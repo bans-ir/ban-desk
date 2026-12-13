@@ -33,6 +33,11 @@ export global TrustStrings {
     in property <string> show-fingerprint: "View fingerprint";
     in property <string> hide-fingerprint: "Hide fingerprint";
     in property <string> close: "Close";
+    in property <string> approval-setting: "Approve each connection on this device";
+    in property <string> approval-title: "Connection request";
+    in property <string> approval-body: "This device wants to connect to your computer:";
+    in property <string> allow: "Allow";
+    in property <string> deny: "Deny";
 }
 
 component FingerprintBlock inherits Rectangle {

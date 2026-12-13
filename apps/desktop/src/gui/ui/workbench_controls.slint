@@ -59,7 +59,7 @@ export component WorkbenchButton inherits FlatSurface {
         : root.icon == "" ? 0px : glyph.preferred-width;
     in property <length> icon-gap: root.icon-width > 0px && root.text != "" ? 8px : 0px;
     in property <length> text-size: 13px;
-    in property <color> text-color: root.destructive || root.primary ? white : WorkbenchStyle.text;
+    in property <color> text-color: root.destructive || root.positive || root.primary ? white : WorkbenchStyle.text;
     in property <color> normal-outline-color: ButtonStyle.border;
     in property <color> normal-background: ButtonStyle.surface;
     in property <color> hover-background: ButtonStyle.hover;
@@ -70,11 +70,13 @@ export component WorkbenchButton inherits FlatSurface {
     in property <bool> tooltip-above: false;
     in property <bool> tooltip-align-left: false;
     in property <bool> tooltip-suppressed: false;
-    in property <color> icon-color: root.destructive ? white : root.primary
+    in property <color> icon-color: root.destructive || root.positive ? white : root.primary
         ? (root.soft && !touch.has-hover && !root.show-focus ? WorkbenchStyle.accent : white)
         : ControlStyle.icon;
     in property <bool> primary: false;
     in property <bool> destructive: false;
+    // Green confirm action, the counterpart of destructive.
+    in property <bool> positive: false;
     in property <bool> soft: false;
     in property <bool> quiet: false;
     in property <bool> enabled: true;
@@ -91,7 +93,7 @@ export component WorkbenchButton inherits FlatSurface {
     width: 112px;
     height: 36px;
     border-radius: UiRadius.control;
-    outline-enabled: root.show-focus || (!root.quiet && !root.soft && !root.primary && !root.destructive);
+    outline-enabled: root.show-focus || (!root.quiet && !root.soft && !root.primary && !root.destructive && !root.positive);
     outline-focused: root.show-focus;
     outline-color: !root.enabled ? ButtonStyle.disabled-border
         : root.show-focus ? WorkbenchStyle.accent
@@ -99,6 +101,8 @@ export component WorkbenchButton inherits FlatSurface {
         : touch.has-hover ? ButtonStyle.hover-border : root.normal-outline-color;
     background: root.destructive
         ? (touch.pressed ? #912018 : touch.has-hover ? #b42318 : #d92d20)
+        : root.positive
+        ? (touch.pressed ? #0f5a3d : touch.has-hover ? #146f4b : WorkbenchStyle.success)
         : root.soft
         ? (root.primary
             ? (touch.pressed ? #254cc0 : touch.has-hover || root.show-focus ? WorkbenchStyle.accent : #dce7ff)
@@ -143,7 +147,7 @@ export component WorkbenchButton inherits FlatSurface {
             accessible-role: none;
         }
     }
-    if root.show-focus && (root.primary || root.destructive): Rectangle {
+    if root.show-focus && (root.primary || root.destructive || root.positive): Rectangle {
         x: UiDirection.mx(parent.width, self.width, 3px); y: 3px; width: parent.width - 6px; height: parent.height - 6px;
         border-radius: max(0px, root.border-radius - 3px);
         border-width: 1px; border-color: white;

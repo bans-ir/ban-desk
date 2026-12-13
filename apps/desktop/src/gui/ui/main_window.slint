@@ -3351,12 +3351,12 @@ export component MainWindow inherits Window {
                     alignment: center; spacing: 12px;
                     WorkbenchButton {
                         width: max(112px, self.content-width); height: 32px;
-                        primary: true; text: TrustStrings.allow;
+                        positive: true; text: TrustStrings.allow;
                         clicked => { root.approval-answer(true); }
                     }
                     WorkbenchButton {
                         width: max(112px, self.content-width); height: 32px;
-                        text: TrustStrings.deny;
+                        destructive: true; text: TrustStrings.deny;
                         clicked => { root.approval-answer(false); }
                     }
                 }

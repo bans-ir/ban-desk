@@ -25,7 +25,7 @@ namespace crossdesk {
 
 namespace {
 constexpr unsigned char kDockIcon[] = {
-#include "crossdesk.icns.h"
+#include "bandesk.icns.h"
 };
 
 constexpr unsigned char kStatusItemSvg[] = {

@@ -6,7 +6,7 @@
 
 namespace crossdesk::platform {
 
-// Keep this in sync with crossdesk.rc and crossdesk_portable.rc. Elevating a
+// Keep this in sync with bandesk.rc and bandesk_portable.rc. Elevating a
 // portable build manually must not change its normal login startup policy.
 #if !defined(CROSSDESK_DEBUG) && \
     (!defined(CROSSDESK_PORTABLE) || !CROSSDESK_PORTABLE)

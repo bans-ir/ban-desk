@@ -13,9 +13,9 @@ done
 
 for s in 16 24 32 48 64 128 256; do rsvg-convert -w $s -h $s "$SVG" -o "$TMP/ico_$s.png"; done
 magick "$TMP"/ico_16.png "$TMP"/ico_24.png "$TMP"/ico_32.png "$TMP"/ico_48.png \
-       "$TMP"/ico_64.png "$TMP"/ico_128.png "$TMP"/ico_256.png "$RES/windows/crossdesk.ico"
+       "$TMP"/ico_64.png "$TMP"/ico_128.png "$TMP"/ico_256.png "$RES/windows/bandesk.ico"
 
 for s in 16 32 128 256 512 1024; do rsvg-convert -w $s -h $s "$SVG" -o "$TMP/icns_$s.png"; done
-png2icns "$RES/macos/crossdesk.icns" "$TMP"/icns_{16,32,128,256,512,1024}.png >/dev/null
+png2icns "$RES/macos/bandesk.icns" "$TMP"/icns_{16,32,128,256,512,1024}.png >/dev/null
 
 echo "Icons regenerated from $SVG"

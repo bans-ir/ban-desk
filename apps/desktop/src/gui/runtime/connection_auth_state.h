@@ -20,17 +20,22 @@ class ConnectionAuthState {
     bool validating = false;
     bool checking_delivery = false, received = false, unresponsive = false;
     bool incorrect_password = false;
+    // Asking the host's user instead of giving a password, and the host's
+    // answer that it does not take such requests.
+    bool requesting_approval = false, approval_unavailable = false;
     MiniRtcJoinFailureKind error = MiniRtcJoinFailureKind::Unknown;
     int retry_after = 0;
   };
 
-  bool Begin(std::string_view password, Clock::time_point now = Clock::now()) {
+  bool Begin(std::string_view password, bool approval = false,
+             Clock::time_point now = Clock::now()) {
     std::lock_guard lock(mutex_);
     if (retry_at_ > now) return false;
     state_ = {};
     retry_at_ = {};
-    state_.password_required = password.empty();
-    state_.validating = !password.empty();
+    state_.requesting_approval = approval;
+    state_.password_required = !approval && password.empty();
+    state_.validating = approval || !password.empty();
     return state_.validating;
   }
 
@@ -44,6 +49,8 @@ class ConnectionAuthState {
     state_.unresponsive = reply.value("error_code", "") == "REMOTE_UNRESPONSIVE";
     state_.incorrect_password =
         failure.kind == MiniRtcJoinFailureKind::AuthenticationFailed;
+    const auto unavailable = reply.find("approval_unavailable");
+    state_.approval_unavailable = unavailable != reply.end() && *unavailable == true;
     state_.password_required =
         state_.incorrect_password ||
         failure.kind == MiniRtcJoinFailureKind::PasswordRequired;

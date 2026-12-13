@@ -945,6 +945,10 @@ export component MainWindow inherits Window {
     in property <string> connection-retry-label;
     in property <bool> connection-password-required: false;
     in property <bool> connection-validating: false;
+    in property <bool> connection-approval-available: false;
+    callback connection-request-approval();
+    private property <bool> show-approval-request: !root.lan-open && root.connection-approval-available
+        && root.connection-password-required && !root.connection-validating && !root.entering-invite;
     in-out property <string> connection-password: "";
     in-out property <bool> connection-remember-password: false;
     in property <bool> permission-dialog-open: false;
@@ -3418,6 +3422,7 @@ export component MainWindow inherits Window {
             y: (parent.height - self.height) / 2;
             width: min(parent.width - 32px, max(340px, prompt-actions.preferred-width + 48px));
             height: (root.prompt-password-required && !root.prompt-validating ? 236px : 168px)
+                + (root.show-approval-request ? 32px : 0px)
                 + max(0px, connection-prompt-text.preferred-height - 46px)
                 + max(0px, invite-notice.height - 30px);
             connection-prompt-text := Text {
@@ -3463,6 +3468,21 @@ export component MainWindow inherits Window {
                         if root.lan-open { root.lan-remember-password = !root.lan-remember-password; }
                         else { root.connection-remember-password = !root.connection-remember-password; }
                     }
+                }
+            }
+            if root.show-approval-request: Text {
+                x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2);
+                y: connection-prompt-text.y + connection-prompt-text.height + 96px;
+                height: 22px;
+                text: TrustStrings.approval-request;
+                color: WorkbenchStyle.accent; font-size: 13px; font-weight: 500;
+                vertical-alignment: center;
+                accessible-role: button;
+                accessible-label: self.text;
+                accessible-action-default => { root.connection-request-approval(); }
+                TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.connection-request-approval(); }
                 }
             }
             fingerprint-label := Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;

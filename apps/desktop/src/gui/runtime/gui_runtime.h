@@ -13,6 +13,7 @@
 #include <deque>
 #include <future>
 #include <memory>
+#include <set>
 #include <string>
 
 #if defined(_WIN32) || (defined(__linux__) && !defined(__OHOS__))
@@ -275,6 +276,12 @@ class GuiRuntime : protected gui_detail::GuiState {
   // False where nobody can answer a request (headless, or a Windows service
   // without its desktop app): requests are then refused instead of waiting.
   std::atomic<bool> approval_ui_available_{false};
+  // Controllers the server let in without a password ("approval_request").
+  std::mutex approval_guests_mutex_;
+  std::set<std::string> approval_guests_;
+  // Whether the server knows this host takes such requests (-1: not sent).
+  std::atomic<int> approval_announced_{-1};
+  void AnnounceApprovalRequests();
   // Windows desktop app attached to the service: requests the service holds.
   std::vector<PendingApproval> frontend_approvals_;
   // Windows service: the request list last sent to the desktop app.

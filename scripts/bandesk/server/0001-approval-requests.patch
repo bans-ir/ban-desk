@@ -1,0 +1,194 @@
+From 439412188ed2a3c7de54aa24b792269512b8c938 Mon Sep 17 00:00:00 2001
+From: ali <ali@localserver>
+Date: Sun, 13 Dec 2026 16:14:55 +0000
+Subject: [PATCH] Let hosts ask their user about password-less connection
+ requests
+
+A controller may join with "ID@approval:" instead of a password. The
+server admits it only when that host has sent
+{"type":"approval_requests","enabled":true} on its current connection,
+and then tells the host, before the join, that this controller gave no
+password ({"type":"approval_request","required":true}). The host holds
+the controller until its user allows it. Otherwise the controller gets
+PASSWORD_REQUIRED with "approval_unavailable": true.
+
+Hosts that never send approval_requests (every older client) are
+unchanged: a password-less join is never admitted to them. Requests
+are limited to 5 per minute per target device.
+
+Also add docker/bandesk.dockerfile, which packages a locally built
+binary on this machine's Ubuntu release.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ docker/bandesk.dockerfile  | 12 +++++++
+ src/signal_negotiation.cpp | 68 +++++++++++++++++++++++++++++++++++---
+ src/signal_negotiation.h   |  6 ++++
+ src/signal_server.cpp      |  3 ++
+ 4 files changed, 84 insertions(+), 5 deletions(-)
+ create mode 100644 docker/bandesk.dockerfile
+
+diff --git a/docker/bandesk.dockerfile b/docker/bandesk.dockerfile
+new file mode 100644
+index 0000000..48823c8
+--- /dev/null
++++ b/docker/bandesk.dockerfile
+@@ -0,0 +1,12 @@
++# BanDesk build of the signaling server, on the Ubuntu release it is built on.
++FROM docker.arvancloud.ir/library/ubuntu:26.04
++ENV DEBIAN_FRONTEND=noninteractive
++COPY docker/apt.sources /etc/apt/sources.list.d/ubuntu.sources
++RUN apt-get update && \
++    apt-get install -y --no-install-recommends ca-certificates libsqlite3-0 libstdc++6 openssl && \
++    rm -rf /var/lib/apt/lists/*
++COPY --chmod=755 docker/start.sh /start.sh
++COPY --chmod=755 docker/generate_certs.sh /docker/generate_certs.sh
++COPY --chmod=755 dist/crossdesk_server /crossdesk-server/crossdesk_server
++COPY src/admin/web /crossdesk-server/admin
++ENTRYPOINT ["/start.sh"]
+diff --git a/src/signal_negotiation.cpp b/src/signal_negotiation.cpp
+index 0768690..dcd7740 100644
+--- a/src/signal_negotiation.cpp
++++ b/src/signal_negotiation.cpp
+@@ -412,6 +412,7 @@ void SignalNegotiation::AddLoginCapabilities(websocketpp::connection_hdl hdl,
+ void SignalNegotiation::ForgetSignalingHandle(websocketpp::connection_hdl hdl) {
+   receipt_hosts_.erase(hdl);
+   invite_requests_.erase(hdl);
++  approval_hosts_.erase(hdl);
+ }
+ 
+ bool SignalNegotiation::CompleteLogin(websocketpp::connection_hdl hdl,
+@@ -759,6 +760,41 @@ bool SignalNegotiation::join_transmission(websocketpp::connection_hdl hdl,
+   if (!request_id.empty()) failure["request_id"] = request_id;
+   const DeliveryKey key{transmission_id, user_id};
+   if (AlreadyDelivered(key, hdl, request_id)) return true;
++  // "approval:" asks the host's user instead of giving a password. Only a host
++  // that turned this on (approval_requests) ever sees such a controller.
++  const bool approval = password == "approval:";
++  if (approval) {
++    if (!ValidDeviceCredentials(transmission_id, "") || IsTemporaryControllerId(transmission_id)) {
++      SetFailure(failure, "AUTHENTICATION_FAILED", "Authentication failed");
++      send_msg_(hdl, failure);
++      return true;
++    }
++    const auto host_hdl = transmission_manager_->GetWsHandle(
++        transmission_manager_->GetHostIdOfTransmission(transmission_id));
++    if (host_hdl.expired() || !approval_hosts_.count(host_hdl)) {
++      SetFailure(failure, "PASSWORD_REQUIRED", "Password required");
++      failure["approval_unavailable"] = true;
++      send_msg_(hdl, failure);
++      return true;
++    }
++    const auto now = std::chrono::steady_clock::now();
++    auto& times = approval_times_[transmission_id];
++    while (!times.empty() && now - times.front() > std::chrono::seconds(60)) times.pop_front();
++    if (times.size() >= 5) {
++      SetFailure(failure, "AUTHENTICATION_THROTTLED", "Too many authentication attempts");
++      failure["retry_after"] = static_cast<int>(std::max<int64_t>(1,
++          std::chrono::duration_cast<std::chrono::seconds>(
++              std::chrono::seconds(60) - (now - times.front())).count()));
++      send_msg_(hdl, failure);
++      return true;
++    }
++    times.push_back(now);
++    if (approval_times_.size() > 4096) {
++      for (auto it = approval_times_.begin(); it != approval_times_.end();)
++        it = it->second.empty() || now - it->second.back() > std::chrono::seconds(60)
++                 ? approval_times_.erase(it) : std::next(it);
++    }
++  }
+   if (password.empty() && ValidDeviceCredentials(transmission_id, password)) {
+     // Older desktops probe with ID@ to open their password dialog. This is
+     // not a password guess: never read the target record, spend a credential
+@@ -771,10 +807,9 @@ bool SignalNegotiation::join_transmission(websocketpp::connection_hdl hdl,
+   // clients use the original transmission_id format.
+   const bool temporary = password.rfind("invite:", 0) == 0;
+   if (temporary) password.erase(0, 7);
+-  AuthenticateDevice(
+-      hdl, source_address, transmission_id, password, failure,
+-      DeviceAuthLimiter::Operation::RemoteConnection, dispatch,
+-      [this, hdl, transmission_id, user_id, request_id, temporary, failure](const auto& invite) mutable {
++  auto admit =
++      [this, hdl, transmission_id, user_id, request_id, temporary, approval, failure](
++          const std::optional<DeviceDBManager::Invite>& invite) mutable {
+         std::string host_id =
+             transmission_manager_->GetHostIdOfTransmission(transmission_id);
+         websocketpp::connection_hdl host_hdl =
+@@ -846,12 +881,35 @@ bool SignalNegotiation::join_transmission(websocketpp::connection_hdl hdl,
+         if (remaining && *remaining >= 0)
+           send_msg_(host_hdl, {{"type", "device_invite"}, {"action", *remaining == 0 ? "used" : "usage"},
+                                {"remaining_uses", *remaining}, {"invite_id", invite->id}, {"user_id", transmission_id}});
++        // Tell an asking host, before the join, whether this controller gave
++        // a password. Other hosts never get password-less controllers.
++        if (approval_hosts_.count(host_hdl))
++          send_msg_(host_hdl, {{"type", "approval_request"}, {"transmission_id", transmission_id},
++                               {"user_id", user_id}, {"required", approval}});
+         send_msg_(host_hdl, message);
+-      }, "", temporary);
++      };
++  if (approval) {
++    admit(std::nullopt);
++    return true;
++  }
++  AuthenticateDevice(hdl, source_address, transmission_id, password, failure,
++                     DeviceAuthLimiter::Operation::RemoteConnection, dispatch,
++                     admit, "", temporary);
+ 
+   return true;
+ }
+ 
++bool SignalNegotiation::approval_requests(websocketpp::connection_hdl hdl, const json& j) {
++  const auto enabled = j.find("enabled");
++  if (enabled == j.end() || !enabled->is_boolean()) return false;
++  const auto id = transmission_manager_->GetUserId(hdl);
++  if (id.empty() || id.rfind("C-", 0) == 0) return false;
++  if (enabled->get<bool>()) approval_hosts_.insert(hdl);
++  else approval_hosts_.erase(hdl);
++  send_msg_(hdl, {{"type", "approval_requests"}, {"enabled", enabled->get<bool>()}});
++  return true;
++}
++
+ bool SignalNegotiation::AlreadyDelivered(const DeliveryKey& key,
+     websocketpp::connection_hdl guest, const std::string& request_id) {
+   if (request_id.empty()) return false;
+diff --git a/src/signal_negotiation.h b/src/signal_negotiation.h
+index c9d26bd..82bd4bf 100644
+--- a/src/signal_negotiation.h
++++ b/src/signal_negotiation.h
+@@ -83,6 +83,9 @@ class SignalNegotiation {
+   bool turn_credentials(websocketpp::connection_hdl hdl, const json& j);
+   bool client_info(websocketpp::connection_hdl hdl, const json& j);
+   bool revoke_reconnect_credential(websocketpp::connection_hdl hdl);
++  // A host that sets this asks its user before admitting a controller that
++  // joined without a password ("approval:"). Kept per signaling connection.
++  bool approval_requests(websocketpp::connection_hdl hdl, const json& j);
+   void OnTemporaryControllerDisconnect(const std::string& user_id);
+   void ForgetPasswordChangeResults(const std::string& device_id);
+   void SetIceIssuer(std::shared_ptr<IceServerConfigIssuer> issuer) {
+@@ -176,6 +179,9 @@ class SignalNegotiation {
+   uint64_t delivery_sequence_ = 0, receipts_ = 0, delivery_timeouts_ = 0, first_frames_ = 0;
+   std::vector<int64_t> frame_times_ms_, receipt_times_ms_;
+   std::set<websocketpp::connection_hdl, std::owner_less<websocketpp::connection_hdl>> receipt_hosts_;
++  std::set<websocketpp::connection_hdl, std::owner_less<websocketpp::connection_hdl>> approval_hosts_;
++  // Password-less requests per target device, to limit prompt spam.
++  std::map<std::string, std::deque<std::chrono::steady_clock::time_point>> approval_times_;
+   void AddLoginCapabilities(websocketpp::connection_hdl hdl, const json& request, json& reply);
+   bool AlreadyDelivered(const DeliveryKey& key, websocketpp::connection_hdl guest,
+                         const std::string& request_id);
+diff --git a/src/signal_server.cpp b/src/signal_server.cpp
+index 8be7479..f0e6c90 100644
+--- a/src/signal_server.cpp
++++ b/src/signal_server.cpp
+@@ -1977,6 +1977,9 @@ void SignalServer::ProcessMessage(
+       case "turn_credentials"_H:
+         valid = signal_negotiation_->turn_credentials(hdl, j);
+         break;
++      case "approval_requests"_H:
++        valid = signal_negotiation_->approval_requests(hdl, j);
++        break;
+       case "client_info"_H:
+         valid = signal_negotiation_->client_info(hdl, j);
+         break;
+-- 
+2.53.0
+

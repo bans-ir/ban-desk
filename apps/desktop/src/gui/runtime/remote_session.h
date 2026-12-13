@@ -212,6 +212,8 @@ struct RemoteSession {
     return remember_password_ && stream_window_open_ && !view_only_ && !wall_managed_ && !closing_;
   }
   char remote_password_[10] = "";
+  // Join as "ID@approval:": the host's user lets this controller in.
+  std::atomic<bool> approval_request_{false};
   bool used_temporary_password_ = false;
   ConnectionAuthState connection_auth_;
   // Owned by the UI thread. The immutable attempt ID also identifies its peer on retry.

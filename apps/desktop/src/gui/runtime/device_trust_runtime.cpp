@@ -55,11 +55,19 @@ bool GuiRuntime::BeginControllerTrust(const std::string& id, PeerEventHandler* e
   state.locked_session = linux_unlock::CurrentLock().session;
   state.locked_on_connect = !state.locked_session.empty();
 #endif
-  const bool approval = config_center_->IsConnectionApprovalRequired();
+  // Only controllers that gave no password ask the user. One that did is
+  // admitted as before. A request that arrives after the setting was turned
+  // off is refused.
+  bool approval = false;
+  {
+    std::lock_guard lock(approval_guests_mutex_);
+    approval = approval_guests_.erase(id) > 0;
+  }
   state.pending = required || approval;
   state.deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
   if (approval) {
-    state.approval = ControllerTrust::Approval::waiting;
+    state.approval = config_center_->IsConnectionApprovalRequired()
+        ? ControllerTrust::Approval::waiting : ControllerTrust::Approval::denied;
     state.approval_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(30);
   }
   try {
@@ -234,7 +242,18 @@ bool GuiRuntime::HandleDeviceTrustMessage(const std::string& id, PeerEventHandle
   return true;
 }
 
+void GuiRuntime::AnnounceApprovalRequests() {
+  // Offer password-less requests only while someone can answer them.
+  const int want = config_center_->IsConnectionApprovalRequired() &&
+                   approval_ui_available_.load() ? 1 : 0;
+  if (managed_host_frontend_ || !peer_ || !signal_connected_.load() ||
+      approval_announced_.load() == want) return;
+  const auto wire = nlohmann::json{{"type", "approval_requests"}, {"enabled", want == 1}}.dump();
+  if (PeerSendSignalMessage(peer_, wire.data(), wire.size()) == 0) approval_announced_ = want;
+}
+
 void GuiRuntime::TickControllerTrust() {
+  AnnounceApprovalRequests();
   enum class Kind { Challenge, Admit, Reject, NotifyRejection, Close,
                     ApprovalWaiting, ApprovalRejected };
   struct Action {

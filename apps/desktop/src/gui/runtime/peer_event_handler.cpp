@@ -225,6 +225,22 @@ void PeerEventHandler::OnSignalMessage(const char* message, size_t size,
     }
     return;
   }
+  if (type == "approval_request" || type == "approval_requests") {
+    const auto user = j.find("user_id");
+    if (type == "approval_request" && handler->viewer_target_.empty() &&
+        user != j.end() && user->is_string() && !user->get<std::string>().empty() &&
+        user->get<std::string>().size() <= 128) {
+      const auto required = j.find("required");
+      std::lock_guard lock(runtime->approval_guests_mutex_);
+      if (required != j.end() && *required == true) {
+        if (runtime->approval_guests_.size() >= 256) runtime->approval_guests_.clear();
+        runtime->approval_guests_.insert(user->get<std::string>());
+      } else {
+        runtime->approval_guests_.erase(user->get<std::string>());
+      }
+    }
+    return;
+  }
   if (type == "join_delivery") {
     const auto props = runtime->FindRemoteSession(j.value("transmission_id", ""));
     if (props && props->peer_events_.get() == handler && !props->closing_)
@@ -343,6 +359,7 @@ void PeerEventHandler::OnSignalStatus(MiniRtcSignalStatus status, const char* us
     } else if (MiniRtcSignalStatus::MiniRtcSignalConnected == status) {
       runtime->signal_connected_ = true;
       runtime->refresh_cloud_invite_ = true;
+      runtime->approval_announced_ = -1;
       runtime->need_to_send_recent_connections_ = true;
       LOG_INFO("Connected to signal server");
       SendClientInfo(runtime->peer_, client_id);

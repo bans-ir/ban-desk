@@ -799,7 +799,7 @@ inline constexpr TranslationRow kTranslationRows[] = {
   {"到期或次数用完后失效，可随时撤销。", {"تا زمان انقضا یا آخرین استفاده معتبر است. هر زمان می‌توانید آن را لغو کنید.", "Valid until expiry or the last use. You can revoke it at any time."}},
   {"控制端", {"کنترل‌کننده", "Controller"}},
   {"被控端", {"میزبان", "Host"}},
-  {"每次连接需本机确认", {"تأیید هر اتصال در این دستگاه", "Approve each connection on this device"}},
+  {"接受无密码的连接请求（每次由我确认）", {"پذیرفتن درخواست اتصال بدون رمز (با تأیید من)", "Accept connection requests without a password (I approve each)"}},
   {"连接请求", {"درخواست اتصال", "Connection request"}},
   {"以下设备请求连接本机：", {"این دستگاه می‌خواهد به رایانهٔ شما وصل شود:", "This device wants to connect to your computer:"}},
   {"允许连接", {"اجازه", "Allow"}},
@@ -808,6 +808,9 @@ inline constexpr TranslationRow kTranslationRows[] = {
   {"正在等待对方确认连接…", {"در انتظار تأیید میزبان…", "Waiting for the host to accept…"}},
   {"对方拒绝了连接请求。", {"میزبان درخواست اتصال را رد کرد.", "The host declined the connection request."}},
   {"对方未在规定时间内确认连接请求。", {"میزبان به‌موقع به درخواست اتصال پاسخ نداد.", "The host did not answer the connection request in time."}},
+  {"向对方请求允许连接（无需密码）", {"درخواست اجازه از میزبان (بدون رمز)", "Ask the host to let me in (no password)"}},
+  {"正在向对方请求允许连接…", {"در حال ارسال درخواست به میزبان…", "Asking the host…"}},
+  {"对方未开启无密码连接请求，请输入密码。", {"میزبان درخواست بدون رمز را نمی‌پذیرد. رمز عبور را وارد کنید.", "The host does not accept requests without a password. Enter the password."}},
 };
 
 struct NamedTranslation { const char* name; const char* literal; };

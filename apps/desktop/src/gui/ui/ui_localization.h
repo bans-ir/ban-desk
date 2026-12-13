@@ -86,7 +86,8 @@ inline int ApplyMainWindowStrings(
   trust.set_trust(Text(localization::Literal("信任此设备", language)));
   trust.set_remove(Text(localization::Literal("移除信任", language)));
   trust.set_close(Text(localization::message_close[language]));
-  trust.set_approval_setting(Text(localization::Literal("每次连接需本机确认", language)));
+  trust.set_approval_setting(Text(localization::Literal("接受无密码的连接请求（每次由我确认）", language)));
+  trust.set_approval_request(Text(localization::Literal("向对方请求允许连接（无需密码）", language)));
   trust.set_approval_title(Text(localization::Literal("连接请求", language)));
   trust.set_approval_body(Text(localization::Literal("以下设备请求连接本机：", language)));
   trust.set_allow(Text(localization::Literal("允许连接", language)));

@@ -3047,9 +3047,20 @@ void GuiApplication::BindMainCallbacks(bool gallery_window) {
       return;
     }
     if (!props->connection_auth_.Begin(password)) return;
+    props->approval_request_ = false;
     std::memset(props->remote_password_, 0, sizeof(props->remote_password_));
     std::memcpy(props->remote_password_, password.data(), password.size());
     props->remember_password_ = remember && !temporary;
+    props->rejoin_ = true;
+    need_to_rejoin_ = true;
+  });
+  main->on_connection_request_approval([this] {
+    const auto props = FindRemoteSession(ui_->connection_dialog_remote_id);
+    if (!props || props->lan_session_) return;
+    if (!props->connection_auth_.Begin("", true)) return;
+    props->approval_request_ = true;
+    std::memset(props->remote_password_, 0, sizeof(props->remote_password_));
+    props->remember_password_ = false;
     props->rejoin_ = true;
     need_to_rejoin_ = true;
   });
@@ -5182,11 +5193,15 @@ void GuiApplication::SyncConnectionDialog() {
   } else if (password_required) {
     text = auth.validating
                ? localization::validate_password[localization_language_index_]
+           : auth.approval_unavailable
+               ? localization::Literal("对方未开启无密码连接请求，请输入密码。", localization_language_index_)
            : auth.incorrect_password
                ? localization::reinput_password[localization_language_index_]
                : localization::Literal("请输入对方的固定密码或临时密码", localization_language_index_);
   } else if (auth.unresponsive) {
     text = localization::join_unresponsive[localization_language_index_];
+  } else if (pending && auth.requesting_approval) {
+    text = localization::Literal("正在向对方请求允许连接…", localization_language_index_);
   } else if (pending && props->join_handed_off_) {
     text = localization::p2p_connecting[localization_language_index_];
   } else if (pending && auth.checking_delivery) {
@@ -5217,6 +5232,8 @@ void GuiApplication::SyncConnectionDialog() {
   dialog->set_connection_pending(pending);
   dialog->set_connection_password_required(password_required);
   dialog->set_connection_validating(password_required && auth.validating);
+  dialog->set_connection_approval_available(password_required && !auth.validating &&
+                                            !auth.approval_unavailable);
   dialog->set_connection_retry_label(error && !waiting_cleanup
       ? UiText(localization::Literal("重试", localization_language_index_)) : slint::SharedString{});
   if (password_required && !auth.validating &&

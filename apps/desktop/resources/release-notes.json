@@ -1,14 +1,16 @@
 {
   "fa": [
-    "تازه‌های BanDesk 1.0.0",
-    "نخستین نسخهٔ BanDesk.",
-    "رابط کاربری فارسی و راست‌به‌چپ با قلم وزیرمتن.",
-    "اتصال و رله از طریق سرور اختصاصی remotedesk.bans.ir."
+    "تازه‌های BanDesk 1.0.1",
+    "همهٔ نام‌ها در نصب‌کننده‌ها، سرویس‌ها و پوشه‌های برنامه به BanDesk تغییر کرد.",
+    "نصب‌کنندهٔ ویندوز و مک به فارسی، با گزینهٔ انگلیسی.",
+    "بازخورد از طریق bans.ir و دریافت کد منبع از remotedesk.bans.ir/source.",
+    "به‌روزرسانی خودکار با امضای دیجیتال از سرور BanDesk."
   ],
   "en-US": [
-    "What's New in BanDesk 1.0.0",
-    "First BanDesk release.",
-    "Persian right-to-left interface with the Vazirmatn font.",
-    "Connects and relays through the dedicated remotedesk.bans.ir server."
+    "What's New in BanDesk 1.0.1",
+    "Installers, services and app folders now all use the BanDesk name.",
+    "Windows and macOS installers in Persian, with English available.",
+    "Feedback through bans.ir; source code download at remotedesk.bans.ir/source.",
+    "Signed automatic updates from the BanDesk server."
   ]
 }

@@ -3769,8 +3769,8 @@
       "en": "The new version requires iOS %1$@ or later"
     },
     "前往 GitHub 反馈": {
-      "fa": "ارسال بازخورد در GitHub",
-      "en": "Give feedback on GitHub"
+      "fa": "ارسال بازخورد",
+      "en": "Send feedback"
     },
     "反馈与建议": {
       "fa": "بازخورد و پیشنهادها",
@@ -3793,8 +3793,8 @@
       "en": "Could not save the diagnostic archive. Choose another location and try again."
     },
     "无法打开浏览器，请访问 GitHub 项目页面。": {
-      "fa": "مرورگر باز نشد. لطفاً از صفحه پروژه در GitHub بازدید کنید.",
-      "en": "Could not open the browser. Please visit the project on GitHub."
+      "fa": "مرورگر باز نشد. لطفاً به bans.ir بروید.",
+      "en": "Could not open the browser. Please visit bans.ir."
     },
     "无法读取日志，请稍后重试。": {
       "fa": "گزارش‌ها خوانده نشدند. لطفاً بعداً دوباره تلاش کنید.",
@@ -3813,12 +3813,12 @@
       "en": "No logs were found to export."
     },
     "诊断日志已导出，请将 ZIP 附到 GitHub Issue。": {
-      "fa": "گزارش‌های تشخیصی صادر شد. فایل ZIP را به مورد GitHub خود پیوست کنید.",
-      "en": "Diagnostic logs exported. Attach the ZIP to your GitHub issue."
+      "fa": "گزارش‌های تشخیصی صادر شد. فایل ZIP را به پیام خود به پشتیبانی پیوست کنید.",
+      "en": "Diagnostic logs exported. Attach the ZIP to your message to support."
     },
     "请在 GitHub Issue 中附上导出的 ZIP 日志包，便于排查问题。": {
-      "fa": "برای کمک به بررسی مشکل، فایل ZIP گزارش‌های صادرشده را به مورد GitHub خود پیوست کنید.",
-      "en": "Attach the exported ZIP log archive to your GitHub issue to help us investigate."
+      "fa": "برای کمک به بررسی مشکل، فایل ZIP گزارش‌های صادرشده را به پیام خود به پشتیبانی پیوست کنید.",
+      "en": "Attach the exported ZIP log archive to your message to support to help us investigate."
     },
     "被控端分辨率": {
       "fa": "وضوح نمایشگر راه دور",

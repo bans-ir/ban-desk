@@ -23,6 +23,8 @@ repo=$(cd "$(dirname "$0")/../.." && pwd)
 [ -s "$notes" ] || { echo "notes file is empty: $notes" >&2; exit 1; }
 compgen -G "$artifacts/*" >/dev/null || { echo "no artifacts in $artifacts" >&2; exit 1; }
 
+# GPL: publish the matching source before the binaries go live.
+"$repo/scripts/bandesk/publish-source.sh"
 install -m 644 "$artifacts"/* "$WEB"/
 tmp=$(mktemp "$WEB/.version.json.XXXXXX")
 trap 'rm -f "$tmp"' EXIT

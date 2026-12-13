@@ -1,6 +1,8 @@
 {
   "fa": [
     "تازه‌های BanDesk 1.0.1",
+    "اتصال بدون رمز با اجازهٔ میزبان: در تنظیمات «پذیرفتن درخواست اتصال بدون رمز» را روشن کنید؛ هر درخواست را با دکمهٔ «اجازه» یا «رد» تأیید می‌کنید. با رمز، اتصال مثل قبل مستقیم برقرار می‌شود.",
+    "پنجرهٔ انتقال فایل به فارسی و راست‌به‌چپ.",
     "همهٔ نام‌ها در نصب‌کننده‌ها، سرویس‌ها و پوشه‌های برنامه به BanDesk تغییر کرد.",
     "نصب‌کنندهٔ ویندوز و مک به فارسی، با گزینهٔ انگلیسی.",
     "بازخورد از طریق bans.ir و دریافت کد منبع از remotedesk.bans.ir/source.",
@@ -8,6 +10,8 @@
   ],
   "en-US": [
     "What's New in BanDesk 1.0.1",
+    "Connect without a password, with the host's permission: turn on \"Accept connection requests without a password\" in Settings and allow or deny each request. With the password, connections work as before.",
+    "The file transfer window in Persian, right to left.",
     "Installers, services and app folders now all use the BanDesk name.",
     "Windows and macOS installers in Persian, with English available.",
     "Feedback through bans.ir; source code download at remotedesk.bans.ir/source.",

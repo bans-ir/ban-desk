@@ -90,22 +90,8 @@ bool ApplyServiceAutostart(StartupChange change, std::string& error,
       }
       if (ServiceAutostartMatches(true)) return true;
     }
-    std::error_code ec;
-    if (!std::filesystem::exists(config, ec)) {
-      if (!ec) return true;
-      error = ec.message();
-      return false;
-    }
-    CSimpleIniA legacy;
-    legacy.SetUnicode(true);
-    if (legacy.LoadFile(config.c_str()) < 0) {
-      error = "Could not read the previous BanDesk settings";
-      return false;
-    }
-    // SimpleIni's generic boolean reader also accepts truncated or malformed
-    // words by their first letter. Enable pre-login access only for a saved true.
-    const char* saved = legacy.GetValue("Settings", "enable_autostart", "");
-    if (_stricmp(saved, "true") != 0 && std::strcmp(saved, "1") != 0) return true;
+    // No machine-level decision yet: BanDesk starts with Windows by default.
+    // Turning it off in Settings records that decision, and it is kept above.
   }
 
   const auto executable = platform::GetAutostartExecutablePath();

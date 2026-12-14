@@ -4,7 +4,7 @@ import { GalleryStrings } from "device_strings.slint";
 import { EndpointPopup } from "detail_popup.slint";
 import { WorkbenchStyle } from "workbench_controls.slint";
 import { CompactButton, ScrollingText, HoverTooltip } from "common.slint";
-import { ScrollView } from "std-widgets.slint";
+import { ScrollView } from "ui_scroll_view.slint";
 import { UiDirection } from "ui_direction.slint";
 
 export struct GalleryNetworkDevice {
@@ -255,6 +255,7 @@ export component GalleryNetworkDialog inherits Rectangle {
             horizontal-scrollbar-policy: always-off;
             changed viewport-y => { root.hovered-index = -1; }
             for device[index] in root.devices: NetworkRow {
+                x: UiDirection.rtl ? 14px : 0px;
                 y: index * root.row-height; width: list.content-width; height: root.row-height;
                 changed mode-hovered => {
                     if self.mode-hovered {

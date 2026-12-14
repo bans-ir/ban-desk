@@ -17,12 +17,7 @@ rule("bandesk.about_resources")
             try {function() result = os.iorunv("git", table.join({"-C", directory}, args)) end}
             return result and result:trim() or ""
         end
-        -- GPL source for every release is published on the BanDesk update
-        -- server (scripts/bandesk/publish-source.sh); the About panel shows
-        -- the revision to pick from that page.
-        local source_site = "https://remotedesk.bans.ir/source/"
         local revision = git(root, {"rev-parse", "HEAD"})
-        local source = source_site
         local mini_root = path.join(root, "deps/submodules/minirtc")
         local mini_revision = git(mini_root, {"rev-parse", "HEAD"})
         local mini_source = "https://github.com/kunkundi/minirtc" ..
@@ -43,13 +38,12 @@ rule("bandesk.about_resources")
         }
         local components = {{
             id = "bandesk", name = "BanDesk", version = config.get("CROSSDESK_VERSION") or "0.0.0",
-            license = "GPL-3.0-only", sourceURL = source,
-            documents = {{title = "GNU GPL v3", text = read("LICENSE")}}
+            -- BanDesk itself has no license entry or source link in About.
+            license = "", sourceURL = "", documents = {}
         }, {
             id = "minirtc", name = "MiniRTC", version = mini_revision:sub(1, 12),
             license = "LGPL-3.0-only", sourceURL = mini_source,
-            documents = {{title = "GNU LGPL v3", text = read("deps/submodules/minirtc/LICENSE")},
-                         {title = "GNU GPL v3", text = read("LICENSE")}}
+            documents = {{title = "GNU LGPL v3", text = read("deps/submodules/minirtc/LICENSE")}}
         }}
         if target:is_plat("windows") then
             table.insert(components, {
@@ -123,9 +117,6 @@ rule("bandesk.about_resources")
                             end
                         end
                     end
-                    if name == "slint" then
-                        table.insert(item.documents, {title = "GNU GPL v3", text = read("LICENSE")})
-                    end
                     table.insert(components, item)
                 end
             end
@@ -138,8 +129,7 @@ rule("bandesk.about_resources")
         end)
         local data = json.encode({components = components, revision = revision:sub(1, 12),
             releaseNotes = json.decode(read("apps/desktop/resources/release-notes.json")),
-            sourceURL = source,
-            buildURL = source_site .. "BUILD.md"},
+            sourceURL = "", buildURL = ""},
             {pure = true, orderkeys = true})
         -- A byte array avoids MSVC's limit on individual/concatenated string literals.
         local bytes = {}

@@ -1,6 +1,6 @@
 import { FlatSurface, UiSurface } from "ui_surface.slint";
 import { UiRadius } from "ui_radius.slint";
-import { ScrollView } from "std-widgets.slint";
+import { ScrollView } from "ui_scroll_view.slint";
 import { RoundedLineEdit } from "rounded_line_edit.slint";
 import { CompactButton, ImGuiCheckBox, ControlStyle, FontAwesomeIcons, IconButton } from "common.slint";
 import { GalleryStrings } from "device_strings.slint";
@@ -58,6 +58,7 @@ export component DeviceGroupDialog inherits Rectangle {
                 horizontal-scrollbar-policy: always-off;
                 vertical-scrollbar-policy: as-needed;
                 VerticalLayout {
+                    x: UiDirection.rtl ? root.scrollbar-gutter : 0px;
                     width: max(0px, parent.visible-width - root.scrollbar-gutter);
                     spacing: 0px;
                     for option[index] in root.options: Rectangle {

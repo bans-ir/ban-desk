@@ -1,6 +1,5 @@
 set_project("bandesk")
 set_xmakever("3.1.1")
-set_license("GPL-3.0-only")
 
 local source_dir = os.getenv("CROSSDESK_SOURCE_DIR") or os.scriptdir()
 local desktop_platform = is_plat("windows", "macosx", "linux") or

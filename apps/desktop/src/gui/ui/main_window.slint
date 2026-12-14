@@ -19,7 +19,7 @@ import { SettingsDialog, SettingsButton, SettingsSelect, SettingsGroup, Settings
 import { GallerySettings } from "gallery_settings.slint";
 import { TemporaryPasswordDialog } from "temporary_password_dialog.slint";
 import { GroupFilter } from "group_filter.slint";
-import { ScrollView } from "std-widgets.slint";
+import { ScrollView } from "ui_scroll_view.slint";
 import { RoundedLineEdit } from "rounded_line_edit.slint";
 import { AnnouncementItem, MessagePanel, MessageStrings } from "message_panel.slint";
 import { FontAwesomeIcons, IconButton, CompactComboBox, ImGuiCheckBox, CompactButton, PrimaryButton, SecondaryButton, ToggleSwitch, MiniToggleSwitch, SectionTitle, DialogSurface, ImGuiFontStyle, ControlStyle } from "common.slint";
@@ -3767,7 +3767,7 @@ export component MainWindow inherits Window {
                 }
             }
             if root.settings-tab == 0: settings-scroll := ScrollView {
-                x: settings-dialog.content-inset; y: 108px;
+                x: settings-dialog.content-inset - (UiDirection.rtl ? settings-dialog.scrollbar-gutter : 0px); y: 108px;
                 width: parent.width - 2 * settings-dialog.content-inset
                     + settings-dialog.scrollbar-gutter;
                 height: max(0px, parent.height - 174px - settings-dialog.error-space);
@@ -3784,7 +3784,8 @@ export component MainWindow inherits Window {
                     height: settings-scroll.content-height;
                     settings-content := VerticalLayout {
                         padding: 0px;
-                        padding-right: settings-dialog.scrollbar-gutter; padding-bottom: 4px;
+                        padding-left: UiDirection.rtl ? settings-dialog.scrollbar-gutter : 0px;
+                        padding-right: UiDirection.rtl ? 0px : settings-dialog.scrollbar-gutter; padding-bottom: 4px;
                         spacing: 14px;
                         SettingsGroup {
                             title: GalleryStrings.texts[114];
@@ -4367,7 +4368,7 @@ export component MainWindow inherits Window {
                     min-width: 0px;
                     width: about-scroll.width; height: self.preferred-height;
                     // Keep the expanding scrollbar outside the content.
-                    padding: 0px; padding-right: 22px; spacing: 16px;
+                    padding: 0px; padding-left: UiDirection.rtl ? 22px : 0px; padding-right: UiDirection.rtl ? 0px : 22px; spacing: 16px;
                     FlatSurface {
                         height: product-info.preferred-height + 16px;
                         background: WorkbenchStyle.surface;
@@ -4437,7 +4438,6 @@ export component MainWindow inherits Window {
                     VerticalLayout {
                         spacing: 5px;
                         Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: UiStrings.copyright; color: WorkbenchStyle.muted-text; font-size: 11px; wrap: word-wrap; }
-                        Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: UiStrings.license; color: WorkbenchStyle.muted-text; font-size: 11px; wrap: word-wrap; }
                     }
                     AboutNavigationGroup {
                         AboutNavigationRow {
@@ -4452,13 +4452,6 @@ export component MainWindow inherits Window {
                     }
                     if root.diagnostic-copy-status != "": Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: root.diagnostic-copy-status; color: WorkbenchStyle.text; }
                     AboutNavigationGroup {
-                        AboutNavigationRow {
-                            grouped: true;
-                            title: AboutStrings.software-license;
-                            detail: "GPL v3";
-                            clicked => { root.about-component-index = 0; root.about-page = AboutPage.component; }
-                        }
-                        AboutRowSeparator { }
                         AboutNavigationRow {
                             grouped: true;
                             title: AboutStrings.components;
@@ -4584,6 +4577,7 @@ export component MainWindow inherits Window {
                             horizontal-scrollbar-policy: always-off;
                             vertical-scrollbar-policy: as-needed;
                             update-notes-content := VerticalLayout {
+                                x: UiDirection.rtl ? 12px : 0px;
                                 width: update-notes-scroll.content-width;
                                 alignment: start;
                                 spacing: 8px;

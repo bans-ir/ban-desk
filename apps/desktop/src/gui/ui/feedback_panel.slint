@@ -1,4 +1,4 @@
-import { ScrollView } from "std-widgets.slint";
+import { ScrollView } from "ui_scroll_view.slint";
 import { SettingsDialog, SettingsButton } from "settings_controls.slint";
 import { AboutNavigationGroup, AboutNavigationRow, AboutRowSeparator } from "about_panel.slint";
 import { SurfaceSeparator, UiSurface } from "ui_surface.slint";
@@ -42,7 +42,7 @@ export component FeedbackPanel inherits SettingsDialog {
         vertical-scrollbar-policy: as-needed;
         content := VerticalLayout {
             width: parent.width; height: self.preferred-height;
-            padding: 0px; padding-right: 22px; spacing: 16px;
+            padding: 0px; padding-left: UiDirection.rtl ? 22px : 0px; padding-right: UiDirection.rtl ? 0px : 22px; spacing: 16px;
             AboutNavigationGroup {
                 AboutNavigationRow {
                     grouped: true;

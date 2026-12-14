@@ -1,6 +1,6 @@
 import { SettingsDialog, SettingsButton } from "settings_controls.slint";
 import { WorkbenchStyle } from "workbench_controls.slint";
-import { ScrollView } from "std-widgets.slint";
+import { ScrollView } from "ui_scroll_view.slint";
 import { FlatSurface, UiSurface } from "ui_surface.slint";
 import { UiRadius } from "ui_radius.slint";
 import { RoundedLineEdit } from "rounded_line_edit.slint";
@@ -154,7 +154,7 @@ export component TrustedDevicesDialog inherits Rectangle {
             content-width: self.visible-width;
             content-height: content.preferred-height;
             content := VerticalLayout {
-                x: 0px; y: 0px;
+                x: UiDirection.rtl ? dialog.scrollbar-gutter : 0px; y: 0px;
                 width: max(0px, parent.visible-width - dialog.scrollbar-gutter); height: self.preferred-height;
                 spacing: 16px; padding: 0px; alignment: start;
                 FlatSurface {

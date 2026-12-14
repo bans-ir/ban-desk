@@ -1,6 +1,6 @@
 import { SurfaceSeparator, FlatSurface, UiSurface } from "ui_surface.slint";
 import { UiRadius } from "ui_radius.slint";
-import { ScrollView } from "std-widgets.slint";
+import { ScrollView } from "ui_scroll_view.slint";
 import { IconButton, FontAwesomeIcons, ControlStyle } from "common.slint";
 import { SettingsDialog, SettingsButton } from "settings_controls.slint";
 import { WorkbenchStyle } from "workbench_controls.slint";
@@ -113,6 +113,7 @@ export component MessagePanel inherits SettingsDialog {
                 horizontal-scrollbar-policy: always-off;
                 vertical-scrollbar-policy: as-needed;
                 announcement-entries := VerticalLayout {
+                    x: UiDirection.rtl ? 10px : 0px;
                     width: announcements-scroll.content-width; spacing: 10px; padding: 0px;
                     alignment: start;
                     for item in root.items: FlatSurface {
@@ -180,6 +181,7 @@ export component MessagePanel inherits SettingsDialog {
                 horizontal-scrollbar-policy: always-off;
                 vertical-scrollbar-policy: as-needed;
                 details-content := VerticalLayout {
+                    x: UiDirection.rtl ? 12px : 0px;
                     width: details-scroll.content-width; padding: 0px; padding-bottom: 4px;
                     spacing: 14px; alignment: start;
                     Rectangle {

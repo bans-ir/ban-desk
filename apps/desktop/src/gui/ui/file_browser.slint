@@ -1,4 +1,5 @@
-import { ScrollView, ListView, Spinner } from "std-widgets.slint";
+import { ListView, Spinner } from "std-widgets.slint";
+import { ScrollView, LeadingScrollBar } from "ui_scroll_view.slint";
 import { WorkbenchStyle, WorkbenchButton, WorkbenchCard } from "workbench_controls.slint";
 import { FlatSurface, UiSurface, SurfaceSeparator } from "ui_surface.slint";
 import { UiRadius } from "ui_radius.slint";
@@ -291,7 +292,7 @@ component BrowserPane inherits WorkbenchCard {
                     Rectangle {
                         height: 28px; background: WorkbenchStyle.field-surface; border-radius: UiRadius.control;
                         HorizontalLayout {
-                            padding-left: 6px; padding-right: 8px + file-list.content-gutter; spacing: 8px;
+                            padding-left: UiDirection.rtl ? 6px + file-list.content-gutter : 6px; padding-right: UiDirection.rtl ? 8px : 8px + file-list.content-gutter; spacing: 8px;
                             BrowserCheckBox {
                                 width: 24px; height: 28px; checked: root.all-selected;
                                 indeterminate: root.selected-count > 0 && !root.all-selected;
@@ -329,6 +330,7 @@ component BrowserPane inherits WorkbenchCard {
                             width: parent.width; height: parent.height;
                             content-width: self.visible-width;
                             horizontal-scrollbar-policy: always-off;
+                            vertical-scrollbar-policy: UiDirection.rtl ? ScrollBarPolicy.always-off : ScrollBarPolicy.as-needed;
                             for entry[index] in root.entries: Rectangle {
                                 x: UiDirection.mx(parent.width, self.width, 0px); width: file-list.width - file-list.content-gutter;
                                 height: 28px;
@@ -397,6 +399,12 @@ component BrowserPane inherits WorkbenchCard {
                                     BrowserCheckBox { x: UiDirection.mx(parent.width, self.width, 6px); y: (parent.height - self.height) / 2; width: 24px; checked: entry.selected; label: (root.persian ? "انتخاب " : "Select ") + entry.name; enabled: !entry.link && root.enabled && !root.busy && root.error == "" && !root.dragging; toggled => { root.select-entry(index); } }
                                 }
                             }
+                        }
+                        if UiDirection.rtl: LeadingScrollBar {
+                            x: 0px; y: 0px; width: 14px; height: parent.height;
+                            maximum: visible-files.content-height - visible-files.visible-height;
+                            page-size: visible-files.visible-height;
+                            value <=> visible-files.content-y;
                         }
                     }
                 }
@@ -471,10 +479,11 @@ component BrowserPane inherits WorkbenchCard {
                     out property <length> content-gutter: 18px;
                     vertical-stretch: 1;
                     clip: true;
-                    ListView {
+                    tree-files := ListView {
                         width: parent.width; height: parent.height;
                         content-width: self.visible-width;
                         horizontal-scrollbar-policy: always-off;
+                        vertical-scrollbar-policy: UiDirection.rtl ? ScrollBarPolicy.always-off : ScrollBarPolicy.as-needed;
                         for node[index] in root.tree: Rectangle {
                             x: UiDirection.mx(parent.width, self.width, 0px); width: tree-list.width - tree-list.content-gutter;
                             height: 29px; border-radius: UiRadius.control;
@@ -483,6 +492,12 @@ component BrowserPane inherits WorkbenchCard {
                             tree-touch := TouchArea { clicked => { root.tree-open(index); directory-popup.close(); } }
                             BrowserButton { x: min(node.depth, 8) * 12px; width: 22px; height: 28px; quiet: true; icon: node.expanded ? FontAwesomeIcons.angle-down : FontAwesomeIcons.angle-right; clicked => { root.tree-toggle(index); } }
                         }
+                    }
+                    if UiDirection.rtl: LeadingScrollBar {
+                        x: 0px; y: 0px; width: 14px; height: parent.height;
+                        maximum: tree-files.content-height - tree-files.visible-height;
+                        page-size: tree-files.visible-height;
+                        value <=> tree-files.content-y;
                     }
                 }
                 BrowserCheckBox { width: parent.width; show-label: true; label: root.persian ? "نمایش فایل‌های پنهان" : "Show hidden files"; checked: root.show-hidden; toggled => { root.toggle-hidden(); } }
@@ -774,7 +789,7 @@ export component FileBrowserWindow inherits Window {
                             x: UiDirection.mx(parent.width, self.width, 16px); width: parent.width - 32px; height: parent.height;
                             visible: root.tasks.length > 0;
                             task-rows := VerticalLayout {
-                                spacing: 2px; padding-top: 4px; padding-bottom: 4px; padding-right: task-list.content-gutter;
+                                spacing: 2px; padding-top: 4px; padding-bottom: 4px; padding-left: UiDirection.rtl ? task-list.content-gutter : 0px; padding-right: UiDirection.rtl ? 0px : task-list.content-gutter;
                                 for task in root.tasks: Rectangle {
                                     height: task.group || task.active ? 46px : 32px;
                                     HorizontalLayout {

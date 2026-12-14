@@ -1,0 +1,139 @@
+// ScrollView with the vertical scrollbar on the leading side: right in
+// English, left in Persian. Slint's ScrollView always draws its bar on the
+// right, so in right-to-left layouts its bar is hidden and LeadingScrollBar
+// (styled like the Fluent bar) is drawn on the left instead.
+import { ScrollView as StdScrollView } from "std-widgets.slint";
+import { UiDirection } from "ui_direction.slint";
+
+export component LeadingScrollBar inherits Rectangle {
+    in property <length> maximum;
+    in property <length> page-size;
+    in-out property <length> value;
+    in property <ScrollBarPolicy> policy: ScrollBarPolicy.as-needed;
+    in property <bool> enabled: true;
+    callback scrolled();
+    property <length> offset: 16px;
+    property <length> size: 2px;
+    property <length> track-size: root.height - 2 * root.offset;
+    property <length> step-size: 10px;
+    border-width: 1px;
+    border-radius: 7px;
+    visible: root.policy == ScrollBarPolicy.always-on
+        || (root.policy == ScrollBarPolicy.as-needed && root.maximum > 0);
+    clip: true;
+    states [
+        hover when touch-area.has-hover || up.has-hover || down.has-hover: {
+            root.background: #f4f6f9;
+            root.border-color: #e3e7ee;
+            root.size: 6px;
+            up-icon.opacity: 1;
+            down-icon.opacity: 1;
+        }
+    ]
+    animate size { duration: 150ms; easing: ease-out; }
+    thumb := Rectangle {
+        width: root.size;
+        height: root.maximum <= 0phx ? 0phx
+            : max(min(16px, root.height), root.track-size * (root.page-size / (root.maximum + root.page-size)));
+        x: 4px;
+        y: root.maximum <= 0phx ? root.offset
+            : root.offset + (root.track-size - self.height) * (-root.value / root.maximum);
+        border-radius: self.width / 2;
+        background: #8a94a6;
+        animate width { duration: 150ms; easing: ease-out; }
+    }
+    touch-area := TouchArea {
+        enabled: root.enabled;
+        property <{pressed-value: length, maximum: length, y: length}> saved;
+        function save() {
+            self.saved = { pressed-value: -root.value, maximum: root.maximum, y: self.mouse-y };
+        }
+        pointer-event(event) => {
+            if event.button == PointerEventButton.left && event.kind == PointerEventKind.down {
+                self.save();
+            }
+        }
+        moved => {
+            if self.enabled && self.pressed && root.maximum > 0 {
+                // Keep the drag anchored when the content height changes mid-drag.
+                if self.saved.maximum != root.maximum { self.save(); }
+                root.value = -max(0px, min(root.maximum, self.saved.pressed-value
+                    + (self.mouse-y - self.saved.y) * (root.maximum / (root.track-size - thumb.height))));
+                root.scrolled();
+            }
+        }
+        scroll-event(event) => {
+            if event.delta-y != 0 {
+                root.value = max(-root.maximum, min(0px, root.value + event.delta-y));
+                return accept;
+            }
+            reject
+        }
+    }
+    up := TouchArea {
+        x: (parent.width - self.width) / 2; y: 4px; width: 8px; height: 8px;
+        enabled: root.enabled;
+        up-icon := Path {
+            opacity: 0; width: 8px; height: 6px; y: 1px;
+            viewbox-width: 8; viewbox-height: 6; fill: #8a94a6;
+            commands: "M 0 6 L 4 0 L 8 6 Z";
+            animate opacity { duration: 150ms; }
+        }
+        clicked => { root.value = min(0px, root.value + root.step-size); root.scrolled(); }
+    }
+    down := TouchArea {
+        x: (parent.width - self.width) / 2; y: root.height - self.height - 4px; width: 8px; height: 8px;
+        enabled: root.enabled;
+        down-icon := Path {
+            opacity: 0; width: 8px; height: 6px; y: 1px;
+            viewbox-width: 8; viewbox-height: 6; fill: #8a94a6;
+            commands: "M 0 0 L 8 0 L 4 6 Z";
+            animate opacity { duration: 150ms; }
+        }
+        clicked => { root.value = max(-root.maximum, root.value - root.step-size); root.scrolled(); }
+    }
+}
+
+export component ScrollView {
+    in property <bool> enabled: true;
+    out property <length> visible-width <=> inner.visible-width;
+    out property <length> visible-height <=> inner.visible-height;
+    in-out property <length> content-width <=> inner.content-width;
+    in-out property <length> content-height <=> inner.content-height;
+    in-out property <length> content-x <=> inner.content-x;
+    in-out property <length> content-y <=> inner.content-y;
+    in-out property <length> viewport-width <=> inner.content-width;
+    in-out property <length> viewport-height <=> inner.content-height;
+    in-out property <length> viewport-x <=> inner.content-x;
+    in-out property <length> viewport-y <=> inner.content-y;
+    in property <ScrollBarPolicy> vertical-scrollbar-policy: ScrollBarPolicy.as-needed;
+    in property <ScrollBarPolicy> horizontal-scrollbar-policy: ScrollBarPolicy.as-needed;
+    in property <bool> mouse-drag-pan-enabled <=> inner.mouse-drag-pan-enabled;
+    in-out property <bool> has-focus <=> inner.has-focus;
+    callback scrolled <=> inner.scrolled;
+    min-height: 50px;
+    min-width: 50px;
+    horizontal-stretch: 1;
+    vertical-stretch: 1;
+    preferred-height: 100%;
+    preferred-width: 100%;
+    inner := StdScrollView {
+        x: 0px; y: 0px; width: root.width; height: root.height;
+        enabled: root.enabled;
+        horizontal-scrollbar-policy: root.horizontal-scrollbar-policy;
+        vertical-scrollbar-policy: UiDirection.rtl ? ScrollBarPolicy.always-off : root.vertical-scrollbar-policy;
+        @children
+    }
+    if UiDirection.rtl: LeadingScrollBar {
+        x: 0px; y: 0px; width: 14px;
+        height: root.horizontal-scrollbar-policy == ScrollBarPolicy.always-on
+            || (root.horizontal-scrollbar-policy == ScrollBarPolicy.as-needed && inner.content-width > inner.visible-width)
+            ? root.height - 14px : root.height;
+        enabled: root.enabled;
+        policy: root.vertical-scrollbar-policy;
+        maximum: inner.content-height - inner.visible-height;
+        page-size: inner.visible-height;
+        value <=> inner.content-y;
+        scrolled => { root.scrolled(); }
+    }
+}

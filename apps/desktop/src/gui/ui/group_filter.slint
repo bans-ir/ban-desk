@@ -1,6 +1,6 @@
 import { SurfaceSeparator, FlatSurface, UiSurface } from "ui_surface.slint";
 import { UiRadius } from "ui_radius.slint";
-import { ScrollView } from "std-widgets.slint";
+import { ScrollView } from "ui_scroll_view.slint";
 import { FontAwesomeIcons, ControlStyle, IconButton } from "common.slint";
 import { UiDirection } from "ui_direction.slint";
 
@@ -188,7 +188,7 @@ export component GroupFilter inherits FlatSurface {
                     horizontal-scrollbar-policy: always-off;
                     vertical-scrollbar-policy: as-needed;
                     Rectangle {
-                        x: 0px; y: 0px;
+                        x: UiDirection.rtl ? root.scrollbar-gutter : 0px; y: 0px;
                         width: max(0px, list.content-width - root.scrollbar-gutter); height: root.list-height;
                         if root.has-divider: SurfaceSeparator {
                             x: UiDirection.mx(parent.width, self.width, 6px); y: root.system-count * 26px + 3px;

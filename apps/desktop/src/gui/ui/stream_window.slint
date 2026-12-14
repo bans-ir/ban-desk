@@ -2,7 +2,9 @@ import { LinuxTitlebar, LinuxTitlebarStyle } from "linux_titlebar.slint";
 import { SurfaceSeparator, FlatSurface, UiSurface } from "ui_surface.slint";
 import { UiRadius } from "ui_radius.slint";
 import { RoundedLineEdit } from "rounded_line_edit.slint";
-import { ScrollView, Slider, CheckBox } from "std-widgets.slint";
+import { Slider, CheckBox } from "std-widgets.slint";
+import { ScrollView } from "ui_scroll_view.slint";
+import { UiDirection } from "ui_direction.slint";
 import { WorkbenchButton } from "workbench_controls.slint";
 import { SettingsSelect } from "settings_controls.slint";
 import { RemoteCursor, AdjustedPointer, StreamCursorSprite, HostCursorPosition } from "remote_cursor.slint";
@@ -2928,7 +2930,7 @@ export component StreamWindow inherits Window {
                         // Slint's ScrollView draws its vertical scrollbar over
                         // the viewport. Reserve a gutter so transfer content
                         // never extends underneath it.
-                        padding-right: 16px;
+                        padding-left: UiDirection.rtl ? 16px : 0px; padding-right: UiDirection.rtl ? 0px : 16px;
                         spacing: 8px;
                         for entry in root.file-transfers: VerticalLayout {
                             spacing: 3px;

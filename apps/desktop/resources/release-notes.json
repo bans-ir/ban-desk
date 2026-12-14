@@ -1,20 +1,16 @@
 {
   "fa": [
-    "تازه‌های BanDesk 1.0.1",
-    "ظاهر تازه: لوگوی جدید، رنگ‌های تازه، نوار بالای صفحه و کارت آبی «این دسکتاپ». آیکون‌هایی مثل نمایش رمز که گاهی خالی دیده می‌شدند درست شدند.",
-    "اتصال بدون رمز با اجازهٔ میزبان: در تنظیمات «پذیرفتن درخواست اتصال بدون رمز» را روشن کنید؛ هر درخواست را با دکمهٔ «اجازه» یا «رد» تأیید می‌کنید. با رمز، اتصال مثل قبل مستقیم برقرار می‌شود.",
-    "پنجرهٔ انتقال فایل به فارسی و راست‌به‌چپ.",
-    "همهٔ نام‌ها در نصب‌کننده‌ها، سرویس‌ها و پوشه‌های برنامه به BanDesk تغییر کرد.",
-    "نصب‌کنندهٔ ویندوز و مک به فارسی، با گزینهٔ انگلیسی.",
-    "به‌روزرسانی خودکار با امضای دیجیتال از سرور BanDesk."
+    "تازه‌های BanDesk 1.0.2",
+    "درخواست اتصال بدون رمز همیشه فعال است: بدون رمز می‌توانید از میزبان اجازه بخواهید و میزبان هر درخواست را با «اجازه» یا «رد» پاسخ می‌دهد. با رمز، اتصال مثل قبل مستقیم برقرار می‌شود.",
+    "BanDesk در ویندوز به‌طور پیش‌فرض با روشن شدن سیستم اجرا می‌شود. می‌توانید «اجرای خودکار» را در تنظیمات خاموش کنید.",
+    "در پنجرهٔ انتقال فایل، «این دستگاه» سمت راست و «راه دور» سمت چپ است.",
+    "در فارسی، نوار پیمایش صفحه‌ها سمت چپ است."
   ],
   "en-US": [
-    "What's New in BanDesk 1.0.1",
-    "A fresh look: new logo, new colours, a header bar and a blue \"This desktop\" card. Icons such as Show password that sometimes appeared blank now display correctly.",
-    "Connect without a password, with the host's permission: turn on \"Accept connection requests without a password\" in Settings and allow or deny each request. With the password, connections work as before.",
-    "The file transfer window in Persian, right to left.",
-    "Installers, services and app folders now all use the BanDesk name.",
-    "Windows and macOS installers in Persian, with English available.",
-    "Signed automatic updates from the BanDesk server."
+    "What's New in BanDesk 1.0.2",
+    "Requests without a password are always available: ask the host to let you in, and the host allows or denies each request. With the password, connections work as before.",
+    "On Windows, BanDesk now starts with the computer by default. You can turn off \"Start with system\" in Settings.",
+    "In the file transfer window, \"This device\" is on the right and \"Remote\" on the left in Persian.",
+    "In Persian, scrollbars are on the left."
   ]
 }

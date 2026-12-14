@@ -189,7 +189,8 @@ export component AboutPanel inherits SettingsDialog {
             if root.page == AboutPage.component: VerticalLayout {
                 padding: 0px; spacing: 12px;
                 Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left; text: root.selected.version + " · " + root.selected.license; color: WorkbenchStyle.muted; font-size: 12px; wrap: word-wrap; }
-                AboutNavigationRow {
+                // The app does not link to BanDesk's own source.
+                if root.selected.id != "bandesk": AboutNavigationRow {
                     title: AboutStrings.view-source; external: true;
                     clicked => { root.open-link(root.selected.source-url); }
                 }

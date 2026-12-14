@@ -6,7 +6,6 @@
     "پنجرهٔ انتقال فایل به فارسی و راست‌به‌چپ.",
     "همهٔ نام‌ها در نصب‌کننده‌ها، سرویس‌ها و پوشه‌های برنامه به BanDesk تغییر کرد.",
     "نصب‌کنندهٔ ویندوز و مک به فارسی، با گزینهٔ انگلیسی.",
-    "بازخورد از طریق bans.ir و دریافت کد منبع از remotedesk.bans.ir/source.",
     "به‌روزرسانی خودکار با امضای دیجیتال از سرور BanDesk."
   ],
   "en-US": [
@@ -16,7 +15,6 @@
     "The file transfer window in Persian, right to left.",
     "Installers, services and app folders now all use the BanDesk name.",
     "Windows and macOS installers in Persian, with English available.",
-    "Feedback through bans.ir; source code download at remotedesk.bans.ir/source.",
     "Signed automatic updates from the BanDesk server."
   ]
 }

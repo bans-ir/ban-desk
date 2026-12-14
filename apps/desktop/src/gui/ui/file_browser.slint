@@ -638,10 +638,13 @@ export component FileBrowserWindow inherits Window {
                     }
                 }
             }
-            HorizontalLayout {
-                vertical-stretch: 1; spacing: 12px;
+            // Panes are placed by hand so Persian (RTL) puts this device on the
+            // right and the remote one on the left, matching reading order.
+            Rectangle {
+                vertical-stretch: 1;
                 local-pane := BrowserPane {
-                    width: (parent.width - 12px) / 2;
+                    x: UiDirection.mx(parent.width, self.width, 0px); y: 0px;
+                    width: (parent.width - 12px) / 2; height: parent.height;
                     horizontal-stretch: 1; persian: root.persian; heading: root.persian ? "این دستگاه" : "Local"; subtitle: root.local-role;
                     path <=> root.local-path; status: root.local-status; error: root.local-error; busy: root.local-busy;
                     open-directory-text: root.open-directory-text;
@@ -665,7 +668,8 @@ export component FileBrowserWindow inherits Window {
                     drag-cancel => { root.cancel-drag(); }
                 }
                 remote-pane := BrowserPane {
-                    width: (parent.width - 12px) / 2;
+                    x: UiDirection.mx(parent.width, self.width, (parent.width + 12px) / 2); y: 0px;
+                    width: (parent.width - 12px) / 2; height: parent.height;
                     horizontal-stretch: 1; persian: root.persian; heading: root.persian ? "راه دور" : "Remote"; subtitle: root.remote-role; enabled: root.connected;
                     path <=> root.remote-path; status: root.remote-status; error: root.remote-error; busy: root.remote-busy;
                     open-directory-text: root.open-directory-text;

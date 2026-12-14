@@ -394,7 +394,13 @@ jobs:
   release:
     name: Publish GitHub release
     needs: [prepare-version, build-linux, build-macos, build-windows]
-    if: github.ref_type == 'tag'
+    # Linux and Windows must build. A macOS leg that fails or gets no runner
+    # does not block the release; that platform keeps its previous version.
+    if: >-
+      always() && github.ref_type == 'tag' &&
+      needs.prepare-version.result == 'success' &&
+      needs.build-linux.result == 'success' &&
+      needs.build-windows.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
       contents: write

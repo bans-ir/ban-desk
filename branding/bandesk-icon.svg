@@ -1,6 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <!-- The BAN logo mark: white tile, rounded ring and a vertical bar. -->
-  <rect x="2" y="2" width="96" height="96" rx="20" fill="#ffffff"/>
-  <rect x="17" y="19" width="48" height="62" rx="15" fill="none" stroke="#0a0f1a" stroke-width="11"/>
-  <rect x="75" y="15" width="10" height="70" rx="5" fill="#0a0f1a"/>
+  <!-- BanDesk: two linked screens; the front one carries the BAN logo. -->
+  <rect x="2" y="2" width="96" height="96" rx="22" fill="#0a6fbf"/>
+  <g transform="translate(14 13) scale(1.125)">
+    <rect x="6" y="10" width="34" height="24" rx="5" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.55"/>
+    <rect x="20" y="20" width="40" height="30" rx="5" fill="#ffffff"/>
+    <rect x="34" y="53" width="12" height="4" rx="2" fill="#ffffff"/>
+    <svg x="29" y="24.5" width="22" height="21" viewBox="20 24 118 112">
+      <rect x="20" y="24" width="118" height="112" rx="28" fill="#0a6fbf"/>
+      <rect x="42" y="42" width="56" height="76" rx="22" fill="none" stroke="#ffffff" stroke-width="12"/>
+      <rect x="110" y="36" width="12" height="88" rx="3" fill="#ffffff"/>
+    </svg>
+  </g>
 </svg>

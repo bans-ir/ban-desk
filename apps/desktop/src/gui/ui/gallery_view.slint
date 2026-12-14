@@ -515,7 +515,7 @@ export component GalleryView inherits Rectangle {
             if root.batch && !root.simplified: FlatSurface {
                 x: parent.width - 27px; y: parent.height - 27px;
                 width: 18px; height: 18px; border-radius: 4px;
-                background: tile.selected ? (tile-touch.pressed ? #254cc0 : tile-touch.has-hover ? #4574f0 : #3564e3)
+                background: tile.selected ? (tile-touch.pressed ? #085a9c : tile-touch.has-hover ? #0b7dd6 : #0a6fbf)
                     : tile-touch.pressed ? ControlStyle.pressed : tile-touch.has-hover ? ControlStyle.hover : ControlStyle.surface;
                 outline-color: tile.selected ? UiSurface.focus : tile-touch.has-hover ? UiSurface.hover : UiSurface.edge;
                 animate background, outline-color { duration: 120ms; }
@@ -872,7 +872,7 @@ export component GalleryView inherits Rectangle {
         background: self.active ? #76aeea38 : #76aeea14;
         Text {
             text: edge == 0 ? "‹" : "›"; font-size: 24px;
-            color: parent.active ? #357bc0 : #7ba2c9;
+            color: parent.active ? #0a6fbf : #7ba2c9;
             horizontal-alignment: center; vertical-alignment: center;
         }
     }

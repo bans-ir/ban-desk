@@ -20,7 +20,7 @@ export component SettingsButton inherits FlatSurface {
     callback clicked();
     width: 88px; height: 32px; border-radius: UiRadius.control;
     background: !root.enabled ? ControlStyle.disabled
-        : root.primary ? (touch.pressed ? #1e4fa3 : touch.has-hover ? #2866c9 : #3275dc)
+        : root.primary ? (touch.pressed ? #085a9c : touch.has-hover ? #0b7dd6 : #0a6fbf)
         : touch.pressed ? (root.destructive ? #f6babb : ButtonStyle.pressed)
         : touch.has-hover ? (root.destructive ? #fbe0e0 : ButtonStyle.hover)
         : root.quiet ? transparent : ButtonStyle.surface;

@@ -140,19 +140,19 @@ bool VerifyWorkbenchPopups(RenderTestPlatform& platform) {
   int selected_group = -1;
   main->on_recent_group_selected([&](int index) { selected_group = index; });
   screen.Settle();
-  const auto filter_closed = screen.Region(width - 170, 302, 140, 70);
-  screen.Click(width - 90, 276);
-  if (!Check(screen.Region(width - 170, 302, 140, 70) != filter_closed,
+  const auto filter_closed = screen.Region(width - 170, 326, 140, 70);
+  screen.Click(width - 90, 300);
+  if (!Check(screen.Region(width - 170, 326, 140, 70) != filter_closed,
              "Group filter must reveal its contents while the pointer stays on the trigger")) return false;
   screen.Key(slint::platform::key_codes::Escape);
-  if (!Check(screen.Region(width - 170, 302, 140, 70) == filter_closed,
+  if (!Check(screen.Region(width - 170, 326, 140, 70) == filter_closed,
              "Escape must dismiss the group filter")) return false;
-  screen.Click(width - 90, 276);
-  screen.Click(width - 90, 371, 4);
+  screen.Click(width - 90, 300);
+  screen.Click(width - 90, 395, 4);
   if (!Check(selected_group == 2 && main->get_recent_group_index() == 2,
              "Group selection must survive a held click")) return false;
-  screen.Click(width - 38, 20);
-  screen.Click(width - 78, 56, 4);
+  screen.Click(width - 38, 26);
+  screen.Click(width - 78, 62, 4);
   if (!Check(main->get_settings_open(), "Application menu must open settings on click")) return false;
   const float settings_y = (height - 446) / 2;
   screen.Click(width / 2 + 87, settings_y + 76, 4);
@@ -185,13 +185,13 @@ bool VerifyWorkbenchPopups(RenderTestPlatform& platform) {
   main->set_settings_session_active(false);
   screen.Click(width / 2 + 32, settings_y + 412);
   if (!Check(!main->get_settings_open(), "Settings Cancel must close the dialog immediately")) return false;
-  screen.Click(width - 38, 20);
-  screen.Click(width - 78, 86, 4);
+  screen.Click(width - 38, 26);
+  screen.Click(width - 78, 92, 4);
   if (!Check(main->get_messages_open(), "Messages must open directly from the application menu")) return false;
   screen.Key(slint::platform::key_codes::Escape);
   if (!Check(!main->get_messages_open(), "Escape must dismiss Messages")) return false;
-  screen.Click(width - 38, 20);
-  screen.Click(width - 78, 132, 4);
+  screen.Click(width - 38, 26);
+  screen.Click(width - 78, 138, 4);
   if (!Check(main->get_about_open(), "About must open directly from the application menu")) return false;
   screen.Key(slint::platform::key_codes::Escape);
   return Check(!main->get_about_open(), "Escape must dismiss About");

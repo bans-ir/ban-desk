@@ -593,7 +593,7 @@ int RunCaptureMode(
                  options.page == "main-menu-badges") {
         const auto menu_position = slint::LogicalPosition(
             slint::Point<float>{window->get_minimum_window_width() - 38.0f,
-                window->get_minimum_window_height() - 472.0f + 20.0f});
+                window->get_minimum_window_height() - 472.0f + 2.0f});
         window->window().dispatch_pointer_press_event(
             menu_position, slint::PointerEventButton::Left);
         window->window().dispatch_pointer_release_event(
@@ -660,7 +660,7 @@ bool VerifyMainWindowGeometry() {
     crossdesk::gallery::WindowState placement;
     const float width = component->get_minimum_window_width();
     const float height = component->get_minimum_window_height();
-    if (width != 640.0f || height != 472.0f) return false;
+    if (width != 640.0f || height != 496.0f) return false;
     if (restore) {
       placement.BeginRestore();
       placement.PrepareForShow(
@@ -728,42 +728,42 @@ bool VerifyWorkbenchActions() {
   window->on_connect_requested([&](slint::SharedString id) {
     if (id == "987 654 321") ++connections;
   });
-  click(width / 2 - 48, 150);
-  click(width / 2 - 98, 184);
-  click(width / 2 - 68, 184);
-  click(width / 2 - 38, 184);
+  click(width / 2 - 48, 174);
+  click(width / 2 - 98, 208);
+  click(width / 2 - 68, 208);
+  click(width / 2 - 38, 208);
   if (copies != 1 || visibility_changes != 1 || refreshes != 1 ||
       !window->get_reset_password_open()) return false;
   window->set_reset_password_open(false);
   window->set_password_change_pending(true);
-  click(width / 2 - 68, 184);
-  click(width / 2 - 38, 184);
+  click(width / 2 - 68, 208);
+  click(width / 2 - 38, 208);
   if (refreshes != 1 || window->get_reset_password_open()) return false;
-  click(width * 0.75f - 6, 216);
+  click(width * 0.75f - 6, 240);
   // Space activates the focused primary button; pending state blocks repeats.
   window->window().dispatch_key_press_event(" ");
   window->window().dispatch_key_release_event(" ");
   if (connections != 2) return false;
   window->set_connection_pending(true);
-  click(width * 0.75f - 6, 216);
+  click(width * 0.75f - 6, 240);
   if (connections != 2) return false;
   window->set_connection_pending(false);
-  click(width - 38, 20);
-  click(width - 78, 56);
+  click(width - 38, 26);
+  click(width - 78, 62);
   if (!window->get_settings_open()) return false;
   // Both tabs must remain at the same position, including with a save error.
-  click(width / 2 + 87, 89);
+  click(width / 2 + 87, 101);
   if (window->get_settings_tab() != 1) return false;
-  click(width / 2 - 87, 89);
+  click(width / 2 - 87, 101);
   if (window->get_settings_tab() != 0) return false;
-  click(width / 2 + 87, 89);
+  click(width / 2 + 87, 101);
   window->set_gallery_settings_error("Unable to save settings. Please try again.");
-  click(width / 2 - 87, 89);
+  click(width / 2 - 87, 101);
   if (window->get_settings_tab() != 0) return false;
   window->set_gallery_settings_error("");
   window->set_settings_open(false);
   // DeskHub follows the ID/IP mode switch when direct IP connections are enabled.
-  click(window->get_ip_direct_enabled() ? 204 : 60, 20);
+  click(window->get_ip_direct_enabled() ? 326 : 182, 26);
   if (!gallery_opened) return false;
   crossdesk::ui::RecentConnection device{};
   device.remote_id = "987654321";
@@ -776,7 +776,7 @@ bool VerifyWorkbenchActions() {
   window->on_recent_connect([&](slint::SharedString id) {
     recent_connected = id == "987654321";
   });
-  click(100, 344);
+  click(100, 368);
   if (!recent_connected) return false;
   bool password_submitted = false, cancelled = false;
   window->on_connection_submit_password([&](slint::SharedString value, bool) {
@@ -786,8 +786,8 @@ bool VerifyWorkbenchActions() {
   window->set_connection_password("654321");
   window->set_connection_password_required(true);
   window->set_connection_dialog_open(true);
-  click(width / 2 + 62, 312);
-  click(width / 2 - 62, 312);
+  click(width / 2 + 62, 324);
+  click(width / 2 - 62, 324);
   if (!password_submitted || !cancelled) return false;
   window->set_connection_dialog_open(false);
 
@@ -805,7 +805,7 @@ bool VerifyWorkbenchActions() {
   });
   window->set_alias_input("");
   window->set_alias_open(true);
-  click(width / 2, 238);
+  click(width / 2, 250);
   type("Office\n");
   if (!renamed || window->get_alias_open()) {
     std::cerr << "Alias editor did not accept the typed name; text="

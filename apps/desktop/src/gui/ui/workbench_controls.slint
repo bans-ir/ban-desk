@@ -4,17 +4,17 @@ import { ControlStyle, ButtonStyle } from "common.slint";
 import { UiDirection } from "ui_direction.slint";
 // Colors and spacing for the connection workbench; shapes are shared app-wide.
 export global WorkbenchStyle {
-    out property <color> canvas: #edf2f8;
+    out property <color> canvas: #edf6ff;
     out property <color> surface: #ffffff;
-    out property <color> field-surface: #f5f7fb;
+    out property <color> field-surface: #f2f9ff;
     out property <color> hover-surface: ControlStyle.hover;
     out property <color> pressed-surface: ControlStyle.pressed;
-    out property <color> separator: #e1e7ef;
-    out property <color> text: #1c2940;
-    out property <color> muted: #69788e;
+    out property <color> separator: #e4f3ff;
+    out property <color> text: #14161d;
+    out property <color> muted: #6b7385;
     // Normal-size text needs 4.5:1 contrast even on the darker canvas.
-    out property <color> muted-text: #5f6b7a;
-    out property <color> accent: #3564e3;
+    out property <color> muted-text: #5a6173;
+    out property <color> accent: #0a6fbf;
     out property <color> success: #18835a;
 }
 
@@ -105,10 +105,10 @@ export component WorkbenchButton inherits FlatSurface {
         ? (touch.pressed ? #0f5a3d : touch.has-hover ? #146f4b : WorkbenchStyle.success)
         : root.soft
         ? (root.primary
-            ? (touch.pressed ? #254cc0 : touch.has-hover || root.show-focus ? WorkbenchStyle.accent : #dce7ff)
+            ? (touch.pressed ? #085a9c : touch.has-hover || root.show-focus ? WorkbenchStyle.accent : #e4f3ff)
             : (touch.pressed ? root.pressed-background : touch.has-hover ? root.hover-background : root.normal-background))
         : root.primary
-        ? (touch.pressed ? #254cc0 : touch.has-hover ? #4574f0 : WorkbenchStyle.accent)
+        ? (touch.pressed ? #085a9c : touch.has-hover ? #0b7dd6 : WorkbenchStyle.accent)
         : (touch.pressed ? root.pressed-background : touch.has-hover ? root.hover-background : root.quiet ? transparent : root.normal-background);
     opacity: root.enabled ? 1 : 0.45;
     animate background, outline-color { duration: 120ms; }
@@ -230,5 +230,5 @@ export component WorkbenchNotice inherits FlatSurface {
 export component WorkbenchCard inherits FlatSurface {
     background: WorkbenchStyle.surface;
     outline-color: UiSurface.edge;
-    border-radius: UiRadius.surface;
+    border-radius: UiRadius.card;
 }

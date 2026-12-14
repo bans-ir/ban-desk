@@ -8,7 +8,7 @@ RES=apps/desktop/resources
 TMP=$(mktemp -d); trap "rm -rf $TMP" EXIT
 
 for s in 16 24 32 48 64 96 128 256 512; do
-  rsvg-convert -w $s -h $s "$SVG" -o "$RES/linux/crossdesk_${s}x${s}.png"
+  rsvg-convert -w $s -h $s "$SVG" -o "$RES/linux/bandesk_${s}x${s}.png"
 done
 
 for s in 16 24 32 48 64 128 256; do rsvg-convert -w $s -h $s "$SVG" -o "$TMP/ico_$s.png"; done

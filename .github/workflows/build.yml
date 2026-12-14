@@ -1,10 +1,15 @@
 name: Build BanDesk desktop
 
-# Manual only: Actions minutes are billed to the bans-ir organization, and
-# macOS minutes cost ten times Linux ones. Start it from the Actions tab.
-# Installers are unsigned; publish them with scripts/bandesk/publish-release.sh
-# on the update server.
+# Runs by hand from the Actions tab, or when a release tag (v1.0.1-20261214)
+# is pushed. Actions minutes are billed to the bans-ir organization, and macOS
+# minutes cost ten times Linux ones. A tag push builds every platform and
+# attaches the installers to a GitHub release of that tag. Installers are
+# unsigned; publish them for the in-app updater with
+# scripts/bandesk/publish-release.sh on the update server.
 on:
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
     inputs:
       platforms:
@@ -47,6 +52,16 @@ jobs:
         env:
           PATCH_NUMBER: ${{ inputs.patch || '0' }}
         run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            # A release tag names the build exactly: v<version>[-<patch>]-<date>.
+            if [[ ! "${GITHUB_REF_NAME}" =~ ^v[0-9]+(\.[0-9]+){1,3}(-[0-9]+)?-[0-9]{8}$ ]]; then
+              echo "::error::Release tags look like v1.0.1-20261214 (got '${GITHUB_REF_NAME}')"
+              exit 1
+            fi
+            echo "version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+            echo "Desktop version: ${GITHUB_REF_NAME}"
+            exit 0
+          fi
           SOURCE_VERSION="$(sed -nE 's/.*option\("CROSSDESK_VERSION"\).*set_default\("([^"]+)"\).*/\1/p' apps/desktop/xmake/options.lua | head -n 1)"
           if [[ -z "${SOURCE_VERSION}" ]]; then
             SOURCE_VERSION="$(grep -A3 'option("CROSSDESK_VERSION")' apps/desktop/xmake/options.lua | sed -nE 's/.*set_default\("([^"]+)"\).*/\1/p' | head -n 1)"
@@ -72,7 +87,7 @@ jobs:
   build-linux:
     name: Build Linux (${{ matrix.arch }})
     needs: prepare-version
-    if: inputs.platforms == 'all' || inputs.platforms == 'linux'
+    if: (inputs.platforms || 'all') == 'all' || inputs.platforms == 'linux'
     runs-on: ${{ matrix.runner }}
     env:
       LEGAL_VERSION: ${{ needs.prepare-version.outputs.version }}
@@ -192,7 +207,7 @@ jobs:
   build-macos:
     name: Build on macOS
     needs: prepare-version
-    if: inputs.platforms == 'all' || inputs.platforms == 'macos'
+    if: (inputs.platforms || 'all') == 'all' || inputs.platforms == 'macos'
     runs-on: ${{ matrix.runner }}
     env:
       VERSION_NUM: ${{ needs.prepare-version.outputs.version }}
@@ -288,7 +303,7 @@ jobs:
   build-windows:
     name: Build on Windows ${{ matrix.arch }}
     needs: prepare-version
-    if: inputs.platforms == 'all' || inputs.platforms == 'windows'
+    if: (inputs.platforms || 'all') == 'all' || inputs.platforms == 'windows'
     strategy:
       fail-fast: false
       matrix:
@@ -374,3 +389,40 @@ jobs:
           name: bandesk-win-${{ matrix.arch }}-${{ env.VERSION_NUM }}
           path: ${{ github.workspace }}/apps/desktop/scripts/windows/bandesk-win-${{ matrix.arch }}-${{ env.VERSION_NUM }}.exe
           if-no-files-found: error
+
+  # A release tag publishes the installers as a GitHub release of that tag.
+  release:
+    name: Publish GitHub release
+    needs: [prepare-version, build-linux, build-macos, build-windows]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      VERSION_NUM: ${{ needs.prepare-version.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Download installers
+        uses: actions/download-artifact@v6
+        with:
+          path: release-artifacts
+          merge-multiple: true
+
+      - name: Write release notes
+        shell: bash
+        run: |
+          {
+            jq -r '.fa[0] as $t | "## \($t)\n", (.fa[1:][] | "- \(.)")' apps/desktop/resources/release-notes.json
+            echo
+            jq -r '."en-US"[0] as $t | "## \($t)\n", (."en-US"[1:][] | "- \(.)")' apps/desktop/resources/release-notes.json
+          } > release-notes.md
+          cat release-notes.md
+
+      - name: Create release
+        shell: bash
+        run: |
+          ls -l release-artifacts
+          gh release create "${VERSION_NUM}" release-artifacts/* \
+            --title "BanDesk ${VERSION_NUM}" --notes-file release-notes.md --verify-tag

@@ -320,8 +320,9 @@ int ConfigCenter::Load(LoadMode mode) {
   trusted_devices_only_.store(
       ini_->GetValue(section_, "trusted_devices_only", nullptr) != nullptr &&
       ini_->GetBoolValue(section_, "trusted_devices_only", true));
-  connection_approval_required_.store(
-      ini_->GetBoolValue(section_, "require_connection_approval", false));
+  // Asking the host user is always on: a controller without the password
+  // can request access, and the host allows or denies each request.
+  connection_approval_required_.store(true);
   save_remote_previews_.store(
       ini_->GetBoolValue(section_, "save_remote_previews", true));
   pause_video_when_minimized_.store(
@@ -581,7 +582,7 @@ int ConfigCenter::ApplySharedHostConfig(const std::string& contents, bool* save_
       section_, "disable_receiver_padding_probing",
       kDefaultDisableReceiverPaddingProbing);
   const bool trusted = host.GetBoolValue(section_, "trusted_devices_only", false);
-  const bool approval = host.GetBoolValue(section_, "require_connection_approval", false);
+  const bool approval = true;  // Always on; see the main configuration load.
   const bool lock = host.GetBoolValue(section_, "lock_on_disconnect", lock_on_disconnect_.load());
   MiniRtcSignalServerAddress address{};
   if (!MiniRtcIsValidTurnMode(turn) || !format ||
@@ -1019,9 +1020,10 @@ int ConfigCenter::SetTrustedDevicesOnly(bool enabled) {
 }
 bool ConfigCenter::IsTrustedDevicesOnly() const { return trusted_devices_only_.load(); }
 
-int ConfigCenter::SetConnectionApprovalRequired(bool enabled) {
-  if (StoreValues({{"require_connection_approval", enabled ? "true" : "false"}}) != 0) return -1;
-  connection_approval_required_.store(enabled);
+int ConfigCenter::SetConnectionApprovalRequired(bool) {
+  // Not user-configurable: keep the stored value on, whatever is passed.
+  if (StoreValues({{"require_connection_approval", "true"}}) != 0) return -1;
+  connection_approval_required_.store(true);
   return 0;
 }
 bool ConfigCenter::IsConnectionApprovalRequired() const {

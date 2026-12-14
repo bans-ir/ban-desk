@@ -247,7 +247,7 @@ class ConfigCenter {
   std::atomic<bool> mute_local_audio_{false};
   std::atomic<bool> lock_on_disconnect_{false};
   std::atomic<bool> trusted_devices_only_{false};
-  std::atomic<bool> connection_approval_required_{false};
+  std::atomic<bool> connection_approval_required_{true};
   std::atomic<bool> save_remote_previews_{true};
   std::atomic<bool> pause_video_when_minimized_{true};
   std::atomic<bool> use_remote_cursor_{true};

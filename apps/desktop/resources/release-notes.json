@@ -1,16 +1,12 @@
 {
   "fa": [
-    "تازه‌های BanDesk 1.0.2",
-    "درخواست اتصال بدون رمز همیشه فعال است: بدون رمز می‌توانید از میزبان اجازه بخواهید و میزبان هر درخواست را با «اجازه» یا «رد» پاسخ می‌دهد. با رمز، اتصال مثل قبل مستقیم برقرار می‌شود.",
-    "BanDesk در ویندوز به‌طور پیش‌فرض با روشن شدن سیستم اجرا می‌شود. می‌توانید «اجرای خودکار» را در تنظیمات خاموش کنید.",
-    "در پنجرهٔ انتقال فایل، «این دستگاه» سمت راست و «راه دور» سمت چپ است.",
-    "در فارسی، نوار پیمایش صفحه‌ها سمت چپ است."
+    "تازه‌های BanDesk 1.0.3",
+    "اگر سرور درخواست بدون رمز را نپذیرد، BanDesk به‌جای «رمز اشتباه» از شما رمز عبور می‌خواهد.",
+    "بهبودهای امنیتی و رفع چند اشکال کوچک."
   ],
   "en-US": [
-    "What's New in BanDesk 1.0.2",
-    "Requests without a password are always available: ask the host to let you in, and the host allows or denies each request. With the password, connections work as before.",
-    "On Windows, BanDesk now starts with the computer by default. You can turn off \"Start with system\" in Settings.",
-    "In the file transfer window, \"This device\" is on the right and \"Remote\" on the left in Persian.",
-    "In Persian, scrollbars are on the left."
+    "What's New in BanDesk 1.0.3",
+    "If the server can't forward a request without a password, BanDesk now asks for the password instead of reporting a wrong password.",
+    "Security improvements and minor fixes."
   ]
 }

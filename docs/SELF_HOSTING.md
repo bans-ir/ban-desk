@@ -44,17 +44,18 @@ sudo docker compose ps
 
 For a self-signed deployment, complete the [certificate trust steps](#3-trust-the-tls-certificate) on both clients before checking their connection status.
 
-1. Disconnect existing sessions and open **☰ → Settings**.
-2. Scroll down and click **Edit** in the **Self-Hosted Config** row.
-3. Enter **Server Address** and **Signal Service Port**, then confirm. The address accepts a hostname or IP (such as `my-server.example.com`), a signaling path (such as `my-server.example.com/signal-path`), or an `https://` / `wss://` URL. An explicit URL port takes precedence; otherwise the separate signaling port is used. Connections always use WSS. Paths must be routed to the signaling WebSocket service by your reverse proxy; an ordinary web page is not a signaling endpoint.
-4. Enable the switch beside **Self-Hosted Config**, then click **Save** in the parent settings window.
-5. Configure both the controller and host this way. Once both report a server connection, connect using the host's currently displayed ID.
+1. In the main window or DeskHub, open **Settings → General → Signaling server → Manage → Add**.
+2. Enter an optional label, the address and the signaling port. The address can be a hostname or IP (such as `my-server.example.com`), a signaling path (such as `my-server.example.com/signal-path`), or an `https://` / `wss://` URL. An explicit port in a URL such as `wss://rd.example.com:443/team` takes precedence; otherwise the separate signaling port is used. Connections always use WSS. Paths must be routed to the signaling WebSocket service by your reverse proxy; an ordinary web page is not a signaling endpoint.
+3. Save the entry, select it in Settings, then click **Save**. Adding an entry alone does not connect. Canceling Settings discards list edits.
+4. Use the same server on both the controller and host. Finish remote sessions and password changes before switching. If authentication with the new server fails, the client attempts to reconnect to the original server. Once both report a server connection, connect using the host's currently displayed ID.
 
-<p align="center">
-  <img src="images/desktop-self-hosted-en.png" width="720" alt="Current Slint self-hosting dialog for server address and signaling port" />
-</p>
+Each server has its own device identity, so recheck the device ID after changing servers, including when switching back to the public server or an address used before. Removing an entry keeps its credentials and history. Switch away from the active server before removing it.
 
-Recheck the device ID after changing servers. Device identities belong to their server; do not assume an old ID carries over.
+### Upgrading a self-hosted device
+
+Older versions did not record which server issued an ID. Choose **Use previous ID** only if the displayed address issued that ID. You can also register a new ID or cancel. If the server database was rebuilt at the same address, you can retry after rejection or register a new ID. Update the controller with the new ID and password after registration succeeds.
+
+Before upgrading an unattended host, back up the full [device identity](CONNECTIONS.md#backup) and arrange local or alternate access. To authorize reuse without an interactive console, create a file named `server-approval`, readable and writable only by that account, in the cache directory of the process that actually registers. Enter only the old ID, a space and the exact normalized endpoint on one line, for example `123456789 rd.example.com:443/team`. Use a lowercase host and preserve path case. Omit the password. The client consumes the file only when both the ID and endpoint match. The Windows background host uses `%ProgramData%\BanDeskUnattended\host`. Linux defaults to `~/.cache/BanDesk`. Without confirmation, the host keeps the old credentials and waits for a decision.
 
 ## 3. Trust the TLS certificate
 

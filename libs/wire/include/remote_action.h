@@ -7,6 +7,7 @@
 #ifndef _REMOTE_ACTION_H_
 #define _REMOTE_ACTION_H_
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -63,7 +64,32 @@ enum MouseFlag {
   middle_up,
   wheel_vertical,
   wheel_horizontal,
+  // Append only. Older peers use 7 and 8 for scrolling.
+  back_down = 9,
+  back_up,
+  forward_down,
+  forward_up,
 };
+
+// Button slots are shared by ownership, native state and disconnect cleanup.
+inline constexpr std::array kMouseButtonUps{left_up, right_up, middle_up, back_up, forward_up};
+inline constexpr std::size_t kMouseButtonCount = kMouseButtonUps.size();
+inline constexpr unsigned kAllMouseButtons = (1u << kMouseButtonCount) - 1;
+
+constexpr bool IsSideButton(MouseFlag flag) {
+  return flag >= back_down && flag <= forward_up;
+}
+
+// Ownership and release masks use contiguous bits, skipping both wheel flags.
+constexpr int MouseButtonIndex(MouseFlag flag) {
+  if (flag >= left_down && flag <= middle_up) return (flag - left_down) / 2;
+  if (IsSideButton(flag)) return 3 + (flag - back_down) / 2;
+  return -1;
+}
+
+constexpr bool IsMouseButtonUp(MouseFlag flag) {
+  return MouseButtonIndex(flag) >= 0 && (flag & 1) == 0;
+}
 
 enum KeyFlag { key_down = 0, key_up };
 enum ServiceCommandFlag { send_sas = 0, lock_workstation };
@@ -122,6 +148,15 @@ struct KeyboardState {
   KeyboardStateKey pressed_keys[kMaxKeyboardStateKeys];
 };
 
+// A controller can report a subset of the locks. Unknown is distinct from off.
+struct KeyboardLocks {
+  std::optional<bool> caps;
+  std::optional<bool> num;
+  std::optional<bool> scroll;
+
+  bool Empty() const { return !caps && !num && !scroll; }
+};
+
 // Optional presentation metadata. Zero preserves pre-metadata peers' behavior.
 enum class CursorRenderMode : uint8_t {
   legacy = 0,
@@ -174,6 +209,7 @@ struct CursorImage {
   int32_t hotspot_y = 0;
   float scale_factor = 1.0f;
   std::string data;  // Base64-encoded PNG.
+  std::string and_xor_mask{};  // Optional Base64-encoded monochrome cursor planes.
 };
 
 enum class HostPlatform { Unknown, Windows, MacOS, Linux, IOS, Android, HarmonyOS };
@@ -203,6 +239,7 @@ struct HostInfo {
   bool supports_text_input;
   bool supports_relative_mouse;
   bool supports_precise_wheel;
+  bool supports_side_buttons;
   bool supports_display_windows;
   bool supports_display_input;
   bool supports_separate_display_cursor;
@@ -220,6 +257,8 @@ struct HostInfo {
   bool supports_chunked_clipboard_text;
   bool supports_clipboard_write_ack;
   bool supports_file_clipboard;
+  bool supports_clipboard_folders;
+  bool supports_clipboard_images;
   int file_clipboard_version;
   // A controller advertises this after its cursor receiver is ready.
   bool supports_cursor_image;
@@ -253,6 +292,7 @@ struct PrivacyStatus {
   // Monotonic event counter retained across status heartbeats and recovery.
   uint32_t local_unlock_revision;
   bool physical_displays_off;
+  bool lock_screen_supported;
 };
 
 struct VideoSettings {
@@ -296,6 +336,14 @@ struct RemoteAction {
     VideoCodecStatus vcs;
   };
 
+  // A host accepting committed text can separately request IME keystrokes.
+  // Absence means the host only knows the legacy supports_text_input flag.
+  std::optional<bool> prefers_ime_keys;
+
+  // Only an initial keyboard_state snapshot requests a lock state change.
+  // Absent on ordinary heartbeats, releases and legacy peers.
+  KeyboardLocks keyboard_locks;
+
   // Only hosts supporting a one-time lock advertise their disconnect policy.
   std::optional<bool> lock_on_disconnect;
   bool other_controllers_connected = false;
@@ -305,6 +353,8 @@ struct RemoteAction {
   // Optional order of pointer events across the motion and reliable streams.
   uint64_t pointer_sequence = 0;
   int mouse_display = -1;  // An absolute pointer target, or the host-selected display.
+  // An absolute left release can request a minimum press for polling apps.
+  bool mouse_click_compatibility = false;
 
   // Committed UTF-8 text. Kept outside the POD union for automatic ownership.
   std::string text;

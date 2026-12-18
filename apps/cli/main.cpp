@@ -1,5 +1,7 @@
 #include "terminal_io.h"
 #include "agent.h"
+#include "common/filesystem_utf8.h"
+#include "path_manager.h"
 #include <algorithm>
 #include <cerrno>
 #include <clocale>
@@ -1068,7 +1070,7 @@ Zoom uses the current center when no mouse position is available or the pointer 
 Local mode stays active after commands, paste or focus loss; remote input remains paused.
 Ctrl+T and Ctrl+C pass through in control mode; another Ctrl+] leaves local mode and forwards Ctrl+] if control is enabled.
 Default ANSI detail: quadrant. Default quality: high (1920x1080); ultra requests up to 3840x2160.
-Remote previews prioritize resolution at every frame rate.
+Remote previews automatically adapt resolution and frame rate to network conditions.
 Cell aspect is character width/height: auto detects terminal geometry; use --cell-aspect to calibrate.
 Display index is zero-based. ANSI cannot reproduce full desktop text at fit scale.
 Auto rendering prefers Kitty, then Sixel, then ANSI. Explicit pixel renderers require a successful probe.
@@ -1136,6 +1138,7 @@ int main(int argc, char **argv) {
     options.proxy_username = Env("CROSSDESK_PROXY_USERNAME");
     options.proxy_password = Env("CROSSDESK_PROXY_PASSWORD");
     options.diagnostic_directory = DiagnosticDirectory();
+    options.cache_directory = PathToUtf8(PathManager("CrossDesk").GetCachePath());
     bool last_failure = false;
     std::string renderer = "auto", device;
     AnsiDetail detail = AnsiDetail::Quadrant;

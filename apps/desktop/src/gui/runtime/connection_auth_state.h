@@ -23,7 +23,7 @@ class ConnectionAuthState {
     // Asking the host's user instead of giving a password, and the host's
     // answer that it does not take such requests.
     bool requesting_approval = false, approval_unavailable = false;
-    MiniRtcJoinFailureKind error = MiniRtcJoinFailureKind::Unknown;
+    MiniRtcJoinFailureKind error = MiniRtcJoinFailureKindUnknown;
     int retry_after = 0;
   };
 
@@ -39,8 +39,8 @@ class ConnectionAuthState {
     return state_.validating;
   }
 
-  void Rejected(const nlohmann::json& reply,
-                Clock::time_point now = Clock::now()) {
+  MiniRtcJoinFailureKind Rejected(const nlohmann::json& reply,
+                                  Clock::time_point now = Clock::now()) {
     const auto message = reply.dump();
     const auto failure = MiniRtcParseJoinFailure(message.data(), message.size());
     std::lock_guard lock(mutex_);
@@ -49,7 +49,7 @@ class ConnectionAuthState {
     state_.error = failure.kind;
     state_.unresponsive = reply.value("error_code", "") == "REMOTE_UNRESPONSIVE";
     state_.incorrect_password =
-        failure.kind == MiniRtcJoinFailureKind::AuthenticationFailed;
+        failure.kind == MiniRtcJoinFailureKindAuthenticationFailed;
     const auto unavailable = reply.find("approval_unavailable");
     state_.approval_unavailable = unavailable != reply.end() && *unavailable == true;
     // A server without password-less requests checks "approval:" as a
@@ -60,8 +60,11 @@ class ConnectionAuthState {
     }
     state_.password_required =
         state_.incorrect_password || state_.approval_unavailable ||
-        failure.kind == MiniRtcJoinFailureKind::PasswordRequired;
-    retry_at_ = now + std::chrono::seconds(failure.retry_after);
+        failure.kind == MiniRtcJoinFailureKindPasswordRequired;
+    retry_at_ = failure.retry_after > 0
+                    ? now + std::chrono::seconds(failure.retry_after)
+                    : Clock::time_point{};
+    return failure.kind;
   }
 
   void Delivery(bool received) {
@@ -81,6 +84,10 @@ class ConnectionAuthState {
     if (retry_at_ > now) {
       snapshot.retry_after = static_cast<int>(
           std::chrono::ceil<std::chrono::seconds>(retry_at_ - now).count());
+    } else if (retry_at_ != Clock::time_point{} &&
+               snapshot.error == MiniRtcJoinFailureKindThrottled) {
+      // A cooldown ending permits a new password, never an automatic Join.
+      snapshot.password_required = true;
     }
     return snapshot;
   }

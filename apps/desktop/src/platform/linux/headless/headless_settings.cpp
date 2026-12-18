@@ -29,7 +29,6 @@ const char* OnOff(bool value) { return value ? "on" : "off"; }
 const char* languages[] = {"fa", "en-US"};
 constexpr const char* codecs[] = {"h264", "h265", "av1"};
 static_assert(std::size(codecs) == ConfigCenter::kVideoEncodeFormats.size());
-const char* turn_modes[] = {"off", "auto", "udp", "tcp", "relay"};
 }  // namespace
 
 std::vector<ConsoleSetting> GetConsoleSettings(const ConfigCenter& config) {
@@ -40,7 +39,7 @@ std::vector<ConsoleSetting> GetConsoleSettings(const ConfigCenter& config) {
        language == ConfigCenter::LANGUAGE::SYSTEM ? "system" : languages[static_cast<int>(language)],
        "system / fa / en-US"},
       {"codec", "console_setting_codec", codecs[config.GetVideoEncodeFormatIndex()], "h264 / h265 / av1"},
-      {"turn", "console_setting_turn", turn_modes[turn], "off / auto / udp / tcp / relay"},
+      {"turn", "console_setting_turn", ConfigCenter::kTurnModeNames[turn], "off / auto / udp / tcp / relay"},
       {"self_hosted", "console_setting_self_hosted", OnOff(config.IsSelfHosted()), "on / off"},
       {"server_host", "console_setting_host", config.GetSignalServerHost(), "example.com"},
       {"server_port", "console_setting_port", std::to_string(config.GetSignalServerPort()), "1..65535"},
@@ -52,6 +51,7 @@ std::vector<ConsoleSetting> GetConsoleSettings(const ConfigCenter& config) {
       {"daemon", "console_setting_daemon", OnOff(config.IsEnableDaemon()), "on / off"},
       {"network_proxy", "network_proxy", config.GetProxySettings().Full() ? config.GetProxySettings().url : "off", "http://proxy:8080 / socks5://proxy:1080 / system / off"},
       {"signaling_proxy", "signaling_proxy", config.GetSignalingProxy().empty() ? "off" : config.GetSignalingProxy(), "http://proxy:8080 / off"},
+      {"keep_awake", "keep_awake", KeepAwakeName(config.GetKeepAwakeMode()), "off / ac / always"},
   };
 }
 
@@ -88,11 +88,15 @@ SettingResult ApplyConsoleSetting(ConfigCenter& config, const std::string& key,
     const auto codec = ConfigCenter::kVideoEncodeFormats[found - std::begin(codecs)];
     save = [&config, codec] { return config.SetVideoEncodeFormat(codec); };
   } else if (key == "turn") {
-    const auto found = std::find(std::begin(turn_modes), std::end(turn_modes), value);
-    if (found == std::end(turn_modes)) return result;
-    const int mode = static_cast<int>(found - std::begin(turn_modes));
+    const auto mode = ConfigCenter::ParseTurnMode(value);
+    if (!mode) return result;
     canonical = value;
-    save = [&config, mode] { return config.SetTurnMode(static_cast<ConfigCenter::TURN_MODE>(mode)); };
+    save = [&config, mode] { return config.SetTurnMode(*mode); };
+  } else if (key == "keep_awake") {
+    const auto mode = ParseKeepAwakeMode(value);
+    if (!mode) return result;
+    canonical = value;
+    save = [&config, mode] { return config.SetKeepAwakeMode(*mode); };
   } else if (key == "network_proxy") {
     const ProxyMode mode = value == "off" ? ProxyMode::Off : value == "system" ? ProxyMode::System : ProxyMode::Manual;
     const auto url = mode == ProxyMode::System ? FixedSystemProxy() :

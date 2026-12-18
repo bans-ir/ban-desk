@@ -9,7 +9,14 @@
 
 #include <Windows.h>
 
+#include <optional>
+
 namespace crossdesk {
+
+class DisplayInfo;
+
+// Resolve the negotiated display against the current physical desktop bounds.
+std::optional<RECT> GetWindowsInputDisplayBounds(const DisplayInfo& display);
 
 // Opt in only on the remote input worker. UI/hook callers keep using the
 // fallback worker. Desktop attachment is still checked for each injection.
@@ -25,9 +32,13 @@ class ScopedUserDesktopInputThread {
   inline static thread_local unsigned depth_ = 0;
 };
 
-// Routing hint only. The injector checks WTS immediately before every native
-// batch, including when LockApp still occupies the Default desktop.
-bool ShouldTryUserDesktopInput(bool consent, bool service_available, bool elevated);
+enum class WindowsInputKind { keyboard, mouse };
+
+// Buttons and wheels can target a background window. Moves still need to
+// follow mouse capture when no physical target is supplied.
+bool ShouldTryUserDesktopInput(bool consent, bool service_available,
+                               WindowsInputKind kind = WindowsInputKind::keyboard,
+                               const POINT* mouse_target = nullptr);
 
 // Executes directly on an opted-in worker, or on the fallback input worker,
 // attached to this process's current user input desktop. Returns a SendInput

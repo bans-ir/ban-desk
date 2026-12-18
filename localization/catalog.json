@@ -8,6 +8,26 @@
       "fa": "ورود به حالت تصویر در تصویر هنگام تعویض برنامه",
       "en": "Enter Picture in Picture when switching apps"
     },
+    "双击笔身": {
+      "fa": "دو ضربه",
+      "en": "Double-tap"
+    },
+    "重做": {
+      "fa": "انجام دوباره",
+      "en": "Redo"
+    },
+    "切换画笔/橡皮擦": {
+      "fa": "تعویض قلم/پاک‌کن",
+      "en": "Switch brush/eraser"
+    },
+    "无操作": {
+      "fa": "بدون عملکرد",
+      "en": "No action"
+    },
+    "双击笔身仅在连接支持原生笔输入的 Windows 电脑时生效。": {
+      "fa": "دو ضربه فقط با میزبان‌های ویندوزی که از ورودی قلم بومی پشتیبانی می‌کنند کار می‌کند.",
+      "en": "Double-tap works only with Windows hosts that support native pen input."
+    },
     "实体按键替代": {
       "fa": "جایگزینی کلیدهای سخت‌افزاری",
       "en": "Hardware key remapping"
@@ -212,17 +232,17 @@
       "fa": "برای تغییر اندازه تصاویر بندانگشتی و پیش‌نمایش اصلی، به بالا یا پایین بکشید",
       "en": "Drag up or down to resize the thumbnails and main preview"
     },
-    "上下滑动，可滑出按键范围": {
-      "fa": "برای خروج از محدوده کلید، به بالا یا پایین بکشید",
-      "en": "Slide up and down to slide out of the key range"
+    "轻点可单击中键，上下滑动可滚动，长按后可拖动": {
+      "fa": "برای کلیک میانی ضربه بزنید، برای پیمایش به بالا یا پایین بکشید، یا نگه دارید و با دکمهٔ میانی بکشید.",
+      "en": "Tap to middle-click, swipe up or down to scroll, or hold and drag with the middle button."
     },
     "下拉刷新": {
       "fa": "برای تازه‌سازی به پایین بکشید",
       "en": "Pull down to refresh"
     },
-    "下载完成后将关闭 CrossDesk 并安装更新，当前连接和文件传输会中断。安装需要系统授权，完成后重新启动。是否继续？": {
-      "fa": "BanDesk پس از دانلود به‌روزرسانی بسته می‌شود. اتصال‌ها و انتقال فایل‌ها قطع خواهند شد. نصب نیازمند مجوز سیستم است و سپس BanDesk دوباره راه‌اندازی می‌شود. ادامه می‌دهید؟",
-      "en": "BanDesk will close after downloading the update. Connections and file transfers will be interrupted. Installation requires system authorization, then BanDesk will restart. Continue?"
+    "安装更新时将关闭 CrossDesk，当前连接和文件传输会中断。安装需要系统授权，完成后重新启动。是否继续？": {
+      "fa": "BanDesk برای نصب به‌روزرسانی بسته می‌شود. اتصال‌ها و انتقال فایل‌ها قطع می‌شوند. نصب به مجوز سیستم نیاز دارد و سپس BanDesk دوباره اجرا می‌شود. ادامه می‌دهید؟",
+      "en": "BanDesk will close to install the update. Connections and file transfers will be interrupted. Installation requires system authorization, then BanDesk will restart. Continue?"
     },
     "不再提醒": {
       "fa": "دیگر یادآوری نشود",
@@ -283,10 +303,6 @@
     "以下列出本版本的主要开源组件。各组件遵循各自的开源许可。": {
       "fa": "مؤلفه‌های متن‌باز اصلی استفاده‌شده در این نسخه. هر مؤلفه مشمول مجوز مخصوص به خود است.",
       "en": "Main open-source components used in this build. Each component is covered by its own license."
-    },
-    "优先保持画面流畅，带宽或编码压力较大时会更积极地降低分辨率。": {
-      "fa": "روان‌بودن تصویر را در اولویت قرار می‌دهد و هنگام فشار زیاد پهنای باند یا کدگذاری، وضوح را با شدت بیشتری کاهش می‌دهد.",
-      "en": "Prioritizes keeping the picture smooth, and will reduce resolution more aggressively when bandwidth or encoding pressure is high."
     },
     "低": {
       "fa": "کم",
@@ -371,10 +387,6 @@
     "修改端口": {
       "fa": "ویرایش درگاه",
       "en": "Edit port"
-    },
-    "偏好模式": {
-      "fa": "حالت ترجیحی",
-      "en": "Preference mode"
     },
     "停留翻页，松开取消": {
       "fa": "برای ورق‌زدن نگه دارید؛ برای لغو رها کنید",
@@ -472,10 +484,6 @@
       "fa": "غیرفعال‌کردن صفحه حریم خصوصی",
       "en": "Disable privacy screen"
     },
-    "兼顾清晰度和流畅度，只在持续压力下逐步降低分辨率。": {
-      "fa": "بین وضوح و روانی تعادل برقرار می‌کند و فقط در صورت فشار مداوم، وضوح را به‌تدریج کاهش می‌دهد.",
-      "en": "Balances clarity and smoothness, only gradually reducing resolution under constant pressure."
-    },
     "分发文件": {
       "fa": "توزیع فایل",
       "en": "Send file"
@@ -571,6 +579,14 @@
     "剪贴板": {
       "fa": "کلیپ‌بورد",
       "en": "Clipboard"
+    },
+    "双向自动同步文本剪贴板": {
+      "fa": "همگام‌سازی خودکار متن کلیپ‌بورد در هر دو جهت",
+      "en": "Auto-sync clipboard text both ways"
+    },
+    "仅本次会话。返回前台时会发送新复制的文本。远端复制的文本会覆盖本机剪贴板。": {
+      "fa": "فقط برای همین جلسه. وقتی برگردید، متنی که تازه کپی کرده‌اید به رایانهٔ راه دور فرستاده می‌شود. متنی که آنجا کپی شود جای کلیپ‌بورد محلی شما را می‌گیرد.",
+      "en": "This session only. When you return, newly copied text is sent to the remote computer. Text copied there replaces your local clipboard."
     },
     "剪贴板中没有文本": {
       "fa": "متنی در کلیپ‌بورد نیست",
@@ -848,10 +864,6 @@
       "fa": "ناموفق",
       "en": "Failed"
     },
-    "始终保持较高分辨率，带宽不足时通过降低帧率来保证画面清晰度。": {
-      "fa": "همیشه وضوح بالاتر را حفظ می‌کند و هنگام کمبود پهنای باند، برای حفظ وضوح تصویر نرخ فریم را کاهش می‌دهد.",
-      "en": "Always maintain a higher resolution and reduce the frame rate to ensure picture clarity when bandwidth is insufficient."
-    },
     "媒体加密": {
       "fa": "رمزگذاری رسانه",
       "en": "Media encryption"
@@ -879,6 +891,38 @@
     "安装 CrossDesk Service": {
       "fa": "نصب BanDesk Service",
       "en": "Install BanDesk Service"
+    },
+    "自动下载更新": {
+      "fa": "دانلود خودکار به‌روزرسانی‌ها",
+      "en": "Automatically download updates"
+    },
+    "发现新版本时在后台下载并校验安装包。安装时需手动确认并按系统提示授权。": {
+      "fa": "به‌روزرسانی‌ها در پس‌زمینه دانلود و بررسی می‌شوند. برای نصب، به‌روزرسانی را تأیید کنید و درخواست سیستم را بپذیرید.",
+      "en": "Download and verify updates in the background. To install, confirm the update and approve the system prompt."
+    },
+    "发现新版本时在后台下载并校验安装包。若未开启自动安装，需手动确认安装。": {
+      "fa": "به‌روزرسانی‌ها در پس‌زمینه دانلود و بررسی می‌شوند. نصب به تأیید شما نیاز دارد، مگر اینکه نصب در زمان بیکاری فعال باشد.",
+      "en": "Download and verify updates in the background. Installation requires your confirmation unless idle installation is enabled."
+    },
+    "更新下载中断，稍后将自动重试。": {
+      "fa": "دانلود به‌روزرسانی قطع شد. BanDesk خودکار دوباره تلاش می‌کند.",
+      "en": "Update download interrupted. BanDesk will retry automatically."
+    },
+    "正在后台下载更新…": {
+      "fa": "در حال دانلود به‌روزرسانی در پس‌زمینه…",
+      "en": "Downloading update in the background…"
+    },
+    "更新已下载并通过校验。": {
+      "fa": "به‌روزرسانی دانلود و بررسی شد.",
+      "en": "Update downloaded and verified."
+    },
+    "空闲时自动安装更新": {
+      "fa": "نصب به‌روزرسانی‌ها در زمان بیکاری",
+      "en": "Install updates when idle"
+    },
+    "连续 5 分钟没有远控连接或文件传输后自动安装，必要时先下载。安装需系统授权，完成后将重启 CrossDesk。": {
+      "fa": "پس از ۵ دقیقه بدون جلسهٔ راه دور یا انتقال فایل نصب می‌شود و در صورت نیاز ابتدا دانلود می‌شود. نصب به تأیید سیستم نیاز دارد و BanDesk را دوباره اجرا می‌کند.",
+      "en": "Install after 5 minutes without remote sessions or file transfers, downloading first if needed. Installation requires system approval and restarts BanDesk."
     },
     "安装更新": {
       "fa": "نصب به‌روزرسانی",
@@ -1204,17 +1248,9 @@
       "fa": "نرخ فریم",
       "en": "Frame rate"
     },
-    "帧率优先": {
-      "fa": "روان",
-      "en": "Smooth"
-    },
     "常规": {
       "fa": "عمومی",
       "en": "General"
-    },
-    "平衡": {
-      "fa": "متعادل",
-      "en": "Balanced"
     },
     "应用中的许可文件缺失或损坏，请重新安装应用。": {
       "fa": "فایل مجوز برنامه موجود نیست یا آسیب دیده است، لطفاً برنامه را دوباره نصب کنید.",
@@ -1263,6 +1299,18 @@
     "开源软件权利说明": {
       "fa": "اطلاعیه حقوق نرم‌افزار متن‌باز",
       "en": "Open source software rights description"
+    },
+    "使用第三方网络时间": {
+      "fa": "استفاده از زمان شبکهٔ شخص ثالث",
+      "en": "Use third-party network time"
+    },
+    "正在获取网络时间…": {
+      "fa": "در حال دریافت زمان شبکه…",
+      "en": "Getting network time…"
+    },
+    "网络授时失败，将自动重试": {
+      "fa": "همگام‌سازی زمان ناموفق بود. به‌زودی دوباره تلاش می‌شود",
+      "en": "Time sync failed. Retrying soon"
     },
     "强制中继连接": {
       "fa": "اجبار اتصال از طریق رله",
@@ -1555,6 +1603,10 @@
     "新建分组（可选）": {
       "fa": "گروه جدید (اختیاری)",
       "en": "New group (optional)"
+    },
+    "安装新版本": {
+      "fa": "نصب نسخهٔ جدید",
+      "en": "Install new version"
     },
     "新版本": {
       "fa": "نسخه جدید",
@@ -2236,10 +2288,6 @@
       "fa": "نسخه کد منبع: ",
       "en": "Source revision: "
     },
-    "滚轮，上下滑动": {
-      "fa": "چرخ اسکرول؛ کشیدن به بالا یا پایین",
-      "en": "Scroll wheel; swipe up or down"
-    },
     "点击修改端口": {
       "fa": "برای ویرایش درگاه کلیک کنید",
       "en": "Click to edit the port"
@@ -2280,10 +2328,6 @@
       "fa": "تصویر در تصویر باز نشد. لطفاً برنامه را در پیش‌زمینه نگه دارید و دوباره تلاش کنید.",
       "en": "Picture-in-picture failed to open, please keep the application in the foreground and try again."
     },
-    "画质优先": {
-      "fa": "کیفیت",
-      "en": "Quality"
-    },
     "画面": {
       "fa": "تصویر",
       "en": "Video"
@@ -2291,10 +2335,6 @@
     "画面传输": {
       "fa": "انتقال تصویر",
       "en": "Video transmission"
-    },
-    "画面偏好": {
-      "fa": "ترجیح تصویر",
-      "en": "Video Preference"
     },
     "画面已停留": {
       "fa": "تصویر متوقف شده",
@@ -2588,6 +2628,14 @@
       "fa": "ثابت کردن نشانگر",
       "en": "Pin pointer"
     },
+    "跟随指针": {
+      "fa": "دنبال کردن اشاره‌گر",
+      "en": "Follow pointer"
+    },
+    "虚拟鼠标按键跟随指针": {
+      "fa": "دکمه‌های ماوس مجازی اشاره‌گر را دنبال می‌کنند",
+      "en": "Virtual mouse buttons follow the pointer"
+    },
     "固定虚拟鼠标指针": {
       "fa": "ثابت کردن نشانگر ماوس مجازی",
       "en": "Pin the virtual mouse pointer"
@@ -2724,9 +2772,9 @@
       "fa": "هویت دستگاه ذخیره نشد، لطفاً حافظه امن را بررسی کنید",
       "en": "Device identity failed to save, please check secure storage"
     },
-    "设备身份及选择保存的访问密码使用 Android Keystore 加密。连接记录仅保存在本机，不纳入设备备份。剪贴板内容在结束会话时清除。离开应用后通过画中画或连接通知保持会话，可在应用或通知中断开。": {
-      "fa": "هویت دستگاه و رمزهای عبور دسترسی ذخیره‌شده با Android Keystore رمزگذاری می‌شوند. سوابق اتصال فقط به‌صورت محلی ذخیره می‌شوند و در پشتیبان‌گیری دستگاه گنجانده نمی‌شوند. محتوای کلیپ‌بورد با پایان نشست پاک می‌شود. پس از خروج از برنامه، نشست را با تصویر در تصویر یا اعلان اتصال حفظ کنید و از داخل برنامه یا اعلان‌ها قطع اتصال کنید.",
-      "en": "Device identity and selected saved access passwords are encrypted using Android Keystore. Connection records are only saved locally and are not included in device backup. The clipboard contents are cleared when the session is ended. Stay in session with picture-in-picture or connected notifications after leaving the app, and disconnect within the app or notifications."
+    "设备身份及选择保存的访问密码使用 Android Keystore 加密。连接记录仅保存在本机，不纳入设备备份。会话结束时清除应用内缓存的远端剪贴板文本。离开应用后通过画中画或连接通知保持会话，可在应用或通知中断开。": {
+      "fa": "هویت دستگاه و گذرواژه‌های دسترسی ذخیره‌شدهٔ انتخابی با Android Keystore رمزنگاری می‌شوند. سوابق اتصال فقط به‌صورت محلی ذخیره می‌شوند و در پشتیبان‌گیری دستگاه قرار نمی‌گیرند. برنامه هنگام پایان جلسه متن کلیپ‌بورد راه دور ذخیره‌شده را پاک می‌کند. پس از خروج از برنامه می‌توانید با تصویر در تصویر یا اعلان اتصال در جلسه بمانید و از داخل برنامه یا اعلان‌ها قطع اتصال کنید.",
+      "en": "Device identity and selected saved access passwords are encrypted using Android Keystore. Connection records are only saved locally and are not included in device backup. The app clears cached remote clipboard text when the session ends. Stay in session with picture-in-picture or connected notifications after leaving the app, and disconnect within the app or notifications."
     },
     "设备身份及选择保存的访问密码加密保存在本机。画面预览默认关闭，开启后从下一次连接起保存。剪贴板内容在结束会话时清除。离开应用后通过画中画或后台任务保持会话，可随时返回应用断开。": {
       "fa": "هویت دستگاه و رمز عبور دسترسی انتخاب‌شده برای ذخیره، رمزگذاری و به‌صورت محلی ذخیره می‌شوند. پیش‌نمایش صفحه به‌طور پیش‌فرض خاموش است و پس از روشن شدن، از اتصال بعدی ذخیره می‌شود. محتوای کلیپ‌بورد با پایان نشست پاک می‌شود. پس از خروج از برنامه، نشست را با تصویر در تصویر یا وظایف پس‌زمینه حفظ کنید و هر زمان به برنامه برگردید تا اتصال را قطع کنید.",
@@ -2968,6 +3016,22 @@
       "fa": "پیروی از سیستم",
       "en": "Follow system"
     },
+    "主题模式": {
+      "fa": "پوسته",
+      "en": "Theme"
+    },
+    "跟随系统主题": {
+      "fa": "پیروی از سیستم",
+      "en": "Follow system"
+    },
+    "亮色": {
+      "fa": "روشن",
+      "en": "Light"
+    },
+    "暗色": {
+      "fa": "تیره",
+      "en": "Dark"
+    },
     "跟随设备设置": {
       "fa": "پیروی از تنظیمات دستگاه",
       "en": "Follow device settings"
@@ -3168,6 +3232,22 @@
       "fa": "اعلان اتصال",
       "en": "Connection prompt"
     },
+    "保持唤醒": {
+      "fa": "بیدار نگه داشتن رایانه",
+      "en": "Keep computer awake"
+    },
+    "没有远程连接时，阻止电脑因空闲进入睡眠。屏幕仍可自动关闭。": {
+      "fa": "وقتی کسی متصل نیست از خواب رفتن در حالت بیکاری جلوگیری می‌کند. نمایشگر همچنان می‌تواند خاموش شود.",
+      "en": "Prevent idle sleep when no one is connected. The display can still turn off."
+    },
+    "仅接通电源时": {
+      "fa": "فقط وقتی به برق وصل است",
+      "en": "Only when plugged in"
+    },
+    "始终": {
+      "fa": "همیشه",
+      "en": "Always"
+    },
     "连接断开后锁屏": {
       "fa": "قفل صفحه هنگام قطع اتصال",
       "en": "Lock screen on disconnect"
@@ -3264,6 +3344,10 @@
       "fa": "برخی پیش‌نمایش‌ها پاک نشدند. لطفاً دوباره تلاش کنید.",
       "en": "Some previews could not be cleared, please try again."
     },
+    "无法加载或保存设备身份。请检查以下目录及其读写权限，然后重新打开 CrossDesk。": {
+      "fa": "بارگیری یا ذخیرهٔ هویت دستگاه ممکن نشد. پوشهٔ زیر و مجوزهای خواندن و نوشتن آن را بررسی کنید، سپس BanDesk را دوباره باز کنید.",
+      "en": "Could not load or save the device identity. Check the folder below and its read and write permissions, then reopen BanDesk."
+    },
     "配置保存失败，请检查配置目录是否可写后重试。": {
       "fa": "تنظیمات ذخیره نشد. بررسی کنید که پوشه پیکربندی قابل نوشتن باشد و دوباره تلاش کنید.",
       "en": "Could not save settings. Check that the configuration directory is writable and retry."
@@ -3310,7 +3394,7 @@
     },
     "锁定远端": {
       "fa": "قفل کردن سمت راه دور",
-      "en": "Lock Remote"
+      "en": "Lock remote device"
     },
     "锁屏控制服务": {
       "fa": "سرویس کنترل صفحه قفل",
@@ -3460,9 +3544,9 @@
       "fa": "پیش‌فرض",
       "en": "Default"
     },
-    "手机全屏会话中，开启后跟随手机方向，关闭后保持横屏。": {
-      "fa": "در نشست‌های تمام‌صفحه تلفن همراه، با روشن کردن این گزینه جهت صفحه از جهت تلفن پیروی می‌کند و با خاموش کردن آن، حالت افقی حفظ می‌شود.",
-      "en": "In full-screen phone sessions, turn this on to follow the phone’s orientation or off to stay in landscape."
+    "手机全屏会话中，开启后画面随手机旋转，不受系统方向锁定影响。关闭后锁定当前方向。": {
+      "fa": "در جلسه‌های تمام‌صفحه روی گوشی، صفحه حتی با قفل چرخش هم همراه گوشی می‌چرخد. برای قفل کردن جهت فعلی این گزینه را خاموش کنید.",
+      "en": "In full-screen phone sessions, the screen rotates with your phone even when rotation lock is on. Turn this off to lock the current orientation."
     },
     "鼠标右键": {
       "fa": "دکمه راست ماوس",
@@ -3495,10 +3579,6 @@
     "鼠标滚轮": {
       "fa": "چرخ ماوس",
       "en": "Mouse wheel"
-    },
-    "鼠标滚轮，上下滑动，可滑出按键范围": {
-      "fa": "چرخ ماوس، بالا و پایین بکشید؛ می‌توانید از محدوده کلید خارج شوید",
-      "en": "Mouse wheel, slide up and down to slide out of the key range"
     },
     "（仅在交互终端显示）": {
       "fa": "(فقط در ترمینال تعاملی نمایش داده می‌شود)",
@@ -4200,9 +4280,13 @@
       "fa": "خروج از حالت بازی",
       "en": "Exit game mode"
     },
-    "按 Esc 退出游戏模式": {
-      "fa": "برای خروج از حالت بازی Esc را فشار دهید",
-      "en": "Press Esc to exit game mode"
+    "按 {0} 退出游戏模式": {
+      "fa": "برای خروج از حالت بازی {0} را فشار دهید",
+      "en": "Press {0} to exit game mode"
+    },
+    "按 Ctrl+Alt+Enter 或轻点悬浮球释放鼠标": {
+      "fa": "برای آزاد کردن ماوس Ctrl+Alt+Enter را فشار دهید یا روی دکمهٔ شناور بزنید",
+      "en": "Press Ctrl+Alt+Enter or tap the floating button to release the mouse"
     },
     "编辑游戏按键": {
       "fa": "ویرایش کلیدهای بازی",
@@ -4220,9 +4304,25 @@
       "fa": "تکثیر طرح‌بندی",
       "en": "Duplicate layout"
     },
-    "添加按键": {
-      "fa": "افزودن دکمه",
-      "en": "Add button"
+    "上下切换编辑栏": {
+      "fa": "جابه‌جایی نوار ابزار بین بالا و پایین",
+      "en": "Move the toolbar between the top and bottom"
+    },
+    "空白布局": {
+      "fa": "چیدمان خالی",
+      "en": "Blank layout"
+    },
+    "方向摇杆": {
+      "fa": "دستهٔ جهت‌دار",
+      "en": "Directional stick"
+    },
+    "添加控件": {
+      "fa": "افزودن کنترل",
+      "en": "Add control"
+    },
+    "点 + 添加控件，或点布局名称切换方案": {
+      "fa": "برای افزودن کنترل روی + بزنید یا برای تعویض نمایه روی نام چیدمان بزنید",
+      "en": "Tap + to add controls or tap the layout name to switch profiles"
     },
     "重命名": {
       "fa": "تغییر نام",
@@ -4288,17 +4388,17 @@
       "fa": "نرخ فریم هدف",
       "en": "Target FPS"
     },
-    "控制 macOS 时互换 Ctrl 与 Command": {
-      "fa": "جابه‌جایی Ctrl و Command در macOS",
-      "en": "Swap Ctrl and Command on macOS"
-    },
-    "控制 macOS 时，Ctrl 对应 Command，Win 或 Super 对应 Control。": {
-      "fa": "هنگام کنترل macOS، Ctrl به Command و Win یا Super به Control ارسال می‌شود.",
-      "en": "When controlling macOS, Ctrl sends Command and Win or Super sends Control."
+    "转发系统快捷键（全局键盘钩子）": {
+      "fa": "ارسال میان‌برهای سیستم (قلاب سراسری)",
+      "en": "Forward system shortcuts (global hook)"
     },
     "互换 Ctrl 与 Command": {
       "fa": "جابه‌جایی Ctrl و Command",
       "en": "Swap Ctrl and Command"
+    },
+    "互换 Ctrl 与 Cmd": {
+      "fa": "جابه‌جایی Ctrl و Cmd",
+      "en": "Swap Ctrl and Cmd"
     },
     "读取本地配置时，以下无效的起始码率已回落到默认值。": {
       "fa": "نرخ بیت‌های شروع نامعتبر هنگام بارگذاری config.ini به این مقادیر پیش‌فرض بازنشانی شدند.",
@@ -4331,6 +4431,10 @@
     "共享麦克风": {
       "fa": "اشتراک‌گذاری میکروفون",
       "en": "Share microphone"
+    },
+    "开启自动旋转后，CrossDesk 在本机使用加速度计判断手机方向，让远程画面随手机旋转。": {
+      "fa": "وقتی چرخش خودکار روشن است، BanDesk از شتاب‌سنج گوشی استفاده می‌کند تا صفحهٔ راه دور همراه چرخش گوشی بچرخد.",
+      "en": "When auto-rotation is on, BanDesk uses the accelerometer on your phone to rotate the remote screen as you turn your phone."
     },
     "开启共享后，CrossDesk 会将此设备的麦克风声音传到当前连接的电脑。": {
       "fa": "با روشن کردن اشتراک‌گذاری، BanDesk صدای این میکروفون را به رایانه متصل ارسال می‌کند.",
@@ -4380,13 +4484,17 @@
       "fa": "برای نصب میکروفون مجازی از نصب‌کننده کامل BanDesk استفاده کنید.",
       "en": "Use the full BanDesk installer to install the virtual microphone."
     },
-    "控制 Windows 或 Linux 时互换 Ctrl 与 Command": {
-      "fa": "جابه‌جایی Ctrl و Command در Windows و Linux",
-      "en": "Swap Ctrl and Command on Windows and Linux"
+    "正在保存…": {
+      "fa": "در حال ذخیره…",
+      "en": "Saving…"
     },
-    "控制 Windows 或 Linux 时，Command 对应 Ctrl，Control 对应 Win 或 Super。": {
-      "fa": "هنگام کنترل Windows یا Linux، Command به Ctrl و Control به Win یا Super ارسال می‌شود.",
-      "en": "When controlling Windows or Linux, Command sends Ctrl and Control sends Win or Super."
+    "已处理 {0}/{1} 项": {
+      "fa": "پردازش‌شده {0}/{1}",
+      "en": "Processed {0}/{1}"
+    },
+    "{0} 项失败": {
+      "fa": "ناموفق: {0}",
+      "en": "Failed: {0}"
     },
     "显示": {
       "fa": "نمایش",
@@ -4407,6 +4515,14 @@
     "使用设备专属设置": {
       "fa": "استفاده از تنظیمات اختصاصی دستگاه",
       "en": "Use device-specific settings"
+    },
+    "采集所有音频输出设备": {
+      "fa": "ضبط همهٔ خروجی‌های صدا",
+      "en": "Capture all audio outputs"
+    },
+    "关闭时只采集系统默认播放设备的声音。开启后也会采集其他输出，可能包括混音软件转发的麦克风声音。": {
+      "fa": "وقتی خاموش است فقط دستگاه پخش پیش‌فرض به اشتراک گذاشته می‌شود. برای شامل کردن خروجی‌های دیگر روشنش کنید؛ ممکن است آن خروجی‌ها صدای میکروفون را از میکسر منتقل کنند.",
+      "en": "When off, only the default playback device is shared. Turn this on to include other outputs, which may carry microphone audio from a mixer."
     },
     "仅在控制端播放音频": {
       "fa": "پخش صدا فقط در کنترل‌کننده",
@@ -4488,26 +4604,6 @@
       "fa": "دستگاه راه دور هنوز به این دستگاه اعتماد ندارد. در «مدیریت دستگاه‌های مورد اعتماد» اطلاعات جفت‌سازی این دستگاه را کپی کنید، آن را در دستگاه راه دور اضافه کنید و دوباره متصل شوید.",
       "en": "The remote device does not trust this device yet. In Manage trusted devices, copy this device’s pairing info, add it on the remote device, then reconnect."
     },
-    "剪贴板文本未同步": {
-      "fa": "متن کلیپ‌بورد همگام‌سازی نشد",
-      "en": "Clipboard text was not synced"
-    },
-    "发送失败，请重新复制。": {
-      "fa": "ارسال ناموفق بود. متن را دوباره کپی کنید.",
-      "en": "Send failed. Copy the text again."
-    },
-    "文本超过 4 MiB 的同步上限。": {
-      "fa": "متن از حد مجاز همگام‌سازی 4 MiB بیشتر است.",
-      "en": "Text exceeds the 4 MiB sync limit."
-    },
-    "对端单次最多接收 128 KiB 文本。": {
-      "fa": "دستگاه راه دور در هر بار کپی حداکثر 128 KiB متن می‌پذیرد.",
-      "en": "The remote device accepts up to 128 KiB of text per copy."
-    },
-    "{0} 字节": {
-      "fa": "{0} بایت",
-      "en": "{0} bytes"
-    },
     "Connect once to obtain a device ID before enabling unattended startup": {
       "fa": "صبر کنید تا شناسه دستگاه در پنجره اصلی نمایش داده شود، سپس اجرای خودکار هنگام راه‌اندازی را فعال کنید.",
       "en": "Wait for the device ID to appear in the main window, then enable startup."
@@ -4563,6 +4659,10 @@
     "在 Windows 登录界面使用 PIN": {
       "fa": "استفاده از PIN در صفحه ورود Windows",
       "en": "Use PIN on the Windows sign-in screen"
+    },
+    "此账号未设置密码": {
+      "fa": "این حساب گذرواژه ندارد",
+      "en": "This account has no password"
     },
     "下次直接登录": {
       "fa": "دفعه بعد خودکار وارد شو",
@@ -4812,9 +4912,9 @@
       "fa": "در حال درخواست قفل صفحه…",
       "en": "Requesting screen lock…"
     },
-    "未能确认锁屏，连接已保留。": {
-      "fa": "قفل صفحه تأیید نشد. همچنان متصل هستید.",
-      "en": "Screen lock unconfirmed. You are still connected."
+    "锁屏未成功，请手动锁屏后再断开连接。": {
+      "fa": "قفل صفحه ناموفق بود. پیش از قطع اتصال، دستگاه راه دور را دستی قفل کنید.",
+      "en": "Screen lock failed. Lock the remote device manually before disconnecting."
     },
     "无法确认 CrossDesk 服务已停止，远程访问可能仍然可用。": {
       "fa": "BanDesk نتوانست توقف سرویس Windows خود را تأیید کند. ممکن است دسترسی از راه دور همچنان برقرار باشد.",
@@ -5031,6 +5131,350 @@
     "对方未开启无密码连接请求，请输入密码。": {
       "fa": "میزبان درخواست بدون رمز را نمی‌پذیرد. رمز عبور را وارد کنید.",
       "en": "The host does not accept requests without a password. Enter the password."
+    },
+    "信令服务器": {
+      "fa": "سرور سیگنالینگ",
+      "en": "Signaling server"
+    },
+    "公共服务器": {
+      "fa": "سرور عمومی",
+      "en": "Public server"
+    },
+    "管理": {
+      "fa": "مدیریت",
+      "en": "Manage"
+    },
+    "名称（可选）": {
+      "fa": "نام (اختیاری)",
+      "en": "Name (optional)"
+    },
+    "仅移除列表项，保留设备身份和历史记录。": {
+      "fa": "فقط از فهرست حذف شود؟ شناسهٔ دستگاه و سابقه نگه داشته می‌شوند.",
+      "en": "Remove from the list only? Device ID and history will be kept."
+    },
+    "正在切换服务器…": {
+      "fa": "در حال تعویض سرور…",
+      "en": "Switching servers…"
+    },
+    "请确认此服务器是否签发了旧 ID。仅在确认后使用旧 ID 登录。": {
+      "fa": "فقط اگر شناسهٔ قبلی را همین سرور صادر کرده است از آن استفاده کنید.",
+      "en": "Only use the previous ID if this server issued it."
+    },
+    "使用旧 ID 登录": {
+      "fa": "استفاده از شناسهٔ قبلی",
+      "en": "Use previous ID"
+    },
+    "服务器证书无效或已过期": {
+      "fa": "گواهی سرور نامعتبر یا منقضی است",
+      "en": "Invalid or expired server certificate"
+    },
+    "请先在原服务器完成密码修改。": {
+      "fa": "ابتدا تغییر گذرواژه را روی سرور اصلی کامل کنید.",
+      "en": "Finish the password change on the original server first."
+    },
+    "翻转滚轮方向": {
+      "fa": "معکوس کردن جهت پیمایش",
+      "en": "Reverse scroll direction"
+    },
+    "文件传输": {
+      "fa": "انتقال فایل‌ها",
+      "en": "File transfers"
+    },
+    "等待发送": {
+      "fa": "در صف",
+      "en": "Queued"
+    },
+    "安装程序将安装 CrossDesk，并准备 Amyuni 虚拟显示驱动和 VB-Audio 的 VB-CABLE 虚拟声卡。已有驱动将直接复用。\n\nVB-CABLE 是捐赠软件，欢迎在 www.vb-cable.com 支持作者或购买许可。": {
+      "fa": "این برنامه BanDesk را نصب می‌کند و درایور نمایشگر مجازی Amyuni و کارت صدای مجازی VB-CABLE از VB-Audio را آماده می‌کند. اگر این درایورها از قبل نصب باشند، از همان‌ها استفاده می‌شود.\n\nVB-CABLE نرم‌افزاری اهدایی است؛ می‌توانید در www.vb-cable.com از سازندهٔ آن حمایت کنید یا مجوز آن را بخرید.",
+      "en": "Setup will install BanDesk and prepare the Amyuni virtual display driver and VB-Audio’s VB-CABLE virtual audio device. Existing drivers will be reused.\n\nVB-CABLE is donationware. To donate or buy a license, visit www.vb-cable.com."
+    },
+    "CrossDesk 需要 Windows 10 或更高版本。": {
+      "fa": "BanDesk به ویندوز ۱۰ یا جدیدتر نیاز دارد.",
+      "en": "BanDesk requires Windows 10 or later."
+    },
+    "请在 32 位 Windows 上使用 CrossDesk x86 安装包。": {
+      "fa": "برای ویندوز ۳۲ بیتی از نصب‌کنندهٔ x86 برنامهٔ BanDesk استفاده کنید.",
+      "en": "For 32-bit Windows, use the BanDesk x86 installer."
+    },
+    "CrossDesk 正在运行。是否关闭并继续安装？": {
+      "fa": "BanDesk در حال اجراست. آن را ببندیم و نصب را ادامه دهیم؟",
+      "en": "BanDesk is running. Close it and continue installing?"
+    },
+    "CrossDesk 正在运行。是否关闭并继续卸载？": {
+      "fa": "BanDesk در حال اجراست. آن را ببندیم و حذف را ادامه دهیم؟",
+      "en": "BanDesk is running. Close it and continue uninstalling?"
+    },
+    "下次打开 CrossDesk 时会重试迁移开机自启设置。": {
+      "fa": "BanDesk انتقال تنظیم اجرای خودکار را دفعهٔ بعد که باز شود دوباره امتحان می‌کند.",
+      "en": "BanDesk will retry migrating auto-start settings the next time you open it."
+    },
+    "未能移除 CrossDesk 开机自启设置。请在任务计划程序中删除残留的 CrossDesk Autostart 任务。": {
+      "fa": "حذف اجرای خودکار BanDesk ممکن نشد. کارهای باقی‌ماندهٔ «BanDesk Autostart» را در Task Scheduler حذف کنید.",
+      "en": "Could not disable BanDesk auto-start. Remove any remaining BanDesk Autostart tasks in Task Scheduler."
+    },
+    "默认保留本地数据，供重新安装时使用。": {
+      "fa": "داده‌های محلی به‌طور پیش‌فرض نگه داشته می‌شوند تا در نصب دوباره استفاده شوند.",
+      "en": "Local data is kept by default for future installations."
+    },
+    "同时删除 CrossDesk 本地数据": {
+      "fa": "داده‌های محلی BanDesk هم پاک شود",
+      "en": "Also delete local BanDesk data"
+    },
+    "删除本机设备 ID、保存的密码、可信设备、当前用户的设置和连接记录，以及应用和服务日志。删除后无法恢复。": {
+      "fa": "شناسهٔ این دستگاه، گذرواژه‌های ذخیره‌شده، دستگاه‌های مورد اعتماد، تنظیمات و سابقهٔ اتصال کاربر فعلی و گزارش‌های برنامه و سرویس پاک می‌شوند. این کار برگشت‌پذیر نیست.",
+      "en": "This deletes this device’s ID, saved passwords, trusted devices, the current user’s settings and connection history, and application and service logs. This cannot be undone."
+    },
+    "未能清除全部 CrossDesk 数据。请关闭占用这些文件的程序，然后重新运行卸载。": {
+      "fa": "پاک کردن همهٔ داده‌های BanDesk ممکن نشد. برنامه‌هایی را که از این فایل‌ها استفاده می‌کنند ببندید و حذف برنامه را دوباره اجرا کنید.",
+      "en": "Some BanDesk data could not be deleted. Close programs using these files and run the uninstaller again."
+    },
+    "正在准备 {0} 驱动": {
+      "fa": "در حال آماده‌سازی درایور {0}",
+      "en": "Preparing the {0} driver"
+    },
+    "{0} 驱动已安装，等待 Windows 完成设备初始化（3010）。": {
+      "fa": "درایور {0} نصب شد؛ در انتظار پایان راه‌اندازی دستگاه توسط ویندوز (3010).",
+      "en": "The {0} driver is installed. Waiting for Windows to initialize the device (3010)."
+    },
+    "{0} 旧驱动尚未完成卸载，本次已暂缓安装（3017）。": {
+      "fa": "حذف درایور قبلی {0} هنوز کامل نشده است؛ نصب آن این بار به تعویق افتاد (3017).",
+      "en": "Installation of {0} was deferred because the previous driver is still being removed (3017)."
+    },
+    "{0} 驱动准备失败（错误码 {1}）。": {
+      "fa": "آماده‌سازی درایور {0} ناموفق بود (کد خطا {1}).",
+      "en": "Could not prepare the {0} driver (error {1})."
+    },
+    "CrossDesk 将继续安装。可以重新运行安装包重试。": {
+      "fa": "نصب BanDesk ادامه می‌یابد. برای تلاش دوباره، نصب‌کننده را دوباره اجرا کنید.",
+      "en": "BanDesk setup will continue. Run the installer again to retry."
+    },
+    "{0} 驱动已安装。": {
+      "fa": "درایور {0} نصب شد.",
+      "en": "The {0} driver is installed."
+    },
+    "无法记录 usbmmidd 的待卸载状态，已保留驱动。": {
+      "fa": "ثبت حذفِ در انتظارِ usbmmidd ممکن نشد؛ درایور دست‌نخورده ماند.",
+      "en": "Could not record pending removal of usbmmidd. The driver was left in place."
+    },
+    "正在移除 CrossDesk 安装的 usbmmidd 虚拟显示驱动": {
+      "fa": "در حال حذف درایور نمایشگر مجازی usbmmidd که BanDesk نصب کرده بود",
+      "en": "Removing the usbmmidd virtual display driver installed by BanDesk"
+    },
+    "移除 usbmmidd 驱动需要重启，已保留安装标记。": {
+      "fa": "حذف usbmmidd به راه‌اندازی دوباره نیاز دارد؛ نشانگر نصب آن نگه داشته شد.",
+      "en": "Removing usbmmidd requires a restart. Its installation marker was kept."
+    },
+    "移除 usbmmidd 返回 {0}，已保留安装标记。若设备仍在，请在设备管理器中移除“USB Mobile Monitor Virtual Display”。": {
+      "fa": "حذف usbmmidd مقدار {0} را برگرداند؛ نشانگر نصب آن نگه داشته شد. اگر «USB Mobile Monitor Virtual Display» هنوز وجود دارد، آن را در Device Manager حذف کنید.",
+      "en": "Removing usbmmidd returned {0}. Its installation marker was kept. If “USB Mobile Monitor Virtual Display” remains, remove it in Device Manager."
+    },
+    "无法确认 usbmmidd 已移除（查询返回 {0}），已保留安装标记。": {
+      "fa": "حذف usbmmidd تأیید نشد (پرس‌وجو مقدار {0} را برگرداند)؛ نشانگر نصب آن نگه داشته شد.",
+      "en": "Could not confirm removal of usbmmidd (query returned {0}). Its installation marker was kept."
+    },
+    "CrossDesk 已安装。请在方便时重启 Windows，以完成远程解锁组件的更新。": {
+      "fa": "BanDesk نصب شد. برای تکمیل به‌روزرسانی مؤلفهٔ باز کردن قفل از راه دور، هر وقت مناسب بود ویندوز را دوباره راه‌اندازی کنید.",
+      "en": "BanDesk is installed. Restart Windows when convenient to finish updating the remote unlock component."
+    },
+    "CrossDesk 已安装，但远程解锁组件安装失败。请查看安装详情，排除问题后重新运行完整安装包。": {
+      "fa": "BanDesk نصب شد، اما نصب مؤلفهٔ باز کردن قفل از راه دور ناموفق بود. جزئیات نصب را بررسی کنید، مشکل را برطرف کنید و نصب‌کنندهٔ کامل را دوباره اجرا کنید.",
+      "en": "BanDesk is installed, but the remote unlock component failed to install. Check the installation details, resolve the issue and run the full installer again."
+    },
+    "正在停止 CrossDesk 服务": {
+      "fa": "در حال متوقف کردن سرویس BanDesk",
+      "en": "Stopping the BanDesk service"
+    },
+    "无法停止 CrossDesk 服务。": {
+      "fa": "متوقف کردن سرویس BanDesk ممکن نشد.",
+      "en": "Could not stop the BanDesk service."
+    },
+    "无法替换 CrossDesk 文件。请关闭其他正在运行的 CrossDesk 和安装程序，检查磁盘空间后重试。": {
+      "fa": "جایگزینی فایل‌های BanDesk ممکن نشد. نسخه‌های دیگر BanDesk و نصب‌کنندهٔ آن را ببندید، فضای خالی دیسک را بررسی کنید و دوباره تلاش کنید.",
+      "en": "Could not replace the BanDesk files. Close other copies of BanDesk and its installer, check free disk space and try again."
+    },
+    "未能恢复全部 CrossDesk 文件。请用完整安装包重新安装到原目录。": {
+      "fa": "برخی فایل‌های BanDesk بازیابی نشدند. نصب‌کنندهٔ کامل را دوباره در همان پوشهٔ نصب اجرا کنید.",
+      "en": "Some BanDesk files could not be restored. Run the full installer again in the original installation folder."
+    },
+    "正在注册 CrossDesk 服务": {
+      "fa": "در حال ثبت سرویس BanDesk",
+      "en": "Registering the BanDesk service"
+    },
+    "CrossDesk 服务已注册。": {
+      "fa": "سرویس BanDesk ثبت شد.",
+      "en": "The BanDesk service has been registered."
+    },
+    "无法启动服务注册程序 crossdesk_service.exe。请检查安装文件和系统拦截记录。": {
+      "fa": "اجرای bandesk_service.exe برای ثبت سرویس ممکن نشد. فایل‌های نصب را بررسی کنید و ببینید ویندوز این برنامه را مسدود نکرده باشد.",
+      "en": "Could not start bandesk_service.exe to register the service. Check the installation files and whether Windows blocked the program."
+    },
+    "CrossDesk 服务注册失败（退出码 {0}）。请查看安装详情或日志文件": {
+      "fa": "ثبت سرویس BanDesk ناموفق بود (کد خروج {0}). جزئیات نصب یا فایل گزارش زیر را ببینید.",
+      "en": "Could not register the BanDesk service (exit code {0}). See the installation details or the following log file."
+    },
+    "安装包缺少 CrossDesk 服务文件。": {
+      "fa": "فایل‌های سرویس BanDesk در بستهٔ نصب نیستند.",
+      "en": "The installer is missing BanDesk service files."
+    },
+    "正在移除 CrossDesk 服务": {
+      "fa": "در حال حذف سرویس BanDesk",
+      "en": "Removing the BanDesk service"
+    },
+    "无法移除 CrossDesk 服务。": {
+      "fa": "حذف سرویس BanDesk ممکن نشد.",
+      "en": "Could not remove the BanDesk service."
+    },
+    "服务升级未完成。": {
+      "fa": "ارتقای سرویس کامل نشد.",
+      "en": "The service upgrade did not complete."
+    },
+    "CrossDesk 服务修复": {
+      "fa": "تعمیر سرویس BanDesk",
+      "en": "Repair BanDesk Service"
+    },
+    "请从开始菜单打开“{0}”，并允许管理员授权。也可以双击以下文件。": {
+      "fa": "از منوی استارت «{0}» را باز کنید و درخواست دسترسی مدیر را تأیید کنید. می‌توانید روی فایل زیر هم دوبار کلیک کنید.",
+      "en": "Open “{0}” from the Start menu and approve the administrator prompt. You can also double-click the following file."
+    },
+    "正在修复 CrossDesk 服务。请允许 Windows 的管理员权限请求，当前远控连接会短暂中断。": {
+      "fa": "در حال تعمیر سرویس BanDesk. درخواست دسترسی مدیر ویندوز را تأیید کنید. جلسه‌های راه دور برای مدت کوتاهی قطع می‌شوند.",
+      "en": "Repairing the BanDesk service. Approve the Windows administrator prompt. Remote sessions will be interrupted briefly."
+    },
+    "正在校验服务版本。若已开启开机自启，还会校验无人值守宿主，最多约两分钟。": {
+      "fa": "در حال بررسی نسخهٔ سرویس. اگر اجرای خودکار فعال باشد، بررسی میزبان بدون حضور کاربر ممکن است تا دو دقیقه طول بکشد.",
+      "en": "Checking the service version. If Auto Start is enabled, the unattended host check may take up to two minutes."
+    },
+    "服务修复和版本校验已完成。现在可以重新连接。": {
+      "fa": "تعمیر سرویس و بررسی نسخه کامل شد. اکنون می‌توانید دوباره وصل شوید.",
+      "en": "Service repair and version checks are complete. You can reconnect now."
+    },
+    "安装文件缺失。请将完整安装包覆盖安装到原目录后重试。": {
+      "fa": "فایل‌های نصب وجود ندارند. بستهٔ کامل را در همان پوشه دوباره نصب کنید و دوباره تلاش کنید.",
+      "en": "Installation files are missing. Reinstall the full package in the original folder and try again."
+    },
+    "服务修复未完成。若取消了管理员授权，请重新运行。若已授权仍失败，请将完整安装包覆盖安装到原目录。": {
+      "fa": "تعمیر ناموفق بود. اگر دسترسی مدیر را رد کردید، این ابزار را دوباره اجرا کنید. در غیر این صورت، بستهٔ کامل را در همان پوشه دوباره نصب کنید.",
+      "en": "Repair failed. If you denied administrator permission, run this tool again. Otherwise, reinstall the full package in the original folder."
+    },
+    "校验未通过，请查看上方原因。": {
+      "fa": "بررسی ناموفق بود. دلیل آن را در بالا ببینید.",
+      "en": "Verification failed. Check the reason above."
+    },
+    "如果版本不匹配或校验超时，请将完整安装包覆盖安装到原目录。": {
+      "fa": "اگر نسخه‌ها یکسان نیستند یا زمان بررسی تمام شد، بستهٔ کامل را در همان پوشه دوباره نصب کنید.",
+      "en": "If the versions differ or verification times out, reinstall the full package in the original folder."
+    },
+    "下次连接时请勾选「保存密码」，才能使用锁屏密码。": {
+      "fa": "دفعهٔ بعد که وصل می‌شوید «ذخیرهٔ گذرواژه» را انتخاب کنید تا از گذرواژهٔ صفحهٔ قفل استفاده شود.",
+      "en": "Select “Save password” the next time you connect to use the lock-screen password."
+    },
+    "远端文件": {
+      "fa": "فایل‌های راه دور",
+      "en": "Remote files"
+    },
+    "下载": {
+      "fa": "دانلود",
+      "en": "Download"
+    },
+    "磁盘": {
+      "fa": "درایوها",
+      "en": "Drives"
+    },
+    "上级目录": {
+      "fa": "بالا",
+      "en": "Up"
+    },
+    "刷新": {
+      "fa": "تازه‌سازی",
+      "en": "Refresh"
+    },
+    "空文件夹": {
+      "fa": "پوشهٔ خالی",
+      "en": "Empty folder"
+    },
+    "主目录": {
+      "fa": "خانه",
+      "en": "Home"
+    },
+    "远端不支持文件浏览，请从电脑发送文件。": {
+      "fa": "مرور راه دور در دسترس نیست. فایل‌ها را از رایانه بفرستید.",
+      "en": "Remote browsing is unavailable. Send files from the computer."
+    },
+    "下载失败，请重试": {
+      "fa": "دانلود ناموفق بود. دوباره تلاش کنید.",
+      "en": "Download failed. Try again."
+    },
+    "传输记录": {
+      "fa": "سابقهٔ انتقال",
+      "en": "Transfer history"
+    },
+    "暂无传输记录": {
+      "fa": "هنوز انتقالی انجام نشده است",
+      "en": "No transfers yet"
+    },
+    "已选 {0} 项": {
+      "fa": "{0} مورد انتخاب شد",
+      "en": "{0} selected"
+    },
+    "按键映射": {
+      "fa": "نگاشت کلیدها",
+      "en": "Key mapping"
+    },
+    "本地按键": {
+      "fa": "کلید محلی",
+      "en": "Local key"
+    },
+    "远端按键": {
+      "fa": "کلید راه دور",
+      "en": "Remote key"
+    },
+    "原始按键": {
+      "fa": "کلیدهای اصلی",
+      "en": "Original keys"
+    },
+    "恢复默认": {
+      "fa": "بازنشانی",
+      "en": "Reset"
+    },
+    "部分快捷键可能只在本机生效，远端不会响应。": {
+      "fa": "برخی میان‌برها ممکن است فقط روی این دستگاه کار کنند.",
+      "en": "Some shortcuts may work only on this device."
+    },
+    "仅此设备": {
+      "fa": "فقط این دستگاه",
+      "en": "This device only"
+    },
+    "映射方案": {
+      "fa": "چیدمان کلیدها",
+      "en": "Key layout"
+    },
+    "快捷键习惯": {
+      "fa": "میان‌برهای آشنا",
+      "en": "Familiar shortcuts"
+    },
+    "物理位置": {
+      "fa": "موقعیت‌های فیزیکی",
+      "en": "Physical positions"
+    },
+    "下载并安装更新": {
+      "fa": "دانلود و نصب به‌روزرسانی",
+      "en": "Download and install update"
+    },
+    "正在下载更新…": {
+      "fa": "در حال دانلود به‌روزرسانی…",
+      "en": "Downloading update…"
+    },
+    "正在准备安装…": {
+      "fa": "در حال آماده‌سازی نصب…",
+      "en": "Preparing to install…"
+    },
+    "更新包校验失败。请从官网下载安装。": {
+      "fa": "بستهٔ به‌روزرسانی بررسی نشد. برای نصب دستی آن را از وب‌سایت رسمی دانلود کنید.",
+      "en": "The update package could not be verified. Download it from the official website to install manually."
+    },
+    "请允许 CrossDesk 安装未知应用，然后返回重试。": {
+      "fa": "به BanDesk اجازهٔ نصب برنامه‌های ناشناس را بدهید، سپس برگردید و دوباره تلاش کنید.",
+      "en": "Allow BanDesk to install unknown apps, then return and try again."
     }
   },
   "desktop": {
@@ -5183,14 +5627,13 @@
     "video_settings_unavailable": "连接建立后可调整，需被控端支持。",
     "video_quality": "画面质量",
     "video_frame_rate": "画面采集帧率",
-    "video_adaptation_policy": "画面偏好",
-    "video_priority_frame_rate": "帧率优先",
-    "video_priority_quality": "画质优先",
-    "video_priority_balanced": "平衡",
     "video_quality_high": "高",
     "video_quality_medium": "中",
     "video_quality_low": "低",
     "video_encode_format": "视频编码格式",
+    "roughtime": "使用第三方网络时间",
+    "roughtime_pending": "正在获取网络时间…",
+    "roughtime_retry": "网络授时失败，将自动重试",
     "force_relay": "强制中继连接",
     "self_hosted_server_config": "自托管配置",
     "self_hosted_server_settings": "自托管设置",
@@ -5228,6 +5671,7 @@
     "sponsorship_title": "赞助支持",
     "sponsor_via_afdian": "爱发电",
     "notification": "通知",
+    "install_new_version": "安装新版本",
     "new_version": "新版本",
     "new_version_available": "新版本可用",
     "check_for_updates": "检查更新",
@@ -5241,10 +5685,18 @@
     "release_date": "发布日期: ",
     "access_website": "访问官网: ",
     "update": "更新",
+    "auto_download_updates": "自动下载更新",
+    "auto_download_updates_hint": "发现新版本时在后台下载并校验安装包。安装时需手动确认并按系统提示授权。",
+    "windows_auto_download_updates_hint": "发现新版本时在后台下载并校验安装包。若未开启自动安装，需手动确认安装。",
+    "update_download_retry": "更新下载中断，稍后将自动重试。",
+    "update_downloading": "正在后台下载更新…",
+    "update_downloaded": "更新已下载并通过校验。",
+    "auto_install_updates": "空闲时自动安装更新",
+    "auto_install_updates_hint": "连续 5 分钟没有远控连接或文件传输后自动安装，必要时先下载。安装需系统授权，完成后将重启 CrossDesk。",
     "install_update": "安装更新",
     "retry_update": "重试更新",
     "manual_download": "手动下载",
-    "install_update_confirm": "下载完成后将关闭 CrossDesk 并安装更新，当前连接和文件传输会中断。安装需要系统授权，完成后重新启动。是否继续？",
+    "install_update_confirm": "安装更新时将关闭 CrossDesk，当前连接和文件传输会中断。安装需要系统授权，完成后重新启动。是否继续？",
     "update_preparing": "正在准备更新…",
     "update_install_failed": "更新未完成，可重试或手动安装。",
     "update_install_failed_manual": "更新未完成，请手动下载安装。",
@@ -5256,6 +5708,8 @@
     "enable_autostart": "开机自启",
     "enable_daemon": "启用守护进程",
     "privacy_on_connect": "被连接时开启隐私屏",
+    "keep_awake": "保持唤醒",
+    "keep_awake_hint": "没有远程连接时，阻止电脑因空闲进入睡眠。屏幕仍可自动关闭。",
     "lock_on_disconnect": "连接断开后锁屏",
     "takes_effect_after_restart": "重启后生效",
     "select_file": "选择文件发送",
@@ -5345,9 +5799,6 @@
     "host_reconnect_timeout": "重连请求超时。请检查 CrossDesk 服务是否正在运行。",
     "signal_checking": "正在检查连接状态…",
     "host_other_session": "请切换到管理此连接的 Windows 会话后重试。",
-    "keyboard_settings": "键盘",
-    "swap_macos_ctrl_cmd": "控制 macOS 时互换 Ctrl 与 Command",
-    "swap_macos_ctrl_cmd_hint": "控制 macOS 时，Ctrl 对应 Command，Win 或 Super 对应 Control。",
     "stream_swap_ctrl_cmd": "互换 Ctrl 与 Command",
     "microphone_windows_enable": "共享麦克风。首次使用时，被控端会准备 VB-CABLE。",
     "receive_microphone": "接收远端麦克风",
@@ -5375,9 +5826,9 @@
     "ip_only_id_disabled": "仅 IP 直连模式下不能通过 ID 连接。",
     "console_ip_only_unsupported": "此配置已启用仅 IP 直连；Linux 无头模式不支持 IP 直连，已停止启动，不会回退到 ID。",
     "ip_only_apply_failed": "尚未确认 ID 已停止。",
-    "swap_remote_ctrl_cmd": "控制 Windows 或 Linux 时互换 Ctrl 与 Command",
-    "swap_remote_ctrl_cmd_hint": "控制 Windows 或 Linux 时，Command 对应 Ctrl，Control 对应 Win 或 Super。",
     "mute_local_audio": "仅在控制端播放音频",
+    "capture_all_audio_outputs": "采集所有音频输出设备",
+    "capture_all_audio_outputs_hint": "关闭时只采集系统默认播放设备的声音。开启后也会采集其他输出，可能包括混音软件转发的麦克风声音。",
     "mute_local_audio_failed": "本机音频输出静音失败。请检查输出设备和系统音频录制权限。",
     "use_remote_cursor": "使用远程光标",
     "clipboard_sync": "剪贴板同步",
@@ -5418,8 +5869,23 @@
     "stream_lock_and_disconnect": "锁屏并断开",
     "stream_other_controllers": "其他控制端正在使用此设备",
     "stream_requesting_lock": "正在请求锁屏…",
-    "stream_lock_unconfirmed": "未能确认锁屏，连接已保留。",
-    "tray_service_stop_error": "无法确认 CrossDesk 服务已停止，远程访问可能仍然可用。"
+    "stream_lock_unconfirmed": "锁屏未成功，请手动锁屏后再断开连接。",
+    "tray_service_stop_error": "无法确认 CrossDesk 服务已停止，远程访问可能仍然可用。",
+    "signal_server_label": "信令服务器",
+    "server_public": "公共服务器",
+    "server_manage": "管理",
+    "server_add": "添加",
+    "server_remove": "移除",
+    "server_name": "名称（可选）",
+    "server_keep": "仅移除列表项，保留设备身份和历史记录。",
+    "server_busy": "有远程会话或密码修改正在进行，暂时不能更改连接设置。",
+    "server_connecting": "正在切换服务器…",
+    "server_legacy": "请确认此服务器是否签发了旧 ID。仅在确认后使用旧 ID 登录。",
+    "server_reuse": "使用旧 ID 登录",
+    "server_switch_failed": "连接失败",
+    "server_tls": "服务器证书无效或已过期",
+    "server_recovery": "请先在原服务器完成密码修改。",
+    "invert_wheel": "翻转滚轮方向"
   },
   "slint": [
     "此端口已被占用，",
@@ -5713,12 +6179,15 @@
     "到期或次数用完后失效，可随时撤销。",
     "控制端",
     "被控端",
-    "采集方式"
+    "采集方式",
+    "翻转滚轮方向",
+    "此账号未设置密码"
   ],
   "platforms": {
     "desktop": [
       "鼠标灵敏度",
       "滚轮灵敏度",
+      "翻转滚轮方向",
       "",
       " 台",
       " 台已连接",
@@ -5741,7 +6210,7 @@
       "Wayland 会话提示",
       "© 2026 JUNKUN DI。保留所有权利。",
       "上下拖动，调整缩略图与主画面大小",
-      "下载完成后将关闭 CrossDesk 并安装更新，当前连接和文件传输会中断。安装需要系统授权，完成后重新启动。是否继续？",
+      "安装更新时将关闭 CrossDesk，当前连接和文件传输会中断。安装需要系统授权，完成后重新启动。是否继续？",
       "不再提醒",
       "不填端口时，默认使用 52888",
       "丢包  ",
@@ -5837,6 +6306,14 @@
       "守护进程（无头控制台中不生效）",
       "安装",
       "安装 CrossDesk Service",
+      "自动下载更新",
+      "发现新版本时在后台下载并校验安装包。安装时需手动确认并按系统提示授权。",
+      "发现新版本时在后台下载并校验安装包。若未开启自动安装，需手动确认安装。",
+      "更新下载中断，稍后将自动重试。",
+      "正在后台下载更新…",
+      "更新已下载并通过校验。",
+      "空闲时自动安装更新",
+      "连续 5 分钟没有远控连接或文件传输后自动安装，必要时先下载。安装需系统授权，完成后将重启 CrossDesk。",
       "安装更新",
       "完成",
       "密码",
@@ -5884,9 +6361,7 @@
       "已连接设备 ",
       "已选 ",
       "帧率",
-      "帧率优先",
       "常规",
-      "平衡",
       "建立连接后，网络和画面信息将在此显示",
       "建议使用 X11（Xorg）",
       "建议升级被控端",
@@ -5894,6 +6369,9 @@
       "开启隐私屏",
       "开机自启",
       "开源组件",
+      "使用第三方网络时间",
+      "正在获取网络时间…",
+      "网络授时失败，将自动重试",
       "强制中继连接",
       "当前仍需要安全桌面专用采集/输入",
       "当前网络路径不支持 IP 连接，请检查双方的局域网连接。",
@@ -5929,6 +6407,7 @@
       "断开所有控制端的连接？",
       "断开连接",
       "新建分组（可选）",
+      "安装新版本",
       "新版本",
       "新版本包含功能改进和性能优化，建议将被控端升级至最新版本。",
       "新版本可用",
@@ -6031,10 +6510,8 @@
       "爱发电",
       "版本",
       "状态",
-      "画质优先",
       "画面",
       "画面传输",
-      "画面偏好",
       "画面已停留",
       "画面接收中...",
       "远端 H.265 硬件编码超时。请在被控端切换为 AV1 后重新连接。",
@@ -6130,6 +6607,10 @@
       "特别赞助",
       "赞助支持",
       "跟随系统",
+      "主题模式",
+      "跟随系统主题",
+      "亮色",
+      "暗色",
       "跟随设备设置",
       "跨页 ",
       "软件许可",
@@ -6156,6 +6637,10 @@
       "连接密码",
       "连接延时",
       "连接建立后可调整，需被控端支持。",
+      "保持唤醒",
+      "没有远程连接时，阻止电脑因空闲进入睡眠。屏幕仍可自动关闭。",
+      "仅接通电源时",
+      "始终",
       "连接断开后锁屏",
       "连接时自动开启隐私屏",
       "连接模式",
@@ -6172,6 +6657,7 @@
       "通知",
       "通过 IP 连接过的设备会显示在这里。",
       "通过设备 ID 添加",
+      "无法加载或保存设备身份。请检查以下目录及其读写权限，然后重新打开 CrossDesk。",
       "配置保存失败，请检查配置目录是否可写后重试。",
       "采集方式",
       "释放操控",
@@ -6326,9 +6812,7 @@
       "显示帧率",
       "解码帧率",
       "目标帧率",
-      "键盘",
-      "控制 macOS 时互换 Ctrl 与 Command",
-      "控制 macOS 时，Ctrl 对应 Command，Win 或 Super 对应 Control。",
+      "转发系统快捷键（全局键盘钩子）",
       "互换 Ctrl 与 Command",
       "读取本地配置时，以下无效的起始码率已回落到默认值。",
       "被控记录",
@@ -6364,9 +6848,9 @@
       "仅 IP 直连模式下不能通过 ID 连接。",
       "此配置已启用仅 IP 直连；Linux 无头模式不支持 IP 直连，已停止启动，不会回退到 ID。",
       "尚未确认 ID 已停止。",
-      "控制 Windows 或 Linux 时互换 Ctrl 与 Command",
-      "控制 Windows 或 Linux 时，Command 对应 Ctrl，Control 对应 Win 或 Super。",
       "仅在控制端播放音频",
+      "采集所有音频输出设备",
+      "关闭时只采集系统默认播放设备的声音。开启后也会采集其他输出，可能包括混音软件转发的麦克风声音。",
       "本机音频输出静音失败。请检查输出设备和系统音频录制权限。",
       "隐私屏模式",
       "隐私提示画面",
@@ -6386,22 +6870,18 @@
       "恢复控制",
       "游戏模式",
       "退出游戏模式",
-      "按 Esc 退出游戏模式",
+      "按 {0} 退出游戏模式",
       "无法捕获游戏鼠标",
       "Slint 渲染器",
       "重启后生效。环境变量 SLINT_BACKEND 优先。",
       "远端尚未信任本机。请在「管理可信设备」中复制本机配对信息，在远端添加后重试。",
-      "剪贴板文本未同步",
-      "发送失败，请重新复制。",
-      "文本超过 4 MiB 的同步上限。",
-      "对端单次最多接收 128 KiB 文本。",
-      "{0} 字节",
       "Could not update the existing login entry",
       "Startup settings will be retried on the next launch",
       "屏幕共享已结束。请重新连接，并在被控端确认共享。",
       "远端 Windows 已锁屏",
       "Windows 账号密码",
       "在 Windows 登录界面使用 PIN",
+      "此账号未设置密码",
       "下次直接登录",
       "解锁",
       "无法提交 Windows 密码。",
@@ -6459,7 +6939,7 @@
       "锁屏并断开",
       "其他控制端正在使用此设备",
       "正在请求锁屏…",
-      "未能确认锁屏，连接已保留。",
+      "锁屏未成功，请手动锁屏后再断开连接。",
       "无法确认 CrossDesk 服务已停止，远程访问可能仍然可用。",
       "连接信令服务器超时，请检查网络后重试。",
       "等待连接应答超时，请重试。",
@@ -6514,9 +6994,37 @@
       "对方未在规定时间内确认连接请求。",
       "向对方请求允许连接（无需密码）",
       "正在向对方请求允许连接…",
-      "对方未开启无密码连接请求，请输入密码。"
+      "对方未开启无密码连接请求，请输入密码。",
+      "信令服务器",
+      "公共服务器",
+      "管理",
+      "移除",
+      "名称（可选）",
+      "仅移除列表项，保留设备身份和历史记录。",
+      "正在切换服务器…",
+      "请确认此服务器是否签发了旧 ID。仅在确认后使用旧 ID 登录。",
+      "使用旧 ID 登录",
+      "连接失败",
+      "服务器证书无效或已过期",
+      "请先在原服务器完成密码修改。",
+      "键盘",
+      "按键映射",
+      "本地按键",
+      "远端按键",
+      "原始按键",
+      "恢复默认",
+      "部分快捷键可能只在本机生效，远端不会响应。",
+      "仅此设备",
+      "映射方案",
+      "快捷键习惯",
+      "物理位置",
+      "自定义"
     ],
     "android": [
+      "主题模式",
+      "跟随系统主题",
+      "亮色",
+      "暗色",
       "切换应用时进入画中画",
       "实体按键替代",
       "右 Ctrl → 远端 Win",
@@ -6542,7 +7050,6 @@
       "下拉刷新",
       "丢包率",
       "中",
-      "优先保持画面流畅，带宽或编码压力较大时会更积极地降低分辨率。",
       "低",
       "使用自定义服务器",
       "保存密码",
@@ -6561,7 +7068,6 @@
       "关闭",
       "关闭控制栏",
       "关闭隐私屏",
-      "兼顾清晰度和流畅度，只在持续压力下逐步降低分辨率。",
       "分辨率",
       "删除",
       "删除公告",
@@ -6569,6 +7075,8 @@
       "删除这条公告？",
       "刷新公告",
       "剪贴板",
+      "双向自动同步文本剪贴板",
+      "仅本次会话。返回前台时会发送新复制的文本。远端复制的文本会覆盖本机剪贴板。",
       "剪贴板中没有文本",
       "加载中…",
       "加载更多",
@@ -6594,7 +7102,6 @@
       "填写主机名或 IPv4 地址，不含协议和路径",
       "声音",
       "复制远端文本",
-      "始终保持较高分辨率，带宽不足时通过降低帧率来保证画面清晰度。",
       "媒体加密",
       "字母数字",
       "安全存储或证书初始化失败，请重试或清除应用数据",
@@ -6622,8 +7129,6 @@
       "已连接 ",
       "已连接服务器",
       "帧率",
-      "帧率优先",
-      "平衡",
       "应用中的许可文件缺失或损坏，请重新安装应用。",
       "开发版本包含尚未发布的修改，以下链接为基础版本源码。",
       "开启保存",
@@ -6652,6 +7157,13 @@
       "数据",
       "文件保存失败，请重试",
       "文件已保存",
+      "文件传输",
+      "等待发送",
+      "已完成",
+      "失败",
+      "正在保存…",
+      "已处理 {0}/{1} 项",
+      "{0} 项失败",
       "文件选择已超时，会话已结束",
       "文本超过 128 KB",
       "断开",
@@ -6714,8 +7226,6 @@
       "版本",
       "版权与许可声明",
       "电脑键盘",
-      "画质优先",
-      "画面偏好",
       "画面延时",
       "画面设置",
       "画面质量",
@@ -6747,6 +7257,10 @@
       "虚拟鼠标",
       "固定虚拟鼠标指针",
       "固定指针",
+      "跟随指针",
+      "虚拟鼠标按键跟随指针",
+      "翻转滚轮方向",
+      "互换 Ctrl 与 Cmd",
       "拖动虚拟鼠标",
       "被控端已通过组合键解除隐私屏。点击“锁定”将重新开启隐私屏，并禁止本机使用组合键解锁。",
       "被控端版本过低，请升级到最新版本。",
@@ -6757,7 +7271,7 @@
       "许可与版权声明",
       "许可与版权声明可离线查阅。",
       "设备身份保存失败，请检查安全存储",
-      "设备身份及选择保存的访问密码使用 Android Keystore 加密。连接记录仅保存在本机，不纳入设备备份。剪贴板内容在结束会话时清除。离开应用后通过画中画或连接通知保持会话，可在应用或通知中断开。",
+      "设备身份及选择保存的访问密码使用 Android Keystore 加密。连接记录仅保存在本机，不纳入设备备份。会话结束时清除应用内缓存的远端剪贴板文本。离开应用后通过画中画或连接通知保持会话，可在应用或通知中断开。",
       "设置",
       "设置，有新版本",
       "访问密码",
@@ -6829,11 +7343,12 @@
       "预览可能包含远程电脑上的个人或工作信息。开启后，每次连接会自动将一张画面保存在本机并显示在最近连接中。你可以随时关闭并清除。",
       "高",
       "默认",
-      "手机全屏会话中，开启后跟随手机方向，关闭后保持横屏。",
+      "手机全屏会话中，开启后画面随手机旋转，不受系统方向锁定影响。关闭后锁定当前方向。",
       "鼠标右键，按住并拖动，松开结束拖拽",
       "鼠标左键，按住并拖动，松开结束拖拽",
       "鼠标控制",
-      "鼠标滚轮，上下滑动，可滑出按键范围",
+      "鼠标滚轮",
+      "轻点可单击中键，上下滑动可滚动，长按后可拖动",
       "，丢包率 ",
       "，发送 ",
       "，已保存密码",
@@ -6909,6 +7424,14 @@
       "分组",
       "修改名称",
       "修改分组",
+      "修改连接密码",
+      "修改锁屏密码",
+      "请输入 1–6 位英文字母或数字密码",
+      "访问密码必须为 6 位英文字母或数字，区分大小写。",
+      "请先通过此域名连接并勾选「保存密码」，以确认设备身份。",
+      "确认使用已填写的密码解锁此 Windows 账号",
+      "无法保存密码，请检查系统凭据库后重试。",
+      "下次连接时请勾选「保存密码」，才能使用锁屏密码。",
       "未分组",
       "新建分组（可选）",
       "该分组暂无近期连接",
@@ -6943,11 +7466,17 @@
       "请检查同一局域网、本地名称解析和本地网络权限",
       "游戏模式",
       "退出游戏模式",
+      "按 Ctrl+Alt+Enter 或轻点悬浮球释放鼠标",
+      "无法捕获游戏鼠标",
       "编辑游戏按键",
       "游戏按键",
       "布局方案",
       "复制布局",
-      "添加按键",
+      "空白布局",
+      "方向摇杆",
+      "添加控件",
+      "点 + 添加控件，或点布局名称切换方案",
+      "上下切换编辑栏",
       "重命名",
       "名称无效或已存在",
       "轻点选中，双指缩放，再点编辑",
@@ -6956,7 +7485,6 @@
       "显示",
       "隐藏",
       "控制模式",
-      "偏好模式",
       "会话设置",
       "全局默认设置",
       "使用设备专属设置",
@@ -6985,7 +7513,7 @@
       "锁屏并断开",
       "其他控制端正在使用此设备",
       "正在请求锁屏…",
-      "未能确认锁屏，连接已保留。",
+      "锁屏未成功，请手动锁屏后再断开连接。",
       "强制中继连接",
       "控制端",
       "被控端",
@@ -6997,9 +7525,58 @@
       "剪贴板文本超过 128 KiB",
       "已复制远端文本",
       "尚未收到远端文本",
-      "双指滚动远程页面。放大后可用三指拖动画面。"
+      "双指滚动远程页面。放大后可用三指拖动画面。",
+      "远端 Windows 已锁屏",
+      "Windows 账号密码",
+      "在 Windows 登录界面使用 PIN",
+      "此账号未设置密码",
+      "下次直接登录",
+      "解锁",
+      "无法提交 Windows 密码。",
+      "Windows 拒绝了账号密码。请关闭此提示，在远端登录界面重试或选择 PIN。",
+      "无法更新本机保存的 Windows 密码。",
+      "保存在本机，供解锁此设备上的账号时使用。",
+      "请在远端登录界面完成解锁。",
+      "加载失败，点击重试",
+      "远端文件",
+      "下载",
+      "磁盘",
+      "上级目录",
+      "刷新",
+      "空文件夹",
+      "主目录",
+      "远端不支持文件浏览，请从电脑发送文件。",
+      "下载失败，请重试",
+      "传输记录",
+      "暂无传输记录",
+      "已选 {0} 项",
+      "按键映射",
+      "本地按键",
+      "远端按键",
+      "原始按键",
+      "恢复默认",
+      "部分快捷键可能只在本机生效，远端不会响应。",
+      "仅此设备",
+      "映射方案",
+      "快捷键习惯",
+      "物理位置",
+      "下载并安装更新",
+      "正在下载更新…",
+      "正在准备安装…",
+      "更新包校验失败。请从官网下载安装。",
+      "请允许 CrossDesk 安装未知应用，然后返回重试。",
+      "更新未完成，可重试或手动安装。"
     ],
     "ios": [
+      "双击笔身",
+      "重做",
+      "切换画笔/橡皮擦",
+      "无操作",
+      "双击笔身仅在连接支持原生笔输入的 Windows 电脑时生效。",
+      "主题模式",
+      "跟随系统主题",
+      "亮色",
+      "暗色",
       "切换应用时进入画中画",
       "%1$@ 传输失败",
       "%1$@ 台设备",
@@ -7016,10 +7593,9 @@
       "SRTP 已启用",
       "TLS 证书校验失败",
       "TURN 中继",
-      "上下滑动，可滑出按键范围",
+      "轻点可单击中键，上下滑动可滚动，长按后可拖动",
       "丢包率",
       "中",
-      "优先保持画面流畅，带宽或编码压力较大时会更积极地降低分辨率。",
       "低",
       "使用自定义服务器",
       "保存密码",
@@ -7029,7 +7605,6 @@
       "信令服务重连中",
       "信令连接失败",
       "信令连接已关闭",
-      "偏好模式",
       "像触控板一样滑动光标，点击时操作当前光标位置。",
       "全部已读",
       "公告加载失败，请重试。",
@@ -7041,7 +7616,6 @@
       "关闭",
       "关闭控制栏",
       "关闭隐私屏",
-      "兼顾清晰度和流畅度，只在持续压力下逐步降低分辨率。",
       "分辨率",
       "切换到电脑键盘",
       "切换到系统键盘",
@@ -7051,6 +7625,9 @@
       "删除这条公告？",
       "刷新公告",
       "剪贴板",
+      "双向自动同步文本剪贴板",
+      "仅本次会话。返回前台时会发送新复制的文本。远端复制的文本会覆盖本机剪贴板。",
+      "无法访问剪贴板，请重试。",
       "剪贴板中没有文本",
       "剪贴板文本超过 128 KiB",
       "加载中…",
@@ -7071,7 +7648,6 @@
       "填写端口",
       "声音",
       "失败",
-      "始终保持较高分辨率，带宽不足时通过降低帧率来保证画面清晰度。",
       "媒体加密",
       "字母数字",
       "完成",
@@ -7096,8 +7672,6 @@
       "已连接",
       "已连接服务器",
       "帧率",
-      "帧率优先",
-      "平衡",
       "应用中的许可文件缺失或损坏，请重新安装应用。",
       "开发版本包含尚未发布的修改，以下链接为基础版本源码。",
       "开启保存",
@@ -7191,8 +7765,6 @@
       "版权与许可声明",
       "电脑键盘",
       "画中画未能开启，请保持应用在前台后重试。",
-      "画质优先",
-      "画面偏好",
       "%1$@（推荐）",
       "光标贴边时画面行为",
       "自动平移",
@@ -7223,6 +7795,10 @@
       "虚拟鼠标",
       "固定虚拟鼠标指针",
       "固定指针",
+      "跟随指针",
+      "虚拟鼠标按键跟随指针",
+      "翻转滚轮方向",
+      "互换 Ctrl 与 Cmd",
       "拖动虚拟鼠标",
       "被控端不支持直接输入中文，请更新 macOS 被控端；也可先复制文字，通过远控菜单的剪贴板发送后粘贴",
       "被控端已通过组合键解除隐私屏。点击“锁定”将重新开启隐私屏，并禁止本机使用组合键解锁。",
@@ -7290,7 +7866,7 @@
       "预览可能包含远程电脑上的个人或工作信息。开启后，每次连接会自动将一张画面保存在本机并显示在最近连接中。你可以随时关闭并清除。",
       "高",
       "默认",
-      "手机全屏会话中，开启后跟随手机方向，关闭后保持横屏。",
+      "手机全屏会话中，开启后画面随手机旋转，不受系统方向锁定影响。关闭后锁定当前方向。",
       "鼠标右键",
       "鼠标左键",
       "鼠标控制",
@@ -7369,6 +7945,14 @@
       "分组",
       "修改名称",
       "修改分组",
+      "修改连接密码",
+      "修改锁屏密码",
+      "请输入 1–6 位英文字母或数字密码",
+      "访问密码必须为 6 位英文字母或数字，区分大小写。",
+      "请先通过此域名连接并勾选「保存密码」，以确认设备身份。",
+      "确认使用已填写的密码解锁此 Windows 账号",
+      "无法保存密码，请检查系统凭据库后重试。",
+      "下次连接时请勾选「保存密码」，才能使用锁屏密码。",
       "未分组",
       "新建分组（可选）",
       "该分组暂无近期连接",
@@ -7405,7 +7989,11 @@
       "游戏按键",
       "布局方案",
       "复制布局",
-      "添加按键",
+      "空白布局",
+      "方向摇杆",
+      "添加控件",
+      "点 + 添加控件，或点布局名称切换方案",
+      "上下切换编辑栏",
       "重命名",
       "名称无效或已存在",
       "轻点选中，双指缩放，再点编辑",
@@ -7441,7 +8029,7 @@
       "锁屏并断开",
       "其他控制端正在使用此设备",
       "正在请求锁屏…",
-      "未能确认锁屏，连接已保留。",
+      "锁屏未成功，请手动锁屏后再断开连接。",
       "强制中继连接",
       "控制端",
       "被控端",
@@ -7454,9 +8042,53 @@
       "要发送到远端的文本",
       "已发送，请在远端粘贴",
       "已复制远端文本",
-      "尚未收到远端文本"
+      "尚未收到远端文本",
+      "文件传输",
+      "等待发送",
+      "已完成",
+      "已处理 {0}/{1} 项",
+      "{0} 项失败",
+      "文件已保存",
+      "远端 Windows 已锁屏",
+      "Windows 账号密码",
+      "在 Windows 登录界面使用 PIN",
+      "此账号未设置密码",
+      "下次直接登录",
+      "解锁",
+      "无法提交 Windows 密码。",
+      "Windows 拒绝了账号密码。请关闭此提示，在远端登录界面重试或选择 PIN。",
+      "无法更新本机保存的 Windows 密码。",
+      "保存在本机，供解锁此设备上的账号时使用。",
+      "请在远端登录界面完成解锁。",
+      "加载失败，点击重试",
+      "远端文件",
+      "下载",
+      "磁盘",
+      "上级目录",
+      "刷新",
+      "空文件夹",
+      "主目录",
+      "远端不支持文件浏览，请从电脑发送文件。",
+      "下载失败，请重试",
+      "传输记录",
+      "暂无传输记录",
+      "已选 {0} 项",
+      "按键映射",
+      "本地按键",
+      "远端按键",
+      "原始按键",
+      "恢复默认",
+      "部分快捷键可能只在本机生效，远端不会响应。",
+      "仅此设备",
+      "映射方案",
+      "快捷键习惯",
+      "物理位置"
     ],
     "harmony": [
+      "主题模式",
+      "跟随系统主题",
+      "亮色",
+      "暗色",
       "切换应用时进入画中画",
       "OpenFEC 告知",
       "OpenFEC 提供前向纠错能力，遵循 CeCILL-C 1.0 许可。其许可规定了有限保证及责任限制，请阅读组件详情。",
@@ -7534,8 +8166,6 @@
       "已读或删除状态保存失败，请重试",
       "已连接",
       "帧率",
-      "帧率优先",
-      "平衡",
       "开发版本包含尚未发布的修改，以下链接为基础版本源码。",
       "开启",
       "开源组件",
@@ -7606,12 +8236,11 @@
       "清除预览图？",
       "源码与构建说明",
       "源码版本",
-      "滚轮，上下滑动",
+      "鼠标滚轮",
+      "轻点可单击中键，上下滑动可滚动，长按后可拖动",
       "版本",
       "电脑",
       "画中画已关闭",
-      "画质优先",
-      "画面偏好",
       "{0}（推荐）",
       "光标贴边时画面行为",
       "自动平移",
@@ -7641,6 +8270,10 @@
       "虚拟鼠标",
       "固定虚拟鼠标指针",
       "固定指针",
+      "跟随指针",
+      "虚拟鼠标按键跟随指针",
+      "翻转滚轮方向",
+      "互换 Ctrl 与 Cmd",
       "拖动虚拟鼠标",
       "被控端已通过组合键解除隐私屏。点击“锁定”将重新开启隐私屏，并禁止本机使用组合键解锁。",
       "被控端版本过低，请升级到最新版本。",
@@ -7707,7 +8340,7 @@
       "预览可能包含远程设备上的敏感内容。仅保存在本机，从下一次连接起生效，可随时关闭并清除。",
       "高",
       "默认",
-      "手机全屏会话中，开启后跟随手机方向，关闭后保持横屏。",
+      "手机全屏会话中，开启后画面随手机旋转，不受系统方向锁定影响。关闭后锁定当前方向。",
       "鼠标右键，按住拖动",
       "鼠标左键，按住拖动",
       "鼠标控制",
@@ -7777,6 +8410,14 @@
       "分组",
       "修改名称",
       "修改分组",
+      "修改连接密码",
+      "修改锁屏密码",
+      "请输入 1–6 位英文字母或数字密码",
+      "访问密码必须为 6 位英文字母或数字，区分大小写。",
+      "请先通过此域名连接并勾选「保存密码」，以确认设备身份。",
+      "确认使用已填写的密码解锁此 Windows 账号",
+      "无法保存密码，请检查系统凭据库后重试。",
+      "下次连接时请勾选「保存密码」，才能使用锁屏密码。",
       "未分组",
       "新建分组（可选）",
       "该分组暂无近期连接",
@@ -7815,14 +8456,17 @@
       "游戏按键",
       "布局方案",
       "复制布局",
-      "添加按键",
+      "空白布局",
+      "方向摇杆",
+      "添加控件",
+      "点 + 添加控件，或点布局名称切换方案",
+      "上下切换编辑栏",
       "重命名",
       "名称无效或已存在",
       "轻点选中，双指缩放，再点编辑",
       "调整大小",
       "原生触控",
       "控制模式",
-      "偏好模式",
       "显示",
       "隐藏",
       "会话设置",
@@ -7852,7 +8496,7 @@
       "锁屏并断开",
       "其他控制端正在使用此设备",
       "正在请求锁屏…",
-      "未能确认锁屏，连接已保留。",
+      "锁屏未成功，请手动锁屏后再断开连接。",
       "强制中继连接",
       "控制端",
       "被控端",
@@ -7863,7 +8507,99 @@
       "剪贴板文本超过 128 KiB",
       "双指滚动远程页面。放大后可用三指拖动画面。",
       "符号功能",
-      "字母数字"
+      "字母数字",
+      "文件传输",
+      "等待发送",
+      "已完成",
+      "失败",
+      "重试",
+      "已处理 {0}/{1} 项",
+      "{0} 项失败",
+      "正在保存…",
+      "正在读取所选文件…",
+      "远端 Windows 已锁屏",
+      "Windows 账号密码",
+      "在 Windows 登录界面使用 PIN",
+      "此账号未设置密码",
+      "下次直接登录",
+      "解锁",
+      "无法提交 Windows 密码。",
+      "Windows 拒绝了账号密码。请关闭此提示，在远端登录界面重试或选择 PIN。",
+      "无法更新本机保存的 Windows 密码。",
+      "保存在本机，供解锁此设备上的账号时使用。",
+      "请在远端登录界面完成解锁。",
+      "加载中…",
+      "远端文件",
+      "下载",
+      "磁盘",
+      "上级目录",
+      "刷新",
+      "空文件夹",
+      "主目录",
+      "远端不支持文件浏览，请从电脑发送文件。",
+      "下载失败，请重试",
+      "传输记录",
+      "暂无传输记录",
+      "已选 {0} 项",
+      "按键映射",
+      "本地按键",
+      "远端按键",
+      "原始按键",
+      "恢复默认",
+      "部分快捷键可能只在本机生效，远端不会响应。",
+      "仅此设备",
+      "映射方案",
+      "快捷键习惯",
+      "物理位置"
     ]
+  },
+  "installer": {
+    "WelcomeDrivers": "安装程序将安装 CrossDesk，并准备 Amyuni 虚拟显示驱动和 VB-Audio 的 VB-CABLE 虚拟声卡。已有驱动将直接复用。\n\nVB-CABLE 是捐赠软件，欢迎在 www.vb-cable.com 支持作者或购买许可。",
+    "WindowsVersion": "CrossDesk 需要 Windows 10 或更高版本。",
+    "UseX86": "请在 32 位 Windows 上使用 CrossDesk x86 安装包。",
+    "CloseToInstall": "CrossDesk 正在运行。是否关闭并继续安装？",
+    "CloseToUninstall": "CrossDesk 正在运行。是否关闭并继续卸载？",
+    "RetryAutostart": "下次打开 CrossDesk 时会重试迁移开机自启设置。",
+    "RemoveAutostartFailed": "未能移除 CrossDesk 开机自启设置。请在任务计划程序中删除残留的 CrossDesk Autostart 任务。",
+    "KeepData": "默认保留本地数据，供重新安装时使用。",
+    "PurgeData": "同时删除 CrossDesk 本地数据",
+    "PurgeWarning": "删除本机设备 ID、保存的密码、可信设备、当前用户的设置和连接记录，以及应用和服务日志。删除后无法恢复。",
+    "PurgeFailed": "未能清除全部 CrossDesk 数据。请关闭占用这些文件的程序，然后重新运行卸载。",
+    "PrepareDriver": "正在准备 {0} 驱动",
+    "DriverPending": "{0} 驱动已安装，等待 Windows 完成设备初始化（3010）。",
+    "DriverDeferred": "{0} 旧驱动尚未完成卸载，本次已暂缓安装（3017）。",
+    "DriverFailed": "{0} 驱动准备失败（错误码 {1}）。",
+    "DriverRetry": "CrossDesk 将继续安装。可以重新运行安装包重试。",
+    "DriverInstalled": "{0} 驱动已安装。",
+    "DriverMarkerFailed": "无法记录 usbmmidd 的待卸载状态，已保留驱动。",
+    "RemoveDriver": "正在移除 CrossDesk 安装的 usbmmidd 虚拟显示驱动",
+    "RestartToRemove": "移除 usbmmidd 驱动需要重启，已保留安装标记。",
+    "DriverRemovalFailed": "移除 usbmmidd 返回 {0}，已保留安装标记。若设备仍在，请在设备管理器中移除“USB Mobile Monitor Virtual Display”。",
+    "DriverRemovalUnknown": "无法确认 usbmmidd 已移除（查询返回 {0}），已保留安装标记。",
+    "UnlockPending": "CrossDesk 已安装。请在方便时重启 Windows，以完成远程解锁组件的更新。",
+    "UnlockFailed": "CrossDesk 已安装，但远程解锁组件安装失败。请查看安装详情，排除问题后重新运行完整安装包。",
+    "StopService": "正在停止 CrossDesk 服务",
+    "StopFailed": "无法停止 CrossDesk 服务。",
+    "InstallFilesFailed": "无法替换 CrossDesk 文件。请关闭其他正在运行的 CrossDesk 和安装程序，检查磁盘空间后重试。",
+    "RestoreFilesFailed": "未能恢复全部 CrossDesk 文件。请用完整安装包重新安装到原目录。",
+    "RegisterService": "正在注册 CrossDesk 服务",
+    "ServiceRegistered": "CrossDesk 服务已注册。",
+    "ServiceLaunchFailed": "无法启动服务注册程序 crossdesk_service.exe。请检查安装文件和系统拦截记录。",
+    "RegistrationFailed": "CrossDesk 服务注册失败（退出码 {0}）。请查看安装详情或日志文件",
+    "NoServiceFiles": "安装包缺少 CrossDesk 服务文件。",
+    "RemoveService": "正在移除 CrossDesk 服务",
+    "RemoveFailed": "无法移除 CrossDesk 服务。",
+    "UpgradeIncomplete": "服务升级未完成。",
+    "RepairShortcut": "CrossDesk 服务修复",
+    "RepairHint": "请从开始菜单打开“{0}”，并允许管理员授权。也可以双击以下文件。"
+  },
+  "repair": {
+    "RepairStart": "正在修复 CrossDesk 服务。请允许 Windows 的管理员权限请求，当前远控连接会短暂中断。",
+    "RepairVerify": "正在校验服务版本。若已开启开机自启，还会校验无人值守宿主，最多约两分钟。",
+    "RepairDone": "服务修复和版本校验已完成。现在可以重新连接。",
+    "RepairMissing": "安装文件缺失。请将完整安装包覆盖安装到原目录后重试。",
+    "RepairFailed": "服务修复未完成。若取消了管理员授权，请重新运行。若已授权仍失败，请将完整安装包覆盖安装到原目录。",
+    "RepairNotVerified": "校验未通过，请查看上方原因。",
+    "RepairReinstall": "如果版本不匹配或校验超时，请将完整安装包覆盖安装到原目录。"
   }
 }

@@ -70,6 +70,7 @@ crossdesk-cli 123456789 --display 1
 
 在只能通过代理出网的终端上，可使用 `crossdesk-cli 123456789 --proxy http://proxy.example:8080`。也可以通过环境变量 `CROSSDESK_NETWORK_PROXY` 提供 HTTP 或 SOCKS5 地址。需要认证时，分别使用 `CROSSDESK_PROXY_USERNAME` 和 `CROSSDESK_PROXY_PASSWORD`，避免把密码放在地址或命令行中。MCP 会将这些变量传给原生客户端。代理需允许 ID 信令服务和 TURN 中继。
 
+默认请求 `high` 画质（最高 1920 × 1080），`--display` 的索引从 `0` 开始。交互 CLI 默认本地输出目标为 30 FPS，远端供帧会随输出耗时自适应。显式 `--fps` 固定目标和相应预览请求。新版被控端会根据网络和编码负载自动调整视频分辨率和帧率。更多参数见 [主 README](../../README.md#terminal-client-cli) 和 [终端使用指南](docs/terminal-client.md)。
 
 ## 查看、控制与退出
 

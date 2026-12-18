@@ -79,7 +79,9 @@ napi_value ReadCommand(napi_env env, napi_callback_info info, StringQuery query)
     napi_throw_type_error(env, nullptr, "Expected a JSON command string"); return nullptr;
   }
   size_t size = 0;
-  if (napi_get_value_string_utf8(env, argument, nullptr, 0, &size) != napi_ok || size > 1024 * 1024) {
+  // Local layout edits carry the entire profile library, even on a resize.
+  if (napi_get_value_string_utf8(env, argument, nullptr, 0, &size) != napi_ok ||
+      (query != crossdesk::harmony::MobileGameLayout && size > 1024 * 1024)) {
     napi_throw_type_error(env, nullptr, "Invalid command"); return nullptr;
   }
   std::string value(size + 1, '\0');
@@ -93,6 +95,7 @@ napi_value ReadCommand(napi_env env, napi_callback_info info, StringQuery query)
 }
 napi_value Command(napi_env env, napi_callback_info info) { return ReadCommand(env, info, nullptr); }
 napi_value GameLayout(napi_env env, napi_callback_info info) { return ReadCommand(env, info, crossdesk::harmony::MobileGameLayout); }
+napi_value KeyboardMapping(napi_env env, napi_callback_info info) { return ReadCommand(env, info, crossdesk::harmony::MobileKeyboardMapping); }
 napi_value DiagnosticReport(napi_env env, napi_callback_info info) { return ReadCommand(env, info, crossdesk::harmony::MobileDiagnosticReport); }
 napi_value Poll(napi_env env, napi_callback_info) {
   const std::string data = crossdesk::harmony::MobilePoll();
@@ -118,6 +121,7 @@ napi_value Init(napi_env env, napi_value exports) {
     {"mobileTrustInfo", nullptr, TrustInfo, nullptr, nullptr, nullptr, napi_default, nullptr},
     {"mobileDiagnosticReport", nullptr, DiagnosticReport, nullptr, nullptr, nullptr, napi_default, nullptr},
     {"mobileGameLayout", nullptr, GameLayout, nullptr, nullptr, nullptr, napi_default, nullptr},
+    {"mobileKeyboardMapping", nullptr, KeyboardMapping, nullptr, nullptr, nullptr, napi_default, nullptr},
     {"mobileCommand", nullptr, Command, nullptr, nullptr, nullptr, napi_default, nullptr},
     {"mobileCursorPixels", nullptr, CursorPixels, nullptr, nullptr, nullptr, napi_default, nullptr},
     {"mobilePoll", nullptr, Poll, nullptr, nullptr, nullptr, napi_default, nullptr}};

@@ -17,6 +17,7 @@ bool RemoteDisplaySettingsStore::Load(const std::filesystem::path &path) {
   path_ = path;
   resolutions_.clear();
   video_.clear();
+  toolbars_.clear();
   try {
     if (!std::filesystem::exists(path_)) return true;
     if (std::filesystem::file_size(path_) > kMaxStoreBytes) return false;
@@ -36,9 +37,26 @@ bool RemoteDisplaySettingsStore::Load(const std::filesystem::path &path) {
             !std::all_of(value.begin(), value.end(), [](const auto &v) {
               return v.is_number_integer() && v >= 0 && v <= kVideoFrameRates.back();
             })) continue;
+        // Keep the v1 array for older clients, but never restore a retired policy.
+        if (value[2] > 2) continue;
         const VideoSettings settings{value[0].get<int>(), value[1].get<int>(),
-                                     value[2].get<int>()};
+                                     kAutomaticVideoPreference};
         if (ValidVideoSettings(settings)) video_.emplace(device, settings);
+      }
+    }
+    const auto toolbars = json.find("toolbar");
+    if (toolbars != json.end() && toolbars->is_object()) {
+      for (const auto &[device, value] : toolbars->items()) {
+        if (device.empty() || !value.is_object()) continue;
+        auto &saved = toolbars_[device];
+        const auto read = [&toolbar = value](const char *name, bool &setting) {
+          const auto it = toolbar.find(name);
+          if (it != toolbar.end() && it->is_boolean()) setting = it->get<bool>();
+        };
+        read("privacy_screen", saved.privacy_screen);
+        read("audio", saved.audio);
+        read("fullscreen", saved.fullscreen);
+        read("lock_remote", saved.lock_remote);
       }
     }
     return true;
@@ -73,7 +91,7 @@ bool RemoteDisplaySettingsStore::RememberResolution(
       preferences.erase(preferences.begin());
     preferences.push_back(preference);
   }
-  if (!Save(updated, video_)) return false;
+  if (!Save(updated, video_, toolbars_)) return false;
   resolutions_ = std::move(updated);
   return true;
 }
@@ -92,17 +110,38 @@ bool RemoteDisplaySettingsStore::RememberVideoSettings(
   std::lock_guard lock(mutex_);
   const auto it = video_.find(device);
   if (it != video_.end() && it->second.quality == settings.quality &&
-      it->second.frame_rate == settings.frame_rate &&
-      it->second.preference == settings.preference) return true;
+      it->second.frame_rate == settings.frame_rate) return true;
   auto updated = video_;
-  updated[device] = {settings.quality, settings.frame_rate, settings.preference};
-  if (!Save(resolutions_, updated)) return false;
+  updated[device] = {settings.quality, settings.frame_rate, kAutomaticVideoPreference};
+  if (!Save(resolutions_, updated, toolbars_)) return false;
   video_ = std::move(updated);
   return true;
 }
 
+ToolbarPreferences RemoteDisplaySettingsStore::GetToolbarPreferences(
+    const std::string &device) const {
+  std::lock_guard lock(mutex_);
+  const auto it = toolbars_.find(device);
+  return it == toolbars_.end() ? ToolbarPreferences{} : it->second;
+}
+
+bool RemoteDisplaySettingsStore::RememberToolbarSetting(
+    const std::string &device, bool ToolbarPreferences::*setting, bool enabled) {
+  if (device.empty() || !setting) return false;
+  // Privacy confirmations can arrive while the UI changes audio or fullscreen.
+  std::lock_guard lock(mutex_);
+  const auto it = toolbars_.find(device);
+  if (it != toolbars_.end() && it->second.*setting == enabled) return true;
+  auto updated = toolbars_;
+  updated[device].*setting = enabled;
+  if (!Save(resolutions_, video_, updated)) return false;
+  toolbars_ = std::move(updated);
+  return true;
+}
+
 bool RemoteDisplaySettingsStore::Save(const Resolutions &resolutions,
-                                      const VideoPreferences &video) const {
+                                      const VideoPreferences &video,
+                                      const Toolbars &toolbars) const {
   if (path_.empty()) return false;
   try {
     nlohmann::json json{{"version", 1}, {"devices", nlohmann::json::object()}};
@@ -110,6 +149,10 @@ bool RemoteDisplaySettingsStore::Save(const Resolutions &resolutions,
       json["devices"][id] = DisplayResolutionPreferencesJson(saved);
     for (const auto &[id, settings] : video)
       json["video_settings"][id] = {settings.quality, settings.frame_rate, settings.preference};
+    for (const auto &[id, saved] : toolbars)
+      json["toolbar"][id] = {{"privacy_screen", saved.privacy_screen},
+                             {"audio", saved.audio}, {"fullscreen", saved.fullscreen},
+                             {"lock_remote", saved.lock_remote}};
     const auto text = json.dump(2);
     if (text.size() > kMaxStoreBytes) return false;
     private_file::EnsureDirectory(path_.parent_path());

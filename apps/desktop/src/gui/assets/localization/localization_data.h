@@ -15,6 +15,7 @@ struct TranslationRow { const char* key; const char* text[2]; };
 inline constexpr TranslationRow kTranslationRows[] = {
   {"鼠标灵敏度", {"حساسیت اشاره‌گر", "Pointer sensitivity"}},
   {"滚轮灵敏度", {"حساسیت پیمایش", "Scroll sensitivity"}},
+  {"翻转滚轮方向", {"معکوس کردن جهت پیمایش", "Reverse scroll direction"}},
   {"", {" ", " "}},
   {" 台", {"", ""}},
   {" 台已连接", {" متصل", " connected"}},
@@ -37,7 +38,7 @@ inline constexpr TranslationRow kTranslationRows[] = {
   {"Wayland 会话提示", {"اطلاعیه نشست Wayland", "Wayland Session Notice"}},
   {"© 2026 JUNKUN DI。保留所有权利。", {"© 2026 JUNKUN DI. تمامی حقوق محفوظ است.", "© 2026 by JUNKUN DI. All rights reserved."}},
   {"上下拖动，调整缩略图与主画面大小", {"برای تغییر اندازه تصاویر بندانگشتی و پیش‌نمایش اصلی، به بالا یا پایین بکشید", "Drag up or down to resize the thumbnails and main preview"}},
-  {"下载完成后将关闭 CrossDesk 并安装更新，当前连接和文件传输会中断。安装需要系统授权，完成后重新启动。是否继续？", {"BanDesk پس از دانلود به‌روزرسانی بسته می‌شود. اتصال‌ها و انتقال فایل‌ها قطع خواهند شد. نصب نیازمند مجوز سیستم است و سپس BanDesk دوباره راه‌اندازی می‌شود. ادامه می‌دهید؟", "BanDesk will close after downloading the update. Connections and file transfers will be interrupted. Installation requires system authorization, then BanDesk will restart. Continue?"}},
+  {"安装更新时将关闭 CrossDesk，当前连接和文件传输会中断。安装需要系统授权，完成后重新启动。是否继续？", {"BanDesk برای نصب به‌روزرسانی بسته می‌شود. اتصال‌ها و انتقال فایل‌ها قطع می‌شوند. نصب به مجوز سیستم نیاز دارد و سپس BanDesk دوباره اجرا می‌شود. ادامه می‌دهید؟", "BanDesk will close to install the update. Connections and file transfers will be interrupted. Installation requires system authorization, then BanDesk will restart. Continue?"}},
   {"不再提醒", {"دیگر یادآوری نشود", "Do not remind again"}},
   {"不填端口时，默认使用 52888", {"در صورت خالی‌گذاشتن، درگاه پیش‌فرض 52888 است", "Port defaults to 52888 if omitted"}},
   {"丢包  ", {"افت بسته  ", "Loss  "}},
@@ -133,6 +134,14 @@ inline constexpr TranslationRow kTranslationRows[] = {
   {"守护进程（无头控制台中不生效）", {"سرویس پس‌زمینه (در کنسول بدون رابط بی‌اثر است)", "Daemon (inactive in headless console)"}},
   {"安装", {"نصب", "Install"}},
   {"安装 CrossDesk Service", {"نصب BanDesk Service", "Install BanDesk Service"}},
+  {"自动下载更新", {"دانلود خودکار به‌روزرسانی‌ها", "Automatically download updates"}},
+  {"发现新版本时在后台下载并校验安装包。安装时需手动确认并按系统提示授权。", {"به‌روزرسانی‌ها در پس‌زمینه دانلود و بررسی می‌شوند. برای نصب، به‌روزرسانی را تأیید کنید و درخواست سیستم را بپذیرید.", "Download and verify updates in the background. To install, confirm the update and approve the system prompt."}},
+  {"发现新版本时在后台下载并校验安装包。若未开启自动安装，需手动确认安装。", {"به‌روزرسانی‌ها در پس‌زمینه دانلود و بررسی می‌شوند. نصب به تأیید شما نیاز دارد، مگر اینکه نصب در زمان بیکاری فعال باشد.", "Download and verify updates in the background. Installation requires your confirmation unless idle installation is enabled."}},
+  {"更新下载中断，稍后将自动重试。", {"دانلود به‌روزرسانی قطع شد. BanDesk خودکار دوباره تلاش می‌کند.", "Update download interrupted. BanDesk will retry automatically."}},
+  {"正在后台下载更新…", {"در حال دانلود به‌روزرسانی در پس‌زمینه…", "Downloading update in the background…"}},
+  {"更新已下载并通过校验。", {"به‌روزرسانی دانلود و بررسی شد.", "Update downloaded and verified."}},
+  {"空闲时自动安装更新", {"نصب به‌روزرسانی‌ها در زمان بیکاری", "Install updates when idle"}},
+  {"连续 5 分钟没有远控连接或文件传输后自动安装，必要时先下载。安装需系统授权，完成后将重启 CrossDesk。", {"پس از ۵ دقیقه بدون جلسهٔ راه دور یا انتقال فایل نصب می‌شود و در صورت نیاز ابتدا دانلود می‌شود. نصب به تأیید سیستم نیاز دارد و BanDesk را دوباره اجرا می‌کند.", "Install after 5 minutes without remote sessions or file transfers, downloading first if needed. Installation requires system approval and restarts BanDesk."}},
   {"安装更新", {"نصب به‌روزرسانی", "Install update"}},
   {"完成", {"انجام شد", "Done"}},
   {"密码", {"رمز عبور", "Password"}},
@@ -180,9 +189,7 @@ inline constexpr TranslationRow kTranslationRows[] = {
   {"已连接设备 ", {"دستگاه‌های متصل ", "Connected devices "}},
   {"已选 ", {"انتخاب‌شده ", "Selected "}},
   {"帧率", {"نرخ فریم", "Frame rate"}},
-  {"帧率优先", {"روان", "Smooth"}},
   {"常规", {"عمومی", "General"}},
-  {"平衡", {"متعادل", "Balanced"}},
   {"建立连接后，网络和画面信息将在此显示", {"پس از برقراری اتصال، جزئیات شبکه و تصویر در اینجا نمایش داده می‌شود", "Network and video details appear here once connected"}},
   {"建议使用 X11（Xorg）", {"استفاده از X11 (Xorg) توصیه می‌شود", "X11 (Xorg) is recommended"}},
   {"建议升级被控端", {"به‌روزرسانی دستگاه راه دور توصیه می‌شود", "Remote update recommended"}},
@@ -190,6 +197,9 @@ inline constexpr TranslationRow kTranslationRows[] = {
   {"开启隐私屏", {"فعال‌سازی صفحه حریم خصوصی", "Enable privacy screen"}},
   {"开机自启", {"اجرای خودکار", "Auto Start"}},
   {"开源组件", {"مؤلفه‌های متن‌باز", "Open-source components"}},
+  {"使用第三方网络时间", {"استفاده از زمان شبکهٔ شخص ثالث", "Use third-party network time"}},
+  {"正在获取网络时间…", {"در حال دریافت زمان شبکه…", "Getting network time…"}},
+  {"网络授时失败，将自动重试", {"همگام‌سازی زمان ناموفق بود. به‌زودی دوباره تلاش می‌شود", "Time sync failed. Retrying soon"}},
   {"强制中继连接", {"اجبار اتصال از طریق رله", "Force relay connection"}},
   {"当前仍需要安全桌面专用采集/输入", {"همچنان به ضبط/ورودی مخصوص دسکتاپ امن نیاز است", "Secure desktop capture/input is still required"}},
   {"当前网络路径不支持 IP 连接，请检查双方的局域网连接。", {"این مسیر شبکه از اتصال IP پشتیبانی نمی‌کند. اتصال شبکه محلی هر دو دستگاه را بررسی کنید.", "This network path does not support IP connections. Check both devices' LAN connections."}},
@@ -225,6 +235,7 @@ inline constexpr TranslationRow kTranslationRows[] = {
   {"断开所有控制端的连接？", {"اتصال همه کنترل‌کننده‌ها قطع شود؟", "Disconnect all controllers?"}},
   {"断开连接", {"قطع اتصال", "Disconnect"}},
   {"新建分组（可选）", {"گروه جدید (اختیاری)", "New group (optional)"}},
+  {"安装新版本", {"نصب نسخهٔ جدید", "Install new version"}},
   {"新版本", {"نسخه جدید", "New version"}},
   {"新版本包含功能改进和性能优化，建议将被控端升级至最新版本。", {"برای بهره‌مندی از قابلیت‌ها و کارایی بهتر، دستگاه راه دور را به آخرین نسخه به‌روزرسانی کنید.", "Update the remote device to the latest version for improved features and performance."}},
   {"新版本可用", {"نسخه جدید در دسترس است", "New Version Available"}},
@@ -327,10 +338,8 @@ inline constexpr TranslationRow kTranslationRows[] = {
   {"爱发电", {"AFDIAN", "AFDIAN"}},
   {"版本", {"نسخه", "Version"}},
   {"状态", {"وضعیت", "Status"}},
-  {"画质优先", {"کیفیت", "Quality"}},
   {"画面", {"تصویر", "Video"}},
   {"画面传输", {"انتقال تصویر", "Video transmission"}},
-  {"画面偏好", {"ترجیح تصویر", "Video Preference"}},
   {"画面已停留", {"تصویر متوقف شده", "Frame stale"}},
   {"画面接收中...", {"در حال دریافت تصویر…", "Receiving screen..."}},
   {"远端 H.265 硬件编码超时。请在被控端切换为 AV1 后重新连接。", {"زمان رمزگذاری سخت‌افزاری H.265 در دستگاه راه دور به پایان رسید. آن را روی AV1 تغییر دهید و دوباره متصل شوید.", "H.265 hardware encoding timed out on the remote device. Switch it to AV1 and reconnect."}},
@@ -426,6 +435,10 @@ inline constexpr TranslationRow kTranslationRows[] = {
   {"特别赞助", {"حامیان ویژه", "Special sponsors"}},
   {"赞助支持", {"حمایت مالی", "Sponsorship"}},
   {"跟随系统", {"پیروی از سیستم", "Follow system"}},
+  {"主题模式", {"پوسته", "Theme"}},
+  {"跟随系统主题", {"پیروی از سیستم", "Follow system"}},
+  {"亮色", {"روشن", "Light"}},
+  {"暗色", {"تیره", "Dark"}},
   {"跟随设备设置", {"پیروی از تنظیمات دستگاه", "Follow device settings"}},
   {"跨页 ", {"صفحات دیگر ", "Other pages "}},
   {"软件许可", {"مجوز نرم‌افزار", "Software license"}},
@@ -452,6 +465,10 @@ inline constexpr TranslationRow kTranslationRows[] = {
   {"连接密码", {"رمز عبور اتصال", "Connection password"}},
   {"连接延时", {"تأخیر اتصال", "Connection latency"}},
   {"连接建立后可调整，需被控端支持。", {"پس از برقراری اتصال به دستگاه راه دور پشتیبانی‌شده قابل تنظیم است.", "Available when connected to a supported remote device."}},
+  {"保持唤醒", {"بیدار نگه داشتن رایانه", "Keep computer awake"}},
+  {"没有远程连接时，阻止电脑因空闲进入睡眠。屏幕仍可自动关闭。", {"وقتی کسی متصل نیست از خواب رفتن در حالت بیکاری جلوگیری می‌کند. نمایشگر همچنان می‌تواند خاموش شود.", "Prevent idle sleep when no one is connected. The display can still turn off."}},
+  {"仅接通电源时", {"فقط وقتی به برق وصل است", "Only when plugged in"}},
+  {"始终", {"همیشه", "Always"}},
   {"连接断开后锁屏", {"قفل صفحه هنگام قطع اتصال", "Lock screen on disconnect"}},
   {"连接时自动开启隐私屏", {"فعال‌سازی خودکار صفحه حریم خصوصی هنگام اتصال", "Privacy screen on connection"}},
   {"连接模式", {"حالت اتصال", "Connection mode"}},
@@ -468,6 +485,7 @@ inline constexpr TranslationRow kTranslationRows[] = {
   {"通知", {"اعلان", "Notification"}},
   {"通过 IP 连接过的设备会显示在这里。", {"دستگاه‌هایی که از طریق IP به آن‌ها متصل شده‌اید در اینجا نمایش داده می‌شوند.", "Devices you connect to by IP will appear here."}},
   {"通过设备 ID 添加", {"افزودن با شناسه دستگاه", "Add by device ID"}},
+  {"无法加载或保存设备身份。请检查以下目录及其读写权限，然后重新打开 CrossDesk。", {"بارگیری یا ذخیرهٔ هویت دستگاه ممکن نشد. پوشهٔ زیر و مجوزهای خواندن و نوشتن آن را بررسی کنید، سپس BanDesk را دوباره باز کنید.", "Could not load or save the device identity. Check the folder below and its read and write permissions, then reopen BanDesk."}},
   {"配置保存失败，请检查配置目录是否可写后重试。", {"تنظیمات ذخیره نشد. بررسی کنید که پوشه پیکربندی قابل نوشتن باشد و دوباره تلاش کنید.", "Could not save settings. Check that the configuration directory is writable and retry."}},
   {"采集方式", {"روش ضبط", "Capture Method"}},
   {"释放操控", {"رها کردن کنترل", "Release"}},
@@ -477,7 +495,7 @@ inline constexpr TranslationRow kTranslationRows[] = {
   {"重新连接确认：新密码已生效。", {"اتصال مجدد تأیید شد: رمز عبور جدید فعال است.", "Reconnection confirmed: the new password is active."}},
   {"重新连接确认：继续使用原密码。", {"اتصال مجدد تأیید شد: رمز عبور قبلی همچنان فعال است.", "Reconnection confirmed: the original password remains active."}},
   {"锁定", {"قفل", "Lock"}},
-  {"锁定远端", {"قفل کردن سمت راه دور", "Lock Remote"}},
+  {"锁定远端", {"قفل کردن سمت راه دور", "Lock remote device"}},
   {"锁屏控制服务", {"سرویس کنترل صفحه قفل", "Lock-screen control service"}},
   {"队列中", {"در صف", "Queued"}},
   {"隐私保护", {"حفاظت از حریم خصوصی", "Privacy"}},
@@ -622,9 +640,7 @@ inline constexpr TranslationRow kTranslationRows[] = {
   {"显示帧率", {"نرخ فریم نمایش", "Display FPS"}},
   {"解码帧率", {"نرخ فریم رمزگشایی", "Decode FPS"}},
   {"目标帧率", {"نرخ فریم هدف", "Target FPS"}},
-  {"键盘", {"صفحه‌کلید", "Keyboard"}},
-  {"控制 macOS 时互换 Ctrl 与 Command", {"جابه‌جایی Ctrl و Command در macOS", "Swap Ctrl and Command on macOS"}},
-  {"控制 macOS 时，Ctrl 对应 Command，Win 或 Super 对应 Control。", {"هنگام کنترل macOS، Ctrl به Command و Win یا Super به Control ارسال می‌شود.", "When controlling macOS, Ctrl sends Command and Win or Super sends Control."}},
+  {"转发系统快捷键（全局键盘钩子）", {"ارسال میان‌برهای سیستم (قلاب سراسری)", "Forward system shortcuts (global hook)"}},
   {"互换 Ctrl 与 Command", {"جابه‌جایی Ctrl و Command", "Swap Ctrl and Command"}},
   {"读取本地配置时，以下无效的起始码率已回落到默认值。", {"نرخ بیت‌های شروع نامعتبر هنگام بارگذاری config.ini به این مقادیر پیش‌فرض بازنشانی شدند.", "Invalid starting bitrates were reset to these defaults when loading config.ini."}},
   {"被控记录", {"ورودی", "Incoming"}},
@@ -660,9 +676,9 @@ inline constexpr TranslationRow kTranslationRows[] = {
   {"仅 IP 直连模式下不能通过 ID 连接。", {"در حالت «فقط اتصال مستقیم IP» اتصال با ID در دسترس نیست.", "ID connections are unavailable in IP direct only mode."}},
   {"此配置已启用仅 IP 直连；Linux 无头模式不支持 IP 直连，已停止启动，不会回退到 ID。", {"این پروفایل از «فقط اتصال مستقیم IP» استفاده می‌کند. حالت بدون رابط Linux از آن پشتیبانی نمی‌کند و بدون بازگشت به ID خارج می‌شود.", "This profile uses IP direct only. Linux headless mode does not support it and will exit without falling back to ID."}},
   {"尚未确认 ID 已停止。", {"توقف ID تأیید نشده است.", "ID shutdown was not confirmed."}},
-  {"控制 Windows 或 Linux 时互换 Ctrl 与 Command", {"جابه‌جایی Ctrl و Command در Windows و Linux", "Swap Ctrl and Command on Windows and Linux"}},
-  {"控制 Windows 或 Linux 时，Command 对应 Ctrl，Control 对应 Win 或 Super。", {"هنگام کنترل Windows یا Linux، Command به Ctrl و Control به Win یا Super ارسال می‌شود.", "When controlling Windows or Linux, Command sends Ctrl and Control sends Win or Super."}},
   {"仅在控制端播放音频", {"پخش صدا فقط در کنترل‌کننده", "Sound on controller only"}},
+  {"采集所有音频输出设备", {"ضبط همهٔ خروجی‌های صدا", "Capture all audio outputs"}},
+  {"关闭时只采集系统默认播放设备的声音。开启后也会采集其他输出，可能包括混音软件转发的麦克风声音。", {"وقتی خاموش است فقط دستگاه پخش پیش‌فرض به اشتراک گذاشته می‌شود. برای شامل کردن خروجی‌های دیگر روشنش کنید؛ ممکن است آن خروجی‌ها صدای میکروفون را از میکسر منتقل کنند.", "When off, only the default playback device is shared. Turn this on to include other outputs, which may carry microphone audio from a mixer."}},
   {"本机音频输出静音失败。请检查输出设备和系统音频录制权限。", {"بی‌صدا کردن صدای محلی ممکن نشد. دستگاه خروجی و مجوز ضبط صدای سیستم را بررسی کنید.", "Could not mute local audio. Check the output device and system audio recording permission."}},
   {"隐私屏模式", {"حالت صفحه حریم خصوصی", "Privacy screen mode"}},
   {"隐私提示画面", {"اعلان حریم خصوصی", "Privacy notice"}},
@@ -682,22 +698,18 @@ inline constexpr TranslationRow kTranslationRows[] = {
   {"恢复控制", {"ازسرگیری کنترل", "Resume control"}},
   {"游戏模式", {"حالت بازی", "Game mode"}},
   {"退出游戏模式", {"خروج از حالت بازی", "Exit game mode"}},
-  {"按 Esc 退出游戏模式", {"برای خروج از حالت بازی Esc را فشار دهید", "Press Esc to exit game mode"}},
+  {"按 {0} 退出游戏模式", {"برای خروج از حالت بازی {0} را فشار دهید", "Press {0} to exit game mode"}},
   {"无法捕获游戏鼠标", {"ماوس برای این نشست بازی گرفته نشد", "Could not capture the mouse for this game session"}},
   {"Slint 渲染器", {"رندرکننده Slint", "Slint renderer"}},
   {"重启后生效。环境变量 SLINT_BACKEND 优先。", {"برای اعمال، BanDesk را دوباره راه‌اندازی کنید. اگر متغیر محیطی SLINT_BACKEND هنگام اجرا تنظیم شده باشد، اولویت با آن است.", "Restart BanDesk to apply. The SLINT_BACKEND environment variable takes priority if set at launch."}},
   {"远端尚未信任本机。请在「管理可信设备」中复制本机配对信息，在远端添加后重试。", {"دستگاه راه دور هنوز به این دستگاه اعتماد ندارد. در «مدیریت دستگاه‌های مورد اعتماد» اطلاعات جفت‌سازی این دستگاه را کپی کنید، آن را در دستگاه راه دور اضافه کنید و دوباره متصل شوید.", "The remote device does not trust this device yet. In Manage trusted devices, copy this device’s pairing info, add it on the remote device, then reconnect."}},
-  {"剪贴板文本未同步", {"متن کلیپ‌بورد همگام‌سازی نشد", "Clipboard text was not synced"}},
-  {"发送失败，请重新复制。", {"ارسال ناموفق بود. متن را دوباره کپی کنید.", "Send failed. Copy the text again."}},
-  {"文本超过 4 MiB 的同步上限。", {"متن از حد مجاز همگام‌سازی 4 MiB بیشتر است.", "Text exceeds the 4 MiB sync limit."}},
-  {"对端单次最多接收 128 KiB 文本。", {"دستگاه راه دور در هر بار کپی حداکثر 128 KiB متن می‌پذیرد.", "The remote device accepts up to 128 KiB of text per copy."}},
-  {"{0} 字节", {"{0} بایت", "{0} bytes"}},
   {"Could not update the existing login entry", {"Windows نتوانست وظیفه مورد استفاده برای راه‌اندازی بی‌صدا را به‌روزرسانی کند. ممکن است هنگام ورود، پنجره BanDesk باز شود.", "Windows could not update the task used for silent startup. The BanDesk window may open when you sign in."}},
   {"Startup settings will be retried on the next launch", {"BanDesk دفعه بعد که اجرا شود، دوباره تلاش می‌کند تنظیمات راه‌اندازی شما را به‌روزرسانی کند.", "BanDesk will try to update your startup settings again the next time it starts."}},
   {"屏幕共享已结束。请重新连接，并在被控端确认共享。", {"اشتراک‌گذاری صفحه پایان یافت. دوباره متصل شوید و اشتراک‌گذاری را در دستگاه راه دور تأیید کنید.", "Screen sharing ended. Reconnect and confirm sharing on the remote device."}},
   {"远端 Windows 已锁屏", {"نشست Windows راه دور قفل است", "Remote Windows session is locked"}},
   {"Windows 账号密码", {"رمز عبور حساب Windows", "Windows account password"}},
   {"在 Windows 登录界面使用 PIN", {"استفاده از PIN در صفحه ورود Windows", "Use PIN on the Windows sign-in screen"}},
+  {"此账号未设置密码", {"این حساب گذرواژه ندارد", "This account has no password"}},
   {"下次直接登录", {"دفعه بعد خودکار وارد شو", "Sign in automatically next time"}},
   {"解锁", {"بازکردن قفل", "Unlock"}},
   {"无法提交 Windows 密码。", {"ارسال رمز عبور Windows ممکن نشد.", "Could not submit the Windows password."}},
@@ -755,7 +767,7 @@ inline constexpr TranslationRow kTranslationRows[] = {
   {"锁屏并断开", {"قفل و قطع اتصال", "Lock and disconnect"}},
   {"其他控制端正在使用此设备", {"کنترل‌کننده‌های دیگر از این دستگاه استفاده می‌کنند", "Other controllers are using this device"}},
   {"正在请求锁屏…", {"در حال درخواست قفل صفحه…", "Requesting screen lock…"}},
-  {"未能确认锁屏，连接已保留。", {"قفل صفحه تأیید نشد. همچنان متصل هستید.", "Screen lock unconfirmed. You are still connected."}},
+  {"锁屏未成功，请手动锁屏后再断开连接。", {"قفل صفحه ناموفق بود. پیش از قطع اتصال، دستگاه راه دور را دستی قفل کنید.", "Screen lock failed. Lock the remote device manually before disconnecting."}},
   {"无法确认 CrossDesk 服务已停止，远程访问可能仍然可用。", {"BanDesk نتوانست توقف سرویس Windows خود را تأیید کند. ممکن است دسترسی از راه دور همچنان برقرار باشد.", "BanDesk could not confirm that its Windows service stopped. Remote access may still be available."}},
   {"连接信令服务器超时，请检查网络后重试。", {"زمان اتصال به سرور سیگنالینگ به پایان رسید. شبکه خود را بررسی کنید و دوباره تلاش کنید.", "Signaling server connection timed out. Check your network and try again."}},
   {"等待连接应答超时，请重试。", {"زمان انتظار برای پاسخ اتصال به پایان رسید. دوباره تلاش کنید.", "Timed out waiting for a connection response. Try again."}},
@@ -808,12 +820,33 @@ inline constexpr TranslationRow kTranslationRows[] = {
   {"正在等待对方确认连接…", {"در انتظار تأیید میزبان…", "Waiting for the host to accept…"}},
   {"对方拒绝了连接请求。", {"میزبان درخواست اتصال را رد کرد.", "The host declined the connection request."}},
   {"对方未在规定时间内确认连接请求。", {"میزبان به‌موقع به درخواست اتصال پاسخ نداد.", "The host did not answer the connection request in time."}},
-  {"口令", {"عبارت عبور", "Passphrase"}},
-  {"请输入口令以继续。", {"برای ادامه، عبارت عبور خود را وارد کنید.", "Enter your passphrase to continue."}},
-  {"口令不正确，请重试。", {"عبارت عبور درست نیست. دوباره امتحان کنید.", "Wrong passphrase. Try again."}},
   {"向对方请求允许连接（无需密码）", {"درخواست اجازه از میزبان (بدون رمز)", "Ask the host to let me in (no password)"}},
   {"正在向对方请求允许连接…", {"در حال ارسال درخواست به میزبان…", "Asking the host…"}},
   {"对方未开启无密码连接请求，请输入密码。", {"میزبان درخواست بدون رمز را نمی‌پذیرد. رمز عبور را وارد کنید.", "The host does not accept requests without a password. Enter the password."}},
+  {"信令服务器", {"سرور سیگنالینگ", "Signaling server"}},
+  {"公共服务器", {"سرور عمومی", "Public server"}},
+  {"管理", {"مدیریت", "Manage"}},
+  {"移除", {"حذف", "Remove"}},
+  {"名称（可选）", {"نام (اختیاری)", "Name (optional)"}},
+  {"仅移除列表项，保留设备身份和历史记录。", {"فقط از فهرست حذف شود؟ شناسهٔ دستگاه و سابقه نگه داشته می‌شوند.", "Remove from the list only? Device ID and history will be kept."}},
+  {"正在切换服务器…", {"در حال تعویض سرور…", "Switching servers…"}},
+  {"请确认此服务器是否签发了旧 ID。仅在确认后使用旧 ID 登录。", {"فقط اگر شناسهٔ قبلی را همین سرور صادر کرده است از آن استفاده کنید.", "Only use the previous ID if this server issued it."}},
+  {"使用旧 ID 登录", {"استفاده از شناسهٔ قبلی", "Use previous ID"}},
+  {"连接失败", {"اتصال ناموفق بود", "Connection failed"}},
+  {"服务器证书无效或已过期", {"گواهی سرور نامعتبر یا منقضی است", "Invalid or expired server certificate"}},
+  {"请先在原服务器完成密码修改。", {"ابتدا تغییر گذرواژه را روی سرور اصلی کامل کنید.", "Finish the password change on the original server first."}},
+  {"键盘", {"صفحه‌کلید", "Keyboard"}},
+  {"按键映射", {"نگاشت کلیدها", "Key mapping"}},
+  {"本地按键", {"کلید محلی", "Local key"}},
+  {"远端按键", {"کلید راه دور", "Remote key"}},
+  {"原始按键", {"کلیدهای اصلی", "Original keys"}},
+  {"恢复默认", {"بازنشانی", "Reset"}},
+  {"部分快捷键可能只在本机生效，远端不会响应。", {"برخی میان‌برها ممکن است فقط روی این دستگاه کار کنند.", "Some shortcuts may work only on this device."}},
+  {"仅此设备", {"فقط این دستگاه", "This device only"}},
+  {"映射方案", {"چیدمان کلیدها", "Key layout"}},
+  {"快捷键习惯", {"میان‌برهای آشنا", "Familiar shortcuts"}},
+  {"物理位置", {"موقعیت‌های فیزیکی", "Physical positions"}},
+  {"自定义", {"سفارشی", "Custom"}},
 };
 
 struct NamedTranslation { const char* name; const char* literal; };
@@ -967,14 +1000,13 @@ inline constexpr NamedTranslation kNamedTranslations[] = {
   {"video_settings_unavailable", "连接建立后可调整，需被控端支持。"},
   {"video_quality", "画面质量"},
   {"video_frame_rate", "画面采集帧率"},
-  {"video_adaptation_policy", "画面偏好"},
-  {"video_priority_frame_rate", "帧率优先"},
-  {"video_priority_quality", "画质优先"},
-  {"video_priority_balanced", "平衡"},
   {"video_quality_high", "高"},
   {"video_quality_medium", "中"},
   {"video_quality_low", "低"},
   {"video_encode_format", "视频编码格式"},
+  {"roughtime", "使用第三方网络时间"},
+  {"roughtime_pending", "正在获取网络时间…"},
+  {"roughtime_retry", "网络授时失败，将自动重试"},
   {"force_relay", "强制中继连接"},
   {"self_hosted_server_config", "自托管配置"},
   {"self_hosted_server_settings", "自托管设置"},
@@ -1012,6 +1044,7 @@ inline constexpr NamedTranslation kNamedTranslations[] = {
   {"sponsorship_title", "赞助支持"},
   {"sponsor_via_afdian", "爱发电"},
   {"notification", "通知"},
+  {"install_new_version", "安装新版本"},
   {"new_version", "新版本"},
   {"new_version_available", "新版本可用"},
   {"check_for_updates", "检查更新"},
@@ -1025,10 +1058,18 @@ inline constexpr NamedTranslation kNamedTranslations[] = {
   {"release_date", "发布日期: "},
   {"access_website", "访问官网: "},
   {"update", "更新"},
+  {"auto_download_updates", "自动下载更新"},
+  {"auto_download_updates_hint", "发现新版本时在后台下载并校验安装包。安装时需手动确认并按系统提示授权。"},
+  {"windows_auto_download_updates_hint", "发现新版本时在后台下载并校验安装包。若未开启自动安装，需手动确认安装。"},
+  {"update_download_retry", "更新下载中断，稍后将自动重试。"},
+  {"update_downloading", "正在后台下载更新…"},
+  {"update_downloaded", "更新已下载并通过校验。"},
+  {"auto_install_updates", "空闲时自动安装更新"},
+  {"auto_install_updates_hint", "连续 5 分钟没有远控连接或文件传输后自动安装，必要时先下载。安装需系统授权，完成后将重启 CrossDesk。"},
   {"install_update", "安装更新"},
   {"retry_update", "重试更新"},
   {"manual_download", "手动下载"},
-  {"install_update_confirm", "下载完成后将关闭 CrossDesk 并安装更新，当前连接和文件传输会中断。安装需要系统授权，完成后重新启动。是否继续？"},
+  {"install_update_confirm", "安装更新时将关闭 CrossDesk，当前连接和文件传输会中断。安装需要系统授权，完成后重新启动。是否继续？"},
   {"update_preparing", "正在准备更新…"},
   {"update_install_failed", "更新未完成，可重试或手动安装。"},
   {"update_install_failed_manual", "更新未完成，请手动下载安装。"},
@@ -1040,6 +1081,8 @@ inline constexpr NamedTranslation kNamedTranslations[] = {
   {"enable_autostart", "开机自启"},
   {"enable_daemon", "启用守护进程"},
   {"privacy_on_connect", "被连接时开启隐私屏"},
+  {"keep_awake", "保持唤醒"},
+  {"keep_awake_hint", "没有远程连接时，阻止电脑因空闲进入睡眠。屏幕仍可自动关闭。"},
   {"lock_on_disconnect", "连接断开后锁屏"},
   {"takes_effect_after_restart", "重启后生效"},
   {"select_file", "选择文件发送"},
@@ -1129,9 +1172,6 @@ inline constexpr NamedTranslation kNamedTranslations[] = {
   {"host_reconnect_timeout", "重连请求超时。请检查 CrossDesk 服务是否正在运行。"},
   {"signal_checking", "正在检查连接状态…"},
   {"host_other_session", "请切换到管理此连接的 Windows 会话后重试。"},
-  {"keyboard_settings", "键盘"},
-  {"swap_macos_ctrl_cmd", "控制 macOS 时互换 Ctrl 与 Command"},
-  {"swap_macos_ctrl_cmd_hint", "控制 macOS 时，Ctrl 对应 Command，Win 或 Super 对应 Control。"},
   {"stream_swap_ctrl_cmd", "互换 Ctrl 与 Command"},
   {"microphone_windows_enable", "共享麦克风。首次使用时，被控端会准备 VB-CABLE。"},
   {"receive_microphone", "接收远端麦克风"},
@@ -1159,9 +1199,9 @@ inline constexpr NamedTranslation kNamedTranslations[] = {
   {"ip_only_id_disabled", "仅 IP 直连模式下不能通过 ID 连接。"},
   {"console_ip_only_unsupported", "此配置已启用仅 IP 直连；Linux 无头模式不支持 IP 直连，已停止启动，不会回退到 ID。"},
   {"ip_only_apply_failed", "尚未确认 ID 已停止。"},
-  {"swap_remote_ctrl_cmd", "控制 Windows 或 Linux 时互换 Ctrl 与 Command"},
-  {"swap_remote_ctrl_cmd_hint", "控制 Windows 或 Linux 时，Command 对应 Ctrl，Control 对应 Win 或 Super。"},
   {"mute_local_audio", "仅在控制端播放音频"},
+  {"capture_all_audio_outputs", "采集所有音频输出设备"},
+  {"capture_all_audio_outputs_hint", "关闭时只采集系统默认播放设备的声音。开启后也会采集其他输出，可能包括混音软件转发的麦克风声音。"},
   {"mute_local_audio_failed", "本机音频输出静音失败。请检查输出设备和系统音频录制权限。"},
   {"use_remote_cursor", "使用远程光标"},
   {"clipboard_sync", "剪贴板同步"},
@@ -1202,8 +1242,23 @@ inline constexpr NamedTranslation kNamedTranslations[] = {
   {"stream_lock_and_disconnect", "锁屏并断开"},
   {"stream_other_controllers", "其他控制端正在使用此设备"},
   {"stream_requesting_lock", "正在请求锁屏…"},
-  {"stream_lock_unconfirmed", "未能确认锁屏，连接已保留。"},
+  {"stream_lock_unconfirmed", "锁屏未成功，请手动锁屏后再断开连接。"},
   {"tray_service_stop_error", "无法确认 CrossDesk 服务已停止，远程访问可能仍然可用。"},
+  {"signal_server_label", "信令服务器"},
+  {"server_public", "公共服务器"},
+  {"server_manage", "管理"},
+  {"server_add", "添加"},
+  {"server_remove", "移除"},
+  {"server_name", "名称（可选）"},
+  {"server_keep", "仅移除列表项，保留设备身份和历史记录。"},
+  {"server_busy", "有远程会话或密码修改正在进行，暂时不能更改连接设置。"},
+  {"server_connecting", "正在切换服务器…"},
+  {"server_legacy", "请确认此服务器是否签发了旧 ID。仅在确认后使用旧 ID 登录。"},
+  {"server_reuse", "使用旧 ID 登录"},
+  {"server_switch_failed", "连接失败"},
+  {"server_tls", "服务器证书无效或已过期"},
+  {"server_recovery", "请先在原服务器完成密码修改。"},
+  {"invert_wheel", "翻转滚轮方向"},
 };
 inline constexpr const char* kSlintLiterals[] = {
   "此端口已被占用，",
@@ -1498,6 +1553,8 @@ inline constexpr const char* kSlintLiterals[] = {
   "控制端",
   "被控端",
   "采集方式",
+  "翻转滚轮方向",
+  "此账号未设置密码",
 };
 }  // namespace detail
 
@@ -1651,14 +1708,13 @@ inline constexpr const char* kSlintLiterals[] = {
   X(video_settings_unavailable) \
   X(video_quality) \
   X(video_frame_rate) \
-  X(video_adaptation_policy) \
-  X(video_priority_frame_rate) \
-  X(video_priority_quality) \
-  X(video_priority_balanced) \
   X(video_quality_high) \
   X(video_quality_medium) \
   X(video_quality_low) \
   X(video_encode_format) \
+  X(roughtime) \
+  X(roughtime_pending) \
+  X(roughtime_retry) \
   X(force_relay) \
   X(self_hosted_server_config) \
   X(self_hosted_server_settings) \
@@ -1696,6 +1752,7 @@ inline constexpr const char* kSlintLiterals[] = {
   X(sponsorship_title) \
   X(sponsor_via_afdian) \
   X(notification) \
+  X(install_new_version) \
   X(new_version) \
   X(new_version_available) \
   X(check_for_updates) \
@@ -1709,6 +1766,14 @@ inline constexpr const char* kSlintLiterals[] = {
   X(release_date) \
   X(access_website) \
   X(update) \
+  X(auto_download_updates) \
+  X(auto_download_updates_hint) \
+  X(windows_auto_download_updates_hint) \
+  X(update_download_retry) \
+  X(update_downloading) \
+  X(update_downloaded) \
+  X(auto_install_updates) \
+  X(auto_install_updates_hint) \
   X(install_update) \
   X(retry_update) \
   X(manual_download) \
@@ -1724,6 +1789,8 @@ inline constexpr const char* kSlintLiterals[] = {
   X(enable_autostart) \
   X(enable_daemon) \
   X(privacy_on_connect) \
+  X(keep_awake) \
+  X(keep_awake_hint) \
   X(lock_on_disconnect) \
   X(takes_effect_after_restart) \
   X(select_file) \
@@ -1813,9 +1880,6 @@ inline constexpr const char* kSlintLiterals[] = {
   X(host_reconnect_timeout) \
   X(signal_checking) \
   X(host_other_session) \
-  X(keyboard_settings) \
-  X(swap_macos_ctrl_cmd) \
-  X(swap_macos_ctrl_cmd_hint) \
   X(stream_swap_ctrl_cmd) \
   X(microphone_windows_enable) \
   X(receive_microphone) \
@@ -1843,9 +1907,9 @@ inline constexpr const char* kSlintLiterals[] = {
   X(ip_only_id_disabled) \
   X(console_ip_only_unsupported) \
   X(ip_only_apply_failed) \
-  X(swap_remote_ctrl_cmd) \
-  X(swap_remote_ctrl_cmd_hint) \
   X(mute_local_audio) \
+  X(capture_all_audio_outputs) \
+  X(capture_all_audio_outputs_hint) \
   X(mute_local_audio_failed) \
   X(use_remote_cursor) \
   X(clipboard_sync) \
@@ -1887,7 +1951,22 @@ inline constexpr const char* kSlintLiterals[] = {
   X(stream_other_controllers) \
   X(stream_requesting_lock) \
   X(stream_lock_unconfirmed) \
-  X(tray_service_stop_error)
+  X(tray_service_stop_error) \
+  X(signal_server_label) \
+  X(server_public) \
+  X(server_manage) \
+  X(server_add) \
+  X(server_remove) \
+  X(server_name) \
+  X(server_keep) \
+  X(server_busy) \
+  X(server_connecting) \
+  X(server_legacy) \
+  X(server_reuse) \
+  X(server_switch_failed) \
+  X(server_tls) \
+  X(server_recovery) \
+  X(invert_wheel)
 
 }  // namespace localization
 }  // namespace crossdesk

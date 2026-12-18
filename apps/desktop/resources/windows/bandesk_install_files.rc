@@ -1,0 +1,5 @@
+// Both update helpers inherit their caller's privileges.
+1 24 "bandesk_updater.manifest"
+#define CROSSDESK_FILE_DESCRIPTION "BanDesk Installer File Helper"
+#define CROSSDESK_ORIGINAL_FILENAME "bandesk_install_files.exe"
+#include "version_info.rcinc"

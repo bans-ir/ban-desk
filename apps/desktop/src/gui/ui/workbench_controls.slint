@@ -2,20 +2,21 @@ import { FlatSurface, UiSurface } from "ui_surface.slint";
 import { UiRadius } from "ui_radius.slint";
 import { ControlStyle, ButtonStyle } from "common.slint";
 import { UiDirection } from "ui_direction.slint";
+import { UiTheme } from "ui_theme.slint";
 // Colors and spacing for the connection workbench; shapes are shared app-wide.
 export global WorkbenchStyle {
-    out property <color> canvas: #edf6ff;
-    out property <color> surface: #ffffff;
-    out property <color> field-surface: #f2f9ff;
+    out property <color> canvas: UiTheme.pick(#edf6ff, #18191b);
+    out property <color> surface: UiTheme.surface;
+    out property <color> field-surface: UiTheme.pick(#f2f9ff, #1e1f22);
     out property <color> hover-surface: ControlStyle.hover;
     out property <color> pressed-surface: ControlStyle.pressed;
-    out property <color> separator: #e4f3ff;
-    out property <color> text: #14161d;
-    out property <color> muted: #6b7385;
+    out property <color> separator: UiSurface.separator;
+    out property <color> text: UiTheme.primary-text(#14161d);
+    out property <color> muted: UiTheme.pick(#6b7385, #9da1aa);
     // Normal-size text needs 4.5:1 contrast even on the darker canvas.
-    out property <color> muted-text: #5a6173;
-    out property <color> accent: #0a6fbf;
-    out property <color> success: #18835a;
+    out property <color> muted-text: UiTheme.secondary-text(#5a6173);
+    out property <color> accent: UiTheme.pick(#0a6fbf, #82adff);
+    out property <color> success: UiTheme.pick(#18835a, #68d69e);
 }
 
 // Instantiate while the anchor is hovered or keyboard-focused.
@@ -54,7 +55,7 @@ export component WorkbenchButton inherits FlatSurface {
     in property <length> vertical-hit-padding: 0px;
     out property <length> content-width: label.preferred-width + icon-width + icon-gap
         + (root.text == "" ? 0px : 2 * root.label-padding);
-    private property <length> icon-size: root.soft ? 12px : 14px;
+    in property <length> icon-size: root.soft ? 12px : 14px;
     private property <length> icon-width: root.icon-image.width > 0 ? root.icon-size
         : root.icon == "" ? 0px : glyph.preferred-width;
     in property <length> icon-gap: root.icon-width > 0px && root.text != "" ? 8px : 0px;
@@ -86,9 +87,11 @@ export component WorkbenchButton inherits FlatSurface {
     private property <bool> show-focus: button-focus.has-focus && root.keyboard-focus;
     private property <string> hover-label: root.tooltip != "" ? root.tooltip
         : label.preferred-width > label.width ? root.text : "";
-    private property <bool> tooltip-active: root.enabled && root.hover-label != ""
-        && !root.tooltip-suppressed && !touch.pressed
-        && (touch.has-hover || root.show-focus);
+    // Check hover-label last. Measuring a clipped label also measures the icon
+    // and can cache a fallback glyph before the window registers Font Awesome.
+    private property <bool> tooltip-active: root.enabled && !root.tooltip-suppressed
+        && !touch.pressed && (touch.has-hover || root.show-focus)
+        && root.hover-label != "";
     callback clicked;
     width: 112px;
     height: 36px;
@@ -105,10 +108,11 @@ export component WorkbenchButton inherits FlatSurface {
         ? (touch.pressed ? #0f5a3d : touch.has-hover ? #146f4b : WorkbenchStyle.success)
         : root.soft
         ? (root.primary
-            ? (touch.pressed ? #085a9c : touch.has-hover || root.show-focus ? WorkbenchStyle.accent : #e4f3ff)
+            ? (touch.pressed ? ButtonStyle.selected-pressed
+                : touch.has-hover || root.show-focus ? ButtonStyle.selected : UiTheme.pick(#e4f3ff, #243655))
             : (touch.pressed ? root.pressed-background : touch.has-hover ? root.hover-background : root.normal-background))
         : root.primary
-        ? (touch.pressed ? #085a9c : touch.has-hover ? #0b7dd6 : WorkbenchStyle.accent)
+        ? (touch.pressed ? ButtonStyle.selected-pressed : touch.has-hover ? ButtonStyle.selected-hover : ButtonStyle.selected)
         : (touch.pressed ? root.pressed-background : touch.has-hover ? root.hover-background : root.quiet ? transparent : root.normal-background);
     opacity: root.enabled ? 1 : 0.45;
     animate background, outline-color { duration: 120ms; }
@@ -194,10 +198,10 @@ export component WorkbenchNotice inherits FlatSurface {
     in property <string> icon;
     in property <bool> error: false;
     in property <length> width-limit: 360px;
-    private property <color> foreground: root.error ? #b42318 : #146c49;
+    private property <color> foreground: root.error ? UiTheme.danger-text : UiTheme.success-text(#146c49);
     width: min(root.width-limit, max(280px, message.preferred-width + 64px));
     height: 64px;
-    background: root.error ? #fff1f0 : #e9f6ef;
+    background: root.error ? UiTheme.pick(#fff1f0, #43262b) : UiTheme.pick(#e9f6ef, #233e33);
     outline-color: root.error ? UiSurface.error : UiSurface.edge;
     border-radius: UiRadius.surface;
     accessible-role: AccessibleRole.text;

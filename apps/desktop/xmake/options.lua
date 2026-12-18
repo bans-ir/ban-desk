@@ -3,7 +3,7 @@ function setup_options_and_dependencies(enable_dependencies)
         -- BanDesk release signing key; the private half is on the update server.
         set_default("a42f551dc58c28a3fa85fe28b665a4a3f7592cb5fa6677f879ba030b00ce8ed8")
         set_showmenu(true)
-        set_description("Ed25519 public key (64 lowercase hex characters); empty disables automatic installation")
+        set_description("Ed25519 public key (64 lowercase hex characters); empty disables in-app updates")
     option_end()
 
     option("CROSSDESK_VERSION")
@@ -75,8 +75,5 @@ function setup_options_and_dependencies(enable_dependencies)
     end
     add_requires("openssl3 3.3.2", {system = false})
     if not is_plat("macosx") then add_requires("libcurl 8.21.0") end
-    -- cpp-httplib dropped 32-bit targets in 0.23.
-    local httplib_version = is_plat("windows") and is_arch("x86") and "v0.22.0" or "v0.26.0"
-    add_requires("cpp-httplib " .. httplib_version, {configs = {ssl = true}})
     add_requires("tinyfiledialogs 3.15.1")
 end

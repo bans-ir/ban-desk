@@ -53,7 +53,8 @@ Debian packages `bandesk-linux-amd64-1.0.0.deb` and
 
 The packages install to `/usr/lib/bandesk` with a `/usr/bin/bandesk`
 launcher. `--USE_CUDA=true` enables NVIDIA hardware encoding and needs a
-CUDA 12 toolkit; `--USE_WAYLAND=true` adds Wayland screen capture through
+CUDA 12 toolkit (direct NVENC 13.0 encoding needs NVIDIA driver 570 or newer
+at runtime); `--USE_WAYLAND=true` adds Wayland screen capture through
 PipeWire.
 
 ## Windows (x64)
@@ -81,10 +82,10 @@ xmake places next to `BanDesk.exe`.
 
 ## macOS (Apple Silicon or Intel)
 
-Needs macOS 14 or newer and Xcode.
+Needs macOS 13 or newer and Xcode.
 
 ```sh
-xmake f --target_minver=14.0 --CROSSDESK_VERSION=1.0.0 --USE_CUDA=false -y
+xmake f --target_minver=13.0 --CROSSDESK_VERSION=1.0.0 --USE_CUDA=false -y
 xmake b -vy bandesk
 ```
 
@@ -105,7 +106,7 @@ System Settings.
 ```
 --CROSSDESK_VERSION=x.y.z        App version shown in About and used by the updater
 --CROSSDESK_PORTABLE=true/false  Portable variant (Windows), off by default
---USE_CUDA=true/false            NVIDIA hardware video encoding
+--USE_CUDA=true/false            NVIDIA hardware video encoding (NVENC 13.0 needs driver 570 or newer)
 --USE_WAYLAND=true/false         Wayland screen capture (Linux)
 --CROSSDESK_UPDATE_PUBLIC_KEY=   Ed25519 key (64 hex characters) that update packages must be signed with
 ```
@@ -113,6 +114,18 @@ System Settings.
 The default update key is BanDesk's own, so your build can install official
 BanDesk updates. With a different key, it only installs updates signed with
 that key.
+
+## Workflow action lockfile
+
+`.github/workflows/actions.lock` records the commit of every action the
+build workflow uses, and every action it uses must have an entry there. After
+adding or changing a `uses:` line, regenerate it from the repository root with
+the GitHub CLI extension and commit it with the change:
+
+```sh
+gh extension install github/gh-actions-lock   # once
+gh actions-lock
+```
 
 ## Help
 

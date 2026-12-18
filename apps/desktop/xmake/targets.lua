@@ -226,7 +226,8 @@ function setup_targets()
         set_default(false)
         add_files("apps/desktop/tests/connection_auth_state_test.cpp",
                   "deps/submodules/minirtc/src/rtc/signaling_api.cpp")
-        add_includedirs("apps/desktop/src", "deps/submodules/minirtc/src/api")
+        add_includedirs("apps/desktop/src", "deps/submodules/minirtc/src/api",
+                        "deps/submodules/minirtc/src/signaling")
         add_packages("nlohmann_json")
 
     target("support_key_test")

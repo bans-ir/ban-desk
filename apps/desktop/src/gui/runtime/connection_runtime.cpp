@@ -882,6 +882,13 @@ int GuiRuntime::ConnectTo(const std::string& remote_id, const char* password,
                           RemoteSession::StartMode mode) {
   const bool background = mode.background;
   if (!IdConnectionsAllowed()) return -1;
+  // Support staff: ask for the support key's passphrase first, then continue.
+  if (support_key_locked_ && !support_key_skip_once_ && !background &&
+      (!password || !*password)) {
+    support_unlock_pending_ = PendingSupportConnect{remote_id, remember_password,
+                                                    bypass_presence_check, mode};
+    return 0;
+  }
   const auto stale = FindRemoteSession(remote_id);
   if (background) {
     // A wall request can create the shared peer while a foreground request
@@ -1069,6 +1076,9 @@ int GuiRuntime::ConnectTo(const std::string& remote_id, const char* password,
       props->remote_password_[sizeof(props->remote_password_) - 1] = '\0';
     }
 
+    // Support staff holding the support key join without a password.
+    if (support_signer_ && !props->lan_session_ && !props->remote_password_[0])
+      props->approval_request_ = true;
     // Ask locally before Join; an empty-password round trip is no longer needed.
     const bool approval = props->approval_request_.load();
     if (!props->connection_auth_.Begin(props->remote_password_, approval)) {
@@ -1080,7 +1090,7 @@ int GuiRuntime::ConnectTo(const std::string& remote_id, const char* password,
     props->used_temporary_password_ = !code.empty();
     if (props->used_temporary_password_ || approval) props->remember_password_ = false;
     std::string remote_id_with_pwd = remote_id + "@" +
-        (approval ? std::string("approval:")
+        (approval ? std::string(support_signer_ ? "support:" : "approval:")
          : code.empty() ? std::string(props->remote_password_) : "invite:" + code);
     if (props->peer_) {
       static std::atomic<uint64_t> next_attempt{1};

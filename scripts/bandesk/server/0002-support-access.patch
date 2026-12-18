@@ -1,0 +1,154 @@
+From 46fd6c8d19598ea24d192f6bca3f8af232893cc3 Mon Sep 17 00:00:00 2001
+From: ali <ali@localserver>
+Date: Fri, 18 Dec 2026 08:35:22 +0000
+Subject: [PATCH] Add a support access switch for support-key requests
+
+Controllers holding the BanDesk support key join with "support:". The
+server forwards these like approval requests and marks them with
+"support": true, so hosts accept a support key proof only for them.
+
+support-access.json in the data folder turns this off for everyone
+({"enabled": false}) or for listed device IDs ("blocked_ids"). No file
+means enabled; an unreadable file turns it off. Changes apply without a
+restart. Every support request is written to support-connections.log.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/signal_negotiation.cpp | 93 ++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 90 insertions(+), 3 deletions(-)
+
+diff --git a/src/signal_negotiation.cpp b/src/signal_negotiation.cpp
+index dcd7740..9a57498 100644
+--- a/src/signal_negotiation.cpp
++++ b/src/signal_negotiation.cpp
+@@ -6,6 +6,13 @@
+ #include <openssl/rand.h>
+ 
+ #include <algorithm>
++#include <chrono>
++#include <cstdlib>
++#include <ctime>
++#include <filesystem>
++#include <fstream>
++#include <mutex>
++#include <set>
+ #include <iomanip>
+ #include <sstream>
+ #include <utility>
+@@ -14,6 +21,69 @@
+ 
+ namespace {
+ 
++// Support access switch: support-access.json in the data folder, e.g.
++//   {"enabled": false}  or  {"enabled": true, "blocked_ids": ["123456789"]}
++// No file means enabled. A file that cannot be read turns support access
++// off. Changes apply to the next request, without a restart.
++struct SupportAccess {
++  bool enabled = true;
++  std::set<std::string> blocked;
++};
++
++std::string EnvOr(const char* name, const char* fallback) {
++  const char* value = std::getenv(name);
++  return value && *value ? value : fallback;
++}
++
++SupportAccess LoadSupportAccess() {
++  static std::mutex mutex;
++  static SupportAccess cached;
++  static std::filesystem::file_time_type stamp{};
++  static bool loaded = false;
++  const std::filesystem::path path = EnvOr("BANDESK_SUPPORT_ACCESS_FILE",
++                                           "/var/lib/crossdesk/support-access.json");
++  std::lock_guard lock(mutex);
++  std::error_code error;
++  if (!std::filesystem::exists(path, error)) {
++    loaded = false;
++    cached = {};
++    return cached;
++  }
++  const auto time = std::filesystem::last_write_time(path, error);
++  if (!error && loaded && time == stamp) return cached;
++  SupportAccess access;
++  try {
++    std::ifstream in(path);
++    const auto j = nlohmann::json::parse(in);
++    access.enabled = j.value("enabled", true);
++    if (j.contains("blocked_ids"))
++      for (const auto& id : j.at("blocked_ids")) access.blocked.insert(id.get<std::string>());
++  } catch (const std::exception& e) {
++    LOG_ERROR("support-access.json is invalid ({}); support access is off", e.what());
++    access = {false, {}};
++  }
++  cached = access;
++  stamp = time;
++  loaded = !error;
++  return cached;
++}
++
++// One line per support request: time, target device ID, controller, result.
++void LogSupportRequest(const std::string& host, const std::string& controller,
++                       const char* result) {
++  LOG_INFO("Support request to {} from {}: {}", host, controller, result);
++  static std::mutex mutex;
++  std::lock_guard lock(mutex);
++  std::ofstream out(EnvOr("BANDESK_SUPPORT_LOG_FILE",
++                          "/var/log/crossdesk/support-connections.log"), std::ios::app);
++  const auto now = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
++  std::tm utc{};
++  gmtime_r(&now, &utc);
++  out << std::put_time(&utc, "%Y-%m-%dT%H:%M:%SZ") << " host=" << host
++      << " controller=" << controller << " result=" << result << "\n";
++}
++
++
+ void SetFailure(json& message, const std::string& code,
+                 const std::string& reason) {
+   message["error_code"] = code;
+@@ -762,7 +832,23 @@ bool SignalNegotiation::join_transmission(websocketpp::connection_hdl hdl,
+   if (AlreadyDelivered(key, hdl, request_id)) return true;
+   // "approval:" asks the host's user instead of giving a password. Only a host
+   // that turned this on (approval_requests) ever sees such a controller.
+-  const bool approval = password == "approval:";
++  // "support:" is an approval request from support staff: the host lets it
++  // in only with a valid support key proof. The server can switch it off.
++  const bool support = password == "support:";
++  const bool approval = support || password == "approval:";
++  if (support) {
++    const auto access = LoadSupportAccess();
++    const char* refused = !access.enabled ? "disabled"
++        : access.blocked.count(transmission_id) ? "blocked" : nullptr;
++    LogSupportRequest(transmission_id, user_id, refused ? refused : "forwarded");
++    if (refused) {
++      SetFailure(failure, "PASSWORD_REQUIRED", "Password required");
++      failure["approval_unavailable"] = true;
++      failure["support_unavailable"] = true;
++      send_msg_(hdl, failure);
++      return true;
++    }
++  }
+   if (approval) {
+     if (!ValidDeviceCredentials(transmission_id, "") || IsTemporaryControllerId(transmission_id)) {
+       SetFailure(failure, "AUTHENTICATION_FAILED", "Authentication failed");
+@@ -808,7 +894,7 @@ bool SignalNegotiation::join_transmission(websocketpp::connection_hdl hdl,
+   const bool temporary = password.rfind("invite:", 0) == 0;
+   if (temporary) password.erase(0, 7);
+   auto admit =
+-      [this, hdl, transmission_id, user_id, request_id, temporary, approval, failure](
++      [this, hdl, transmission_id, user_id, request_id, temporary, approval, support, failure](
+           const std::optional<DeviceDBManager::Invite>& invite) mutable {
+         std::string host_id =
+             transmission_manager_->GetHostIdOfTransmission(transmission_id);
+@@ -885,7 +971,8 @@ bool SignalNegotiation::join_transmission(websocketpp::connection_hdl hdl,
+         // a password. Other hosts never get password-less controllers.
+         if (approval_hosts_.count(host_hdl))
+           send_msg_(host_hdl, {{"type", "approval_request"}, {"transmission_id", transmission_id},
+-                               {"user_id", user_id}, {"required", approval}});
++                               {"user_id", user_id}, {"required", approval},
++                               {"support", support}});
+         send_msg_(host_hdl, message);
+       };
+   if (approval) {
+-- 
+2.53.0
+

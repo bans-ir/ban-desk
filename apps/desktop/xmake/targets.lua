@@ -244,6 +244,14 @@ function setup_targets()
         add_includedirs("apps/desktop/src", "deps/submodules/minirtc/src/api")
         add_packages("nlohmann_json")
 
+    target("support_key_test")
+        set_kind("binary")
+        set_default(false)
+        add_files("apps/desktop/tests/support_key_test.cpp",
+                  "apps/desktop/src/gui/runtime/support_key.cpp")
+        add_includedirs("apps/desktop/src")
+        add_packages("openssl3", "nlohmann_json")
+
     target("video_callback_lifetime_test")
         set_kind("binary")
         set_default(false)

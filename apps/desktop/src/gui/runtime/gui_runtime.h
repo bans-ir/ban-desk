@@ -7,6 +7,7 @@
 #ifndef _GUI_RUNTIME_H_
 #define _GUI_RUNTIME_H_
 
+#include "runtime/support_key.h"
 #include <atomic>
 #include <functional>
 #include <cstdint>
@@ -212,6 +213,7 @@ class GuiRuntime : protected gui_detail::GuiState {
   void SendDisconnectLockResult(const std::string& id, uint32_t request, bool accepted);
   bool IsAuthorizedController(const std::string& remote_id);
   void InitializeTrustedDevices(const std::filesystem::path& directory);
+  void InitializeSupportKey(const std::filesystem::path& file);
   bool PublishSharedIdentity(bool include_config = false);
 #ifdef _WIN32
   bool AttachExistingGuiIdentity(bool interactive, std::string& error);
@@ -244,6 +246,21 @@ class GuiRuntime : protected gui_detail::GuiState {
   bool RemoveTrustedDevice(const std::string& public_key);
   int SendTrustMessage(const std::string& remote_id, const nlohmann::json& message);
   std::unique_ptr<TrustedDevices> trusted_devices_;
+  // Present only on support staff machines that hold the support key.
+  std::unique_ptr<support_key::Signer> support_signer_;
+  // A passphrase-protected key is unlocked when first needed: the
+  // connection waits for the passphrase dialog, then continues.
+  std::filesystem::path support_key_file_;
+  bool support_key_locked_ = false, support_key_skip_once_ = false;
+  struct PendingSupportConnect {
+    std::string remote_id;
+    bool remember_password = false, bypass_presence_check = false;
+    RemoteSession::StartMode mode;
+  };
+  std::optional<PendingSupportConnect> support_unlock_pending_;
+  bool UnlockSupportKey(const std::string& passphrase);
+  // Continues the connection that waited for the passphrase dialog.
+  void ResumeSupportConnect(bool skip_key);
   struct ControllerTrust {
     PeerEventHandler* events = nullptr;
     std::string nonce;
@@ -266,6 +283,11 @@ class GuiRuntime : protected gui_detail::GuiState {
     Approval approval = Approval::none;
     std::chrono::steady_clock::time_point approval_deadline{};
     bool approval_announced = false;
+    // A password-less controller may prove it holds the support key; it is
+    // then admitted without approval. The prompt waits for that answer.
+    std::string support_nonce;
+    std::chrono::steady_clock::time_point support_deadline{}, next_support_challenge{};
+    bool support_done = false, support = false;
     bool IsTrusted(const TrustedDevices* devices) const {
       return devices && !invalid && !closing && verified &&
              devices->Contains(verified->public_key);
@@ -279,9 +301,14 @@ class GuiRuntime : protected gui_detail::GuiState {
   // Controllers the server let in without a password ("approval_request").
   std::mutex approval_guests_mutex_;
   std::set<std::string> approval_guests_;
+  // Controllers the server forwarded as support requests ("support:").
+  // Only these may prove the support key; the server can switch it off.
+  std::set<std::string> support_guests_;
   // Whether the server knows this host takes such requests (-1: not sent).
   std::atomic<int> approval_announced_{-1};
   void AnnounceApprovalRequests();
+  void HandleSupportKeyMessage(const std::string& id, PeerEventHandler* events,
+                               const std::string& type, const nlohmann::json& message);
   // Windows desktop app attached to the service: requests the service holds.
   std::vector<PendingApproval> frontend_approvals_;
   // Windows service: the request list last sent to the desktop app.

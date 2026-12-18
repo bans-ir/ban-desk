@@ -19,6 +19,38 @@ void GuiRuntime::InitializeTrustedDevices(const std::filesystem::path& directory
   }
 }
 
+void GuiRuntime::InitializeSupportKey(const std::filesystem::path& file) {
+  support_key_file_ = file;
+  if (support_key::Signer::Encrypted(file)) {
+    support_key_locked_ = true;
+    LOG_INFO("Signing identity is locked");
+    return;
+  }
+  support_signer_ = support_key::Signer::Load(file);
+  if (support_signer_) LOG_INFO("Signing identity loaded");
+}
+
+bool GuiRuntime::UnlockSupportKey(const std::string& passphrase) {
+  auto signer = support_key::Signer::Load(support_key_file_, passphrase);
+  if (!signer) {
+    LOG_WARN("Signing identity: wrong passphrase");
+    return false;
+  }
+  support_signer_ = std::move(signer);
+  support_key_locked_ = false;
+  LOG_INFO("Signing identity unlocked");
+  return true;
+}
+
+void GuiRuntime::ResumeSupportConnect(bool skip_key) {
+  auto pending = std::exchange(support_unlock_pending_, std::nullopt);
+  if (!pending) return;
+  support_key_skip_once_ = skip_key;
+  ConnectTo(pending->remote_id, "", pending->remember_password,
+            pending->bypass_presence_check, pending->mode);
+  support_key_skip_once_ = false;
+}
+
 bool GuiRuntime::TrustedControllerAllowed(const std::string& id) {
 #ifdef _WIN32
   if (managed_host_frontend_ && id.rfind("lan/", 0) != 0) {
@@ -58,10 +90,11 @@ bool GuiRuntime::BeginControllerTrust(const std::string& id, PeerEventHandler* e
   // Only controllers that gave no password ask the user. One that did is
   // admitted as before. A request that arrives after the setting was turned
   // off is refused.
-  bool approval = false;
+  bool approval = false, support = false;
   {
     std::lock_guard lock(approval_guests_mutex_);
     approval = approval_guests_.erase(id) > 0;
+    support = support_guests_.erase(id) > 0;
   }
   state.pending = required || approval;
   state.deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
@@ -69,6 +102,11 @@ bool GuiRuntime::BeginControllerTrust(const std::string& id, PeerEventHandler* e
     state.approval = config_center_->IsConnectionApprovalRequired()
         ? ControllerTrust::Approval::waiting : ControllerTrust::Approval::denied;
     state.approval_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+    state.support_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+    // Only a request the server marked as support may use the support key.
+    if (!support) state.support_done = true;
+    else try { state.support_nonce = TrustedDevices::Nonce(); }
+    catch (...) { state.support_done = true; }
   }
   try {
     if (!trusted_devices_) {
@@ -91,6 +129,8 @@ std::vector<GuiRuntime::PendingApproval> GuiRuntime::PendingApprovals() {
   std::lock_guard lock(controller_trust_mutex_);
   for (const auto& [id, state] : controller_trust_) {
     if (state.approval != ControllerTrust::Approval::waiting || state.closing) continue;
+    // Support staff are let in without asking; wait for their answer first.
+    if (!state.support_done && now < state.support_deadline) continue;
     const auto left = std::chrono::duration_cast<std::chrono::seconds>(
         state.approval_deadline - now).count() + 1;
     pending.push_back({id, static_cast<int>(std::max<long long>(left, 0))});
@@ -193,6 +233,11 @@ bool GuiRuntime::HandleDeviceTrustMessage(const std::string& id, PeerEventHandle
     }
     return true;
   }
+  if (type == "device_trust_attest" || type == "device_trust_attest_reply") {
+    try { HandleSupportKeyMessage(id, events, type, message); }
+    catch (const std::exception&) { /* Malformed: grants nothing. */ }
+    return true;
+  }
   if (!trusted_devices_) return true;
   try {
     if (type == "device_trust_challenge") {
@@ -242,10 +287,51 @@ bool GuiRuntime::HandleDeviceTrustMessage(const std::string& id, PeerEventHandle
   return true;
 }
 
+void GuiRuntime::HandleSupportKeyMessage(const std::string& id, PeerEventHandler* events,
+                                         const std::string& type, const nlohmann::json& message) {
+  const auto nonce = message.find("nonce");
+  if (nonce == message.end() || !nonce->is_string()) return;
+  if (type == "device_trust_attest") {
+    // Controller: answer only for a password-less request this app made.
+    const auto props = FindRemoteSession(id);
+    if (!props || props->closing_ || props->peer_events_.get() != events ||
+        !props->approval_request_.load()) return;
+    nlohmann::json proof{{"type", "device_trust_attest_reply"}, {"nonce", *nonce}};
+    if (support_signer_) {
+      const auto signature = support_signer_->Sign(props->remote_id_, nonce->get<std::string>());
+      if (!signature.empty()) proof["signature"] = signature;
+    }
+    const auto text = proof.dump();
+    const auto wire = events->WireId(id);
+    PeerSendReliableDataFrameToPeer(props->peer_, text.data(), text.size(),
+        control_data_label_.c_str(), wire.data(), wire.size());
+    return;
+  }
+  // Host: one answer per connection, bound to this host and its fresh nonce.
+  std::lock_guard lock(controller_trust_mutex_);
+  const auto it = controller_trust_.find(id);
+  if (it == controller_trust_.end() || it->second.events != events) return;
+  auto& state = it->second;
+  if (state.support_done || state.closing ||
+      state.approval != ControllerTrust::Approval::waiting ||
+      state.support_nonce.empty() || *nonce != state.support_nonce) return;
+  state.support_done = true;
+  const auto signature = message.find("signature");
+  if (signature == message.end()) return;
+  if (signature->is_string() &&
+      support_key::Verify(client_id_, state.support_nonce, signature->get<std::string>())) {
+    state.support = true;
+    state.approval = ControllerTrust::Approval::allowed;
+    LOG_INFO("Controller {} admitted (attested)", id);
+  } else {
+    LOG_WARN("Attestation from {} rejected", id);
+  }
+}
+
 void GuiRuntime::AnnounceApprovalRequests() {
-  // Offer password-less requests only while someone can answer them.
-  const int want = config_center_->IsConnectionApprovalRequired() &&
-                   approval_ui_available_.load() ? 1 : 0;
+  // Password-less requests are always offered: support staff with the
+  // support key need no one at the host. Others still need approval.
+  const int want = 1;
   if (managed_host_frontend_ || !peer_ || !signal_connected_.load() ||
       approval_announced_.load() == want) return;
   const auto wire = nlohmann::json{{"type", "approval_requests"}, {"enabled", want == 1}}.dump();
@@ -255,7 +341,7 @@ void GuiRuntime::AnnounceApprovalRequests() {
 void GuiRuntime::TickControllerTrust() {
   AnnounceApprovalRequests();
   enum class Kind { Challenge, Admit, Reject, NotifyRejection, Close,
-                    ApprovalWaiting, ApprovalRejected };
+                    ApprovalWaiting, ApprovalRejected, SupportChallenge };
   struct Action {
     std::string id;
     PeerEventHandler* events;
@@ -280,9 +366,12 @@ void GuiRuntime::TickControllerTrust() {
       }
       const bool trusted = state.IsTrusted(trusted_devices_.get());
       using Approval = ControllerTrust::Approval;
+      // Without anyone to ask, only the support key can let a request in.
+      const bool support_over = state.support_done || now >= state.support_deadline;
       const bool approval_failed = state.approval == Approval::denied ||
           (state.approval == Approval::waiting &&
-           (now >= state.approval_deadline || !approval_ui_available_.load()));
+           (now >= state.approval_deadline ||
+            (support_over && !approval_ui_available_.load())));
       if (approval_failed && !state.invalid) {
         // The host's notice lets the controller explain the refusal; the
         // close follows shortly in case the controller does not leave itself.
@@ -296,6 +385,11 @@ void GuiRuntime::TickControllerTrust() {
       if (state.approval == Approval::waiting && !state.approval_announced) {
         state.approval_announced = true;
         actions.push_back({id, state.events, {}, Kind::ApprovalWaiting});
+      }
+      if (state.approval == Approval::waiting && !support_over &&
+          now >= state.next_support_challenge) {
+        state.next_support_challenge = now + std::chrono::seconds(1);
+        actions.push_back({id, state.events, state.support_nonce, Kind::SupportChallenge});
       }
       if (required && (state.invalid || (state.verified && !trusted) ||
                        (!state.verified && now >= state.deadline))) {
@@ -348,6 +442,9 @@ void GuiRuntime::TickControllerTrust() {
       remote_input_.Disconnect(action.id);
       SendTrustMessage(action.id, {{"type", "device_trust_approval"},
                                    {"state", action.rejection_reason}});
+    } else if (action.kind == Kind::SupportChallenge) {
+      SendTrustMessage(action.id, {{"type", "device_trust_attest"},
+                                   {"nonce", action.nonce}});
     } else if (action.kind == Kind::Admit) {
       events->ApplyConnectionStatus(MiniRtcConnectionStatus::MiniRtcConnectionConnected, action.id);
       if (!action.host_info.empty()) {

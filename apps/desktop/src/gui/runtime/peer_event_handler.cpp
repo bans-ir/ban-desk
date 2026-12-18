@@ -232,11 +232,18 @@ void PeerEventHandler::OnSignalMessage(const char* message, size_t size,
         user->get<std::string>().size() <= 128) {
       const auto required = j.find("required");
       std::lock_guard lock(runtime->approval_guests_mutex_);
+      const auto support = j.find("support");
       if (required != j.end() && *required == true) {
         if (runtime->approval_guests_.size() >= 256) runtime->approval_guests_.clear();
+        if (runtime->support_guests_.size() >= 256) runtime->support_guests_.clear();
         runtime->approval_guests_.insert(user->get<std::string>());
+        if (support != j.end() && *support == true)
+          runtime->support_guests_.insert(user->get<std::string>());
+        else
+          runtime->support_guests_.erase(user->get<std::string>());
       } else {
         runtime->approval_guests_.erase(user->get<std::string>());
+        runtime->support_guests_.erase(user->get<std::string>());
       }
     }
     return;

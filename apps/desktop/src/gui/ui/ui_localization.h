@@ -92,6 +92,9 @@ inline int ApplyMainWindowStrings(
   trust.set_approval_body(Text(localization::Literal("以下设备请求连接本机：", language)));
   trust.set_allow(Text(localization::Literal("允许连接", language)));
   trust.set_deny(Text(localization::Literal("拒绝连接", language)));
+  trust.set_support_passphrase_title(Text(localization::Literal("口令", language)));
+  trust.set_support_passphrase_body(Text(localization::Literal("请输入口令以继续。", language)));
+  trust.set_support_passphrase_wrong(Text(localization::Literal("口令不正确，请重试。", language)));
   auto& feedback = window->global<ui::FeedbackStrings>();
   feedback.set_title(Text(localization::Literal("反馈与建议", language)));
   feedback.set_copy_current(Text(localization::Literal("复制诊断 ID", language)));

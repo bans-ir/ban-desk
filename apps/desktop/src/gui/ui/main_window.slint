@@ -426,6 +426,7 @@ component PasswordInput inherits FlatSurface {
     in property <int> max-length: 0;
     in property <length> text-size: ImGuiFontStyle.base;
     in property <bool> error: false;
+    in property <bool> masked: false;
     private property <string> previous-text;
     callback accepted;
 
@@ -443,7 +444,7 @@ component PasswordInput inherits FlatSurface {
     editor := TextInput { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
         x: UiDirection.mx(parent.width, self.width, 12px); y: 1px; width: parent.width - 24px; height: parent.height - 2px;
         text <=> root.text;
-        input-type: InputType.text;
+        input-type: root.masked ? InputType.password : InputType.text;
         single-line: true;
         color: #202124;
         font-size: root.text-size;
@@ -1038,6 +1039,12 @@ export component MainWindow inherits Window {
     in property <string> approval-device: "";
     in property <string> approval-countdown: "";
     callback approval-answer(bool);
+    // Support key passphrase, asked before the first support connection.
+    in property <bool> support-passphrase-open: false;
+    in property <bool> support-passphrase-wrong: false;
+    in-out property <string> support-passphrase: "";
+    callback support-passphrase-submit(string);
+    callback support-passphrase-cancel();
     in-out property <bool> trusted-devices-open: false;
     in property <[TrustedDeviceEntry]> trusted-devices;
     in property <[TrustedDeviceEntry]> trust-candidates;
@@ -3416,6 +3423,57 @@ export component MainWindow inherits Window {
                         width: max(112px, self.content-width); height: 32px;
                         destructive: true; text: TrustStrings.deny;
                         clicked => { root.approval-answer(false); }
+                    }
+                }
+            }
+        }
+    }
+
+    // Support key passphrase.
+    if root.support-passphrase-open: Rectangle {
+        background: #15223850;
+        z: 49;
+        TouchArea { }
+        DialogSurface {
+            x: UiDirection.mx(parent.width, self.width, (parent.width - self.width) / 2); y: (parent.height - self.height) / 2;
+            width: min(360px, parent.width - 40px);
+            height: passphrase-content.preferred-height;
+            passphrase-content := VerticalLayout {
+                padding: 24px; padding-top: 28px; padding-bottom: 24px;
+                spacing: 14px;
+                Text {
+                    text: TrustStrings.support-passphrase-title;
+                    color: WorkbenchStyle.text; font-size: 16px; font-weight: 600;
+                    horizontal-alignment: center;
+                }
+                Text {
+                    text: root.support-passphrase-wrong ? TrustStrings.support-passphrase-wrong : TrustStrings.support-passphrase-body;
+                    color: root.support-passphrase-wrong ? UiSurface.error : WorkbenchStyle.text; font-size: 13px;
+                    horizontal-alignment: center; wrap: word-wrap;
+                }
+                HorizontalLayout {
+                    alignment: center;
+                    PasswordInput {
+                        width: 240px; height: 36px; text-size: 16px; masked: true;
+                        border-radius: UiRadius.control;
+                        error: root.support-passphrase-wrong;
+                        text <=> root.support-passphrase;
+                        accepted => { if root.support-passphrase != "" { root.support-passphrase-submit(root.support-passphrase); } }
+                        init => { self.focus(); }
+                    }
+                }
+                HorizontalLayout {
+                    alignment: center; spacing: 12px;
+                    WorkbenchButton {
+                        width: max(112px, self.content-width); height: 32px;
+                        text: UiStrings.cancel;
+                        clicked => { root.support-passphrase-cancel(); }
+                    }
+                    WorkbenchButton {
+                        width: max(112px, self.content-width); height: 32px;
+                        primary: true; text: UiStrings.ok;
+                        enabled: root.support-passphrase != "";
+                        clicked => { root.support-passphrase-submit(root.support-passphrase); }
                     }
                 }
             }

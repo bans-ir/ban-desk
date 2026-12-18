@@ -3,6 +3,7 @@
 
 #include <SDL3/SDL.h>
 #include <display_stream_id.h>
+#include <openssl/crypto.h>
 #include <openssl/rand.h>
 #include <remote_action.h>
 #include <slint.h>
@@ -1760,6 +1761,7 @@ int GuiApplication::Run(bool login_launch) {
   }
 #endif
   InitializeTrustedDevices(path_manager_->GetConfigPath() / "trusted-devices");
+  InitializeSupportKey(path_manager_->GetConfigPath() / "agent.pem");
 #ifdef __APPLE__
   StartMacPermissionMigration(false);
 #endif
@@ -4101,6 +4103,7 @@ void GuiApplication::Tick() {
   UpdateVideoFrameScheduler();
   SyncIncomingControllers();
   SyncConnectionApprovals();
+  ui_->main->set_support_passphrase_open(support_unlock_pending_.has_value());
   SyncTrustedDevices();
   for (auto it = ui_->file_browsers.begin(); it != ui_->file_browsers.end();) {
     if (!it->second->Tick()) it = ui_->file_browsers.erase(it);
@@ -6716,6 +6719,19 @@ void GuiApplication::ScheduleNextVideoFrame() {
 void GuiApplication::BindTrustedDeviceCallbacks(bool gallery_window) {
   const auto main = ui_->Window(gallery_window);
   main->on_approval_answer([this](bool allow) { AnswerConnectionApproval(allow); });
+  main->on_support_passphrase_submit([this](slint::SharedString value) {
+    std::string passphrase(value);
+    ui_->main->set_support_passphrase("");
+    const bool unlocked = UnlockSupportKey(passphrase);
+    OPENSSL_cleanse(passphrase.data(), passphrase.size());
+    ui_->main->set_support_passphrase_wrong(!unlocked);
+    if (unlocked) ResumeSupportConnect(false);
+  });
+  main->on_support_passphrase_cancel([this] {
+    ui_->main->set_support_passphrase("");
+    ui_->main->set_support_passphrase_wrong(false);
+    ResumeSupportConnect(true);  // Connect the usual way, with a password.
+  });
   main->on_trust_action([this, main](
       slint::SharedString action, slint::SharedString id, slint::SharedString key) {
     const auto message = [this](const char* text) {

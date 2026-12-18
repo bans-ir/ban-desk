@@ -44,6 +44,7 @@ class ConnectionAuthState {
     const auto message = reply.dump();
     const auto failure = MiniRtcParseJoinFailure(message.data(), message.size());
     std::lock_guard lock(mutex_);
+    const bool asked = state_.requesting_approval;
     state_ = {};
     state_.error = failure.kind;
     state_.unresponsive = reply.value("error_code", "") == "REMOTE_UNRESPONSIVE";
@@ -51,8 +52,14 @@ class ConnectionAuthState {
         failure.kind == MiniRtcJoinFailureKind::AuthenticationFailed;
     const auto unavailable = reply.find("approval_unavailable");
     state_.approval_unavailable = unavailable != reply.end() && *unavailable == true;
+    // A server without password-less requests checks "approval:" as a
+    // password. That is not a wrong password: ask for the real one instead.
+    if (asked && state_.incorrect_password) {
+      state_.incorrect_password = false;
+      state_.approval_unavailable = true;
+    }
     state_.password_required =
-        state_.incorrect_password ||
+        state_.incorrect_password || state_.approval_unavailable ||
         failure.kind == MiniRtcJoinFailureKind::PasswordRequired;
     retry_at_ = now + std::chrono::seconds(failure.retry_after);
   }

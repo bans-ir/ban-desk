@@ -236,6 +236,14 @@ function setup_targets()
         set_default(false)
         add_files("apps/desktop/tests/connection_status_protocol_test.cpp")
 
+    target("connection_auth_state_test")
+        set_kind("binary")
+        set_default(false)
+        add_files("apps/desktop/tests/connection_auth_state_test.cpp",
+                  "deps/submodules/minirtc/src/rtc/signaling_api.cpp")
+        add_includedirs("apps/desktop/src", "deps/submodules/minirtc/src/api")
+        add_packages("nlohmann_json")
+
     target("video_callback_lifetime_test")
         set_kind("binary")
         set_default(false)

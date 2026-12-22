@@ -1,12 +1,22 @@
 {
   "fa": [
-    "تازه‌های BanDesk 1.0.3",
-    "اگر سرور درخواست بدون رمز را نپذیرد، BanDesk به‌جای «رمز اشتباه» از شما رمز عبور می‌خواهد.",
-    "بهبودهای امنیتی و رفع چند اشکال کوچک."
+    "تازه‌های BanDesk 1.0.4",
+    "رفع مشکل کپی متن از رایانهٔ ویندوزی به دستگاه کنترل‌کننده.",
+    "کپی و جای‌گذاری تصویر بین دو دستگاه.",
+    "دکمهٔ «فقط مشاهده» در کارت دستگاه‌های اخیر نماد جدیدی دارد تا با دکمهٔ اتصال اشتباه نشود.",
+    "حالت تیره و روشن برای ظاهر برنامه.",
+    "پشتیبانی از دکمه‌های کناری ماوس و امکان معکوس کردن جهت پیمایش.",
+    "ذخیرهٔ تنظیمات صفحهٔ حریم خصوصی، صدا و تمام‌صفحه برای هر دستگاه.",
+    "بهبود کیفیت و روانی تصویر و رفع اشکال‌های دیگر."
   ],
   "en-US": [
-    "What's New in BanDesk 1.0.3",
-    "If the server can't forward a request without a password, BanDesk now asks for the password instead of reporting a wrong password.",
-    "Security improvements and minor fixes."
+    "What's New in BanDesk 1.0.4",
+    "Fixed copying text from a Windows computer to the controlling device.",
+    "Copy and paste images between devices.",
+    "The view-only button on recent device cards has a new icon, so it is not confused with Connect.",
+    "Light and dark appearance modes.",
+    "Support for mouse side buttons and reversed scrolling.",
+    "Privacy screen, audio and fullscreen choices are remembered per device.",
+    "Smoother, sharper video and other fixes."
   ]
 }

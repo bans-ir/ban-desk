@@ -1,0 +1,5 @@
+# Desktop tests that already failed before BanDesk changed them. One target per line.
+connection_status_protocol_test
+linux_x11_capture_recovery_test
+repository_structure_test
+turn_policy_test

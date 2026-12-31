@@ -1,0 +1,13 @@
+[Unit]
+Description=Merge, release and publish new CrossDesk versions as BanDesk
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ali
+Environment=HOME=/home/ali PATH=/usr/local/bin:/usr/bin:/bin:/home/ali/.local/bin:/home/ali/.cargo/bin
+# A copy, because the merge replaces the script while it is running.
+ExecStart=/bin/bash -c 'cd /srv/projects/bandesk-ci/main-check && exec bash -c "$(cat scripts/bandesk/auto-release.sh)" scripts/bandesk/auto-release.sh'
+TimeoutStartSec=12h
+Nice=10

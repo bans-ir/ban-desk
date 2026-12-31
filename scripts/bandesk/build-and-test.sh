@@ -13,6 +13,9 @@ echo "TESTS $(date +%T)"
 targets=$(xmake show -l targets --json 2>/dev/null |
   python3 -c 'import json,sys; print("\n".join(t for t in json.load(sys.stdin) if t.endswith("_test")))')
 [ -n "$targets" ] || { echo "FAILED: no test targets found"; exit 1; }
+# The tests are not installed next to the Slint library, unlike the app.
+slint=$(find ~/.xmake/packages/s/slint -name libslint_cpp.so -printf "%T@ %h\n" 2>/dev/null | sort -rn | head -1 | cut -d" " -f2-)
+export LD_LIBRARY_PATH="$slint${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 for test in $targets; do
   if ! xmake b -j"$jobs" -y "$test" > "$work/log" 2>&1; then why="does not build"
   elif timeout 120 "$mode/$test" > "$work/log" 2>&1; then passed=$((passed + 1)); continue

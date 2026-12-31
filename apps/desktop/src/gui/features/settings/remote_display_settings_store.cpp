@@ -94,6 +94,8 @@ bool ReplaceDevice(Json &devices, const std::string &device, Json values) {
   return true;
 }
 
+constexpr char kVideoSettings[] = "video_settings_v2";
+
 bool SaveSetting(const std::filesystem::path &path, const char *section,
                  const std::string &device, const Json &value) {
   if (path.empty()) return false;
@@ -144,16 +146,21 @@ bool RemoteDisplaySettingsStore::Load(const std::filesystem::path &path) {
   }
   try {
     const auto shared = ReadStore(path_);
-    const auto video = shared.find("video_settings");
-    if (video != shared.end() && video->is_object()) {
+    // BanDesk 1.0.4 stored "balanced" (2) for every device without offering a
+    // choice, which kept lowering the resolution. Read those as "quality" (1).
+    for (const char *section : {"video_settings", kVideoSettings}) {
+      const auto video = shared.find(section);
+      if (video == shared.end() || !video->is_object()) continue;
+      const bool chosen = section == kVideoSettings;
       for (const auto &[device, value] : video->items()) {
         if (device.empty() || !value.is_array() || value.size() != 3 ||
             !std::all_of(value.begin(), value.end(), [](const auto &v) {
               return v.is_number_integer() && v >= 0 && v <= kVideoFrameRates.back();
             })) continue;
-        const VideoSettings settings{value[0].get<int>(), value[1].get<int>(),
-                                     value[2].get<int>()};
-        if (ValidVideoSettings(settings)) video_.emplace(device, settings);
+        VideoSettings settings{value[0].get<int>(), value[1].get<int>(),
+                               value[2].get<int>()};
+        if (!chosen && settings.preference == 2) settings.preference = 1;
+        if (ValidVideoSettings(settings)) video_.insert_or_assign(device, settings);
       }
     }
     const auto toolbars = shared.find("toolbar");
@@ -330,7 +337,7 @@ bool RemoteDisplaySettingsStore::RememberVideoSettings(
   if (it != video_.end() && it->second.quality == settings.quality &&
       it->second.frame_rate == settings.frame_rate &&
       it->second.preference == settings.preference) return true;
-  if (!SaveSetting(path_, "video_settings", device,
+  if (!SaveSetting(path_, kVideoSettings, device,
                    {settings.quality, settings.frame_rate, settings.preference})) return false;
   video_[device] = {settings.quality, settings.frame_rate, settings.preference};
   return true;

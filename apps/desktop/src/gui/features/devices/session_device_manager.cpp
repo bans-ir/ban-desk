@@ -6,10 +6,12 @@
 
 #include <display_stream_id.h>
 #include <remote_action.h>
+#include <system_audio_format.h>
 
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <string_view>
 #include <utility>
 
 #include "device_controller_factory.h"
@@ -23,14 +25,19 @@
 #include "platform/macos/input/keyboard/keyboard_capturer.h"
 #endif
 #if defined(__linux__) && !defined(__OHOS__)
+#include "platform/linux/common/wayland_portal_shared.h"
 #include "platform/linux/input/keyboard/keyboard_capturer.h"
 #include "platform/linux/input/mouse/mouse_controller.h"
 #include "platform/linux/screen_capturer/screen_capturer_linux.h"
+#include "platform/linux/screen_capturer/screen_capturer_x11.h"
+#include "platform/linux/x11_greeter.h"
+#include "platform/linux/x11_session.h"
 #endif
 #ifdef _WIN32
 #include <nlohmann/json.hpp>
 #include "platform/windows/input/keyboard/keyboard_capturer.h"
 #include "platform/windows/input/mouse/mouse_controller.h"
+#include "platform/windows/input/windows_input_injector.h"
 #include "platform/windows/privacy/privacy_display_off.h"
 #include "platform/windows/screen_capturer/screen_capturer_win.h"
 #include "platform/windows/service/interactive_desktop.h"
@@ -92,10 +99,18 @@ void SessionDeviceManager::OnControllerConnectionsChanged(
                          it->second == MiniRtcConnectionConnected;
   const bool mirrored = connected && owner_.UsesHostMirror(id);
   std::lock_guard lock(capture_demand_->mutex);
-  if (connected)
+  if (connected) {
     capture_demand_->controllers[id] = {std::move(direct), mirrored};
-  else
-    capture_demand_->controllers.erase(id);
+  } else if (capture_demand_->controllers.erase(id) && capture_demand_->controllers.empty()) {
+#if defined(__linux__) && !defined(__OHOS__)
+    // A reconnect can arrive before the device tick observes an idle host.
+    // Each device processes the disconnect outside this lock.
+    if (IsWaylandSession()) {
+      wayland_share_reset_ = true;
+      wayland_keyboard_reset_ = true;
+    }
+#endif
+  }
 }
 
 SessionDeviceManager::SessionDeviceManager(GuiRuntime &owner)
@@ -118,7 +133,11 @@ SessionDeviceManager::SessionDeviceManager(GuiRuntime &owner)
                                                 owner_.audio_label_.c_str(),
                                                 wire.data(), wire.size());
                   });
-          }) {}
+          })
+#if defined(__APPLE__) || defined(_WIN32)
+      , remote_mouse_buttons_([this](const std::string& id) { return owner_.keyboard_.CancelLocalDrag(id); })
+#endif
+{}
 
 SessionDeviceManager::~SessionDeviceManager() { speaker_capture_.Shutdown(); }
 
@@ -225,9 +244,19 @@ void SessionDeviceManager::Initialize() {
 #endif
   screen_capturer_factory_ = new ScreenCapturerFactory();
   device_controller_factory_ = new DeviceControllerFactory();
+#if defined(__linux__) && !defined(__OHOS__)
+  if (owner_.x11_host_) {
+    keyboard_capturer_ = owner_.x11_host_->Keyboard();
+    return;
+  }
+#endif
   keyboard_capturer_ =
       static_cast<KeyboardCapturer *>(device_controller_factory_->Create(
           DeviceControllerFactory::Device::Keyboard));
+#if defined(__linux__) && !defined(__OHOS__)
+  if (auto* capture = dynamic_cast<PlatformKeyboardCapturer*>(keyboard_capturer_))
+    capture->SetWaylandCancellation(&wayland_keyboard_reset_);
+#endif
   if (keyboard_capturer_) {
     keyboard_capturer_->SetTextCallback([this](std::string text) {
       if (captured_keyboard_inputs_.PushText(std::move(text)) && keyboard_wakeup_)
@@ -259,23 +288,33 @@ int SessionDeviceManager::InitializeScreenCapturer() {
   headless_display_.Update(owner_.config_center_->IsAutoVirtualDisplay(), false);
 #endif
 
+#if defined(__linux__) && !defined(__OHOS__)
+  if (!screen_capturer_ && owner_.x11_host_)
+    screen_capturer_ = owner_.x11_host_->Capture();
+#endif
   if (!screen_capturer_) {
     screen_capturer_ =
         static_cast<ScreenCapturer *>(screen_capturer_factory_->Create());
   }
   screen_capturer_->SetPrivacyController(&owner_.privacy_);
 #if defined(__linux__) && !defined(__OHOS__)
+  if (owner_.greeter_) static_cast<ScreenCapturerLinux*>(screen_capturer_)->RequireX11();
+  wayland_portal_capture_ = IsWaylandSession();
   static_cast<ScreenCapturerLinux*>(screen_capturer_)->SetWaylandShareEndedCallback([this] {
     // Order the failure with admissions, before PipeWire and portal cleanup.
     // Sampling on the next UI tick could include a controller that reconnected.
     std::shared_lock lock(owner_.connection_status_mutex_);
     wayland_failed_epoch_ = owner_.next_controller_connection_epoch_;
+    wayland_keyboard_reset_ = true;
   });
 #endif
 #ifdef _WIN32
   if (auto windows = dynamic_cast<ScreenCapturerWin*>(screen_capturer_)) {
     windows->EnableWebCursorFrames();
     windows->SetCaptureNeeded([demand = capture_demand_] { return demand->Needed(true); });
+    windows->SetWaitingForVdd([this] {
+      return GuiRuntime::VirtualFollow::WaitingForVdd(owner_.virtual_follow_.phase.load());
+    });
     windows->SetUnattendedHost(owner_.unattended_host_);
     windows->SetNativeCursorPolicy(owner_.host_cursor_default_, owner_.host_cursor_preference_);
   }
@@ -298,6 +337,9 @@ int SessionDeviceManager::InitializeScreenCapturer() {
           capture_restart_pending_ = true;
           return;
         }
+#if defined(__linux__) && !defined(__OHOS__)
+        if (owner_.greeter_ && !owner_.greeter_->Active()) return;
+#endif
         // Normal and secure desktop callbacks can overlap during handoff.
         std::lock_guard delivery_lock(capture_delivery_mutex_);
         const int fps = capture_frame_rate_.load(std::memory_order_relaxed);
@@ -310,9 +352,13 @@ int SessionDeviceManager::InitializeScreenCapturer() {
 #endif
         const uint64_t capture_generation =
             RecordCaptureCadence(now_time, fps, from_secure_desktop);
-        const auto stream_count = registered_display_stream_count_.load();
+        const auto stream_count = DisplayStreamCount();
+#ifdef __APPLE__
+        const std::string stream_id = display_name ? display_name : "";
+#else
         const std::string stream_id = ResolveDisplayStreamId(
             display_name, stream_count, -1, last_video_frame_stream_id_);
+#endif
         const bool source_changed = from_secure_desktop != last_frame_from_secure_desktop_ ||
                                     stream_id != last_video_frame_stream_id_;
         if (!ShouldSendCapturedFrame(now_time, fps) &&
@@ -326,7 +372,11 @@ int SessionDeviceManager::InitializeScreenCapturer() {
 #ifdef _WIN32
         // Backend progress, including the isolated-frame acknowledgement,
         // must continue while we withhold transitional desktop frames.
-        if (!from_secure_desktop && owner_.DeferDisplayPublication()) return;
+        if (!from_secure_desktop &&
+            (owner_.virtual_follow_.phase == GuiRuntime::VirtualFollow::Phase::awaiting_frame ||
+             owner_.DeferDisplayPublication())) return;
+#elif defined(__APPLE__)
+        if (owner_.mac_follow_.pending) return;
 #endif
 
         if (stream_id.empty()) {
@@ -344,8 +394,25 @@ int SessionDeviceManager::InitializeScreenCapturer() {
         // A late callback from the old output must not be delivered to the
         // new output's subscribers. Detached windows can also use this feed.
         const int slot = owner_.selected_display_.load();
+#ifdef __APPLE__
+        if (stream_id != CaptureBinding(slot).stream_id) return;
+        owner_.UpdateDisplaySelections(slot, stream_id);
+#else
         if (stream_id != MakeDisplayStreamId(slot)) return;
+#endif
+#if defined(__linux__) && !defined(__OHOS__)
+        const auto output = ScreenCapturerX11::CurrentFrameOutput();
+        if (output != ScreenCapturerX11::FollowOutput()) return;
+        if (output) owner_.privacy_.NoteDisplayOffFrame();
+        if (owner_.linux_viewport_.pending) {
+          owner_.linux_viewport_.frame = DisplayResolution{width, height};
+          return;
+        }
+#endif
         const auto connected_remote_ids = DisplayViewers(slot);
+#if defined(__linux__) && !defined(__OHOS__)
+        if (wayland_share_reset_) return;
+#endif
         if (connected_remote_ids.empty()) return;
         const bool request_keyframe = capture_restart_pending_.exchange(false) || source_changed;
         last_frame_from_secure_desktop_ = from_secure_desktop;
@@ -369,6 +436,9 @@ int SessionDeviceManager::InitializeScreenCapturer() {
           const bool send_frame = owner_.DisplayResolutionsReadyForCapture(remote_id) &&
               owner_.preview_subscriptions_.ShouldSend(remote_id, now_time, stream_id);
           if (!send_frame && !request_keyframe) continue;
+#ifndef __OHOS__
+          if (send_frame && !from_secure_desktop) owner_.OfferCaretFrame(remote_id, slot, frame);
+#endif
           auto* output = &frame;
 #ifdef _WIN32
           if (send_frame && PrivacySessionPolicy::IsWebController(remote_id)) {
@@ -420,10 +490,14 @@ int SessionDeviceManager::InitializeScreenCapturer() {
   if (init_ret == 0) {
     LOG_INFO("Init screen capturer success");
     auto latest_display_info = screen_capturer_->GetDisplayInfoList();
-    registered_display_stream_count_ = latest_display_info.size();
-    if (!latest_display_info.empty()) {
-      SetDisplayInfoList(std::move(latest_display_info));
-    }
+    auto stream_count = latest_display_info.size();
+#if defined(__linux__) && !defined(__OHOS__)
+    x11_backend_ = std::string_view(screen_capturer_->CaptureMethod()) == "X11";
+    wayland_portal_capture_ = static_cast<ScreenCapturerLinux*>(screen_capturer_)->UsesWaylandPortal();
+    if (owner_.x11_host_) stream_count = owner_.x11_host_->StreamCount();
+#endif
+    registered_display_stream_count_ = stream_count;
+    SetDisplayInfoList(std::move(latest_display_info));
     return 0;
   }
 
@@ -470,6 +544,9 @@ int SessionDeviceManager::StartScreenCapturer() {
   ResetCaptureMetrics();
   capture_restart_pending_ = true;
   const int ret = screen_capturer_->Start(show_cursor);
+#if defined(__linux__) && !defined(__OHOS__)
+  wayland_portal_capture_ = static_cast<ScreenCapturerLinux*>(screen_capturer_)->UsesWaylandPortal();
+#endif
   if (ret != 0) {
     LOG_ERROR("Start screen capturer failed: {}", ret);
   }
@@ -507,9 +584,10 @@ bool SessionDeviceManager::ReleaseRemoteMouseButtons() {
 }
 
 bool SessionDeviceManager::ReleaseRemoteMouseButtons(const std::string& remote_id,
-                                                     unsigned mask) {
+                                                     unsigned mask, int stale_target) {
   return remote_mouse_buttons_.ReleaseController(
-      remote_id, [this](unsigned buttons) { return ReleaseMouseButtonMask(buttons); }, mask);
+      remote_id, [this](unsigned buttons) { return ReleaseMouseButtonMask(buttons); },
+      mask, {}, stale_target);
 }
 
 unsigned SessionDeviceManager::ReleaseMouseButtonMask(unsigned mask) {
@@ -576,7 +654,7 @@ bool SessionDeviceManager::ReconcileWindowsButton(unsigned index) {
 }
 
 InputOutcome SessionDeviceManager::ApplyWindowsButton(
-    const std::string& id, MouseFlag flag, const std::function<InputOutcome()>& send) {
+    const std::string& id, MouseFlag flag, int display, const std::function<InputOutcome()>& send) {
   const unsigned index = MouseButtonIndex(flag);
   const unsigned bit = 1u << index;
   return remote_mouse_buttons_.Apply(id, flag, [&] {
@@ -592,7 +670,7 @@ InputOutcome SessionDeviceManager::ApplyWindowsButton(
     // desktop. Keep the owner's explicit RIGHTUP for WM_CONTEXTMENU and
     // reconcile stale presses on the next down or disconnect instead.
     return flag != MouseFlag::right_up && ReconcileWindowsButton(index);
-  });
+  }, display, [this](unsigned mask) { return ReleaseMouseButtonMask(mask); });
 }
 
 std::string SessionDeviceManager::SendServiceMouseCommand(int x, int y, const Mouse& mouse) {
@@ -641,40 +719,65 @@ void SessionDeviceManager::StopSpeakerCapturer() {
   speaker_capture_.SetEnabled(false);
 }
 
-bool SessionDeviceManager::SyncDisplayInfo() {
-  if (!screen_capturer_) return false;
+std::vector<DisplayInfo> SessionDeviceManager::SyncDisplayInfo() {
+  if (!screen_capturer_) return {};
   auto displays = screen_capturer_->GetDisplayInfoList();
-  if (displays.empty()) return false;
+  if (displays.empty()) return {};
   // Called every UI tick; replace the shared list only when geometry actually
   // changed so readers on other threads rarely contend for the lock.
-  bool changed = false;
 #ifdef __APPLE__
   bool release_buttons = false;
+  bool cancel_touch = false;
 #endif
   {
     std::lock_guard<std::mutex> lock(display_info_mutex_);
-    changed = displays != display_info_list_;
-    if (changed) {
+    if (extended_display_) {
+      const size_t slot = DisplayStreamCount();
+      if (slot < displays.size()) displays[slot] = *extended_display_;
+      else if (slot == displays.size()) displays.push_back(*extended_display_);
 #ifdef __APPLE__
-      const size_t selected = owner_.selected_display_.load();
-      release_buttons = selected < display_info_list_.size() &&
-                        (selected >= displays.size() ||
-                         displays[selected].handle != display_info_list_[selected].handle);
+      if (slot < displays.size())
+        displays[slot].stream = {extension_binding_, MakeDisplayStreamId(slot)};
 #endif
-      display_info_list_ = displays;
     }
+    if (displays == display_info_list_) return displays;
+#ifdef __APPLE__
+    const size_t selected = owner_.selected_display_.load();
+    for (size_t i = 0; i < display_info_list_.size(); ++i) {
+      const auto& old = display_info_list_[i];
+      if (!old.handle) continue;
+      if (i >= displays.size() || old.handle != displays[i].handle ||
+          old.left != displays[i].left || old.top != displays[i].top ||
+          old.width != displays[i].width || old.height != displays[i].height) {
+        cancel_touch = true;
+        break;
+      }
+    }
+    release_buttons = selected < display_info_list_.size() &&
+                      (selected >= displays.size() ||
+                       displays[selected].handle != display_info_list_[selected].handle);
+#endif
+    display_info_list_ = displays;
   }
 #ifdef __APPLE__
+  owner_.live_displays_dirty_ = true;
   if (release_buttons) ReleaseRemoteMouseButtons();
 #endif
-  if (changed) {
-    std::lock_guard lock(mouse_controller_mutex_);
-    if (mouse_controller_) {
-      touch_.Cancel(mouse_controller_);
-      mouse_controller_->UpdateDisplayInfoList(displays);
-    }
+#if defined(_WIN32) || defined(__APPLE__) || (defined(__linux__) && !defined(__OHOS__))
+  // A native mode poll can precede the capture topology callback. Publish
+  // the updated geometry even when the next mode list compares equal.
+  owner_.display_geometry_changed_ = true;
+#endif
+  std::lock_guard lock(mouse_controller_mutex_);
+  if (mouse_controller_) {
+#ifdef __APPLE__
+    if (cancel_touch) touch_.Cancel(mouse_controller_);
+#else
+    touch_.Cancel(mouse_controller_);
+#endif
+    mouse_controller_->UpdateDisplayInfoList(displays);
   }
-  return true;
+  return displays;
 }
 
 void SessionDeviceManager::SetDisplayInfoList(std::vector<DisplayInfo> displays) {
@@ -715,9 +818,13 @@ int SessionDeviceManager::StartMouseController() {
 
   SyncDisplayInfo();
   std::unique_lock lock(mouse_controller_mutex_);
-  mouse_controller_ =
-      static_cast<MouseController *>(device_controller_factory_->Create(
-          DeviceControllerFactory::Device::Mouse));
+#if defined(__linux__) && !defined(__OHOS__)
+  if (owner_.x11_host_) mouse_controller_ = owner_.x11_host_->Mouse();
+  else
+#endif
+    mouse_controller_ =
+        static_cast<MouseController *>(device_controller_factory_->Create(
+            DeviceControllerFactory::Device::Mouse));
   if (!mouse_controller_) {
     LOG_ERROR("Create mouse controller failed");
     return -1;
@@ -743,6 +850,38 @@ int SessionDeviceManager::StartMouseController() {
 }
 
 #if defined(__linux__) && !defined(__OHOS__)
+void SessionDeviceManager::PreauthorizeWayland() {
+  if (owner_.greeter_ || owner_.x11_host_ || EnsureCaptureReady() != 0) return;
+  auto* capture = static_cast<ScreenCapturerLinux*>(screen_capturer_);
+  if (!capture->UsesWaylandPortal()) return;
+  // Reserve keyboard initialization before the worker can publish a pointer
+  // grant. An early key must not start a second prompt on the input thread.
+  wayland_keyboard_pending_ = keyboard_capturer_ != nullptr;
+  capture->PreauthorizeWayland();
+}
+
+void SessionDeviceManager::UpdateWaylandKeyboardAuthorization() {
+  if (!wayland_keyboard_pending_) return;
+  try {
+    if (wayland_keyboard_request_.valid()) {
+      if (wayland_keyboard_request_.wait_for(std::chrono::seconds(0)) != std::future_status::ready)
+        return;
+      wayland_keyboard_request_.get();
+    } else if (!wayland_keyboard_reset_) {
+      // ScreenCast and view-only grants never authorize a keyboard request.
+      if (!SharedWaylandPointerGranted()) return;
+      if (auto* keyboard = dynamic_cast<PlatformKeyboardCapturer*>(keyboard_capturer_)) {
+        wayland_keyboard_request_ = std::async(std::launch::async,
+            &PlatformKeyboardCapturer::PreauthorizeWaylandInput, keyboard);
+        return;
+      }
+    }
+  } catch (const std::exception&) {
+    LOG_WARN("Could not prepare Wayland keyboard input at startup");
+  }
+  wayland_keyboard_pending_ = false;
+}
+
 bool SessionDeviceManager::TryDetachEndedWaylandPointer() {
   std::unique_ptr<MouseController> retired;
   {
@@ -751,11 +890,11 @@ bool SessionDeviceManager::TryDetachEndedWaylandPointer() {
     std::unique_lock lock(mouse_controller_mutex_, std::try_to_lock);
     if (!lock) return false;
     auto* mouse = static_cast<PlatformMouseController*>(mouse_controller_);
-    if (!mouse || !mouse->InvalidateSharedWaylandSession()) return true;
+    if (!mouse || !mouse->InvalidateWaylandSession()) return true;
     retired.reset(std::exchange(mouse_controller_, nullptr));
     touch_ = {};
   }
-  // The compositor has discarded this session. Pending releases can only
+  // Closing the session discards its button state. Pending releases can
   // finish once they see the old controller and its button owners are gone.
   remote_mouse_buttons_.SetEnabled(false);
   owner_.mouse_controller_is_started_ = false;
@@ -799,6 +938,11 @@ int SessionDeviceManager::StartKeyboardCapturer() {
   if (!owner_.config_center_->IsGlobalKeyboardHookEnabled()) {
     owner_.keyboard_capturer_uses_window_events_ = true;
     return 0;
+  }
+  if (auto* capture = dynamic_cast<PlatformKeyboardCapturer*>(keyboard_capturer_)) {
+    const auto session = owner_.FindRemoteSession(owner_.controlled_remote_id_);
+    const bool local = (GetKeyState(VK_CAPITAL) & 1) != 0;
+    capture->SetInitialCapsLock(session ? session->caps_lock_.Resolve(local, true) : local);
   }
 #endif
 #ifdef __APPLE__
@@ -890,9 +1034,9 @@ int SessionDeviceManager::InitializeAudioOutput() {
   next_audio_output_retry_ = now + std::chrono::seconds(1);
 
   SDL_AudioSpec desired_out{};
-  desired_out.freq = 48000;
+  desired_out.freq = system_audio::kSampleRate;
   desired_out.format = SDL_AUDIO_S16;
-  desired_out.channels = 1;
+  desired_out.channels = system_audio::kChannels;
 
   output_device_ = SDL_OpenAudioDevice(
       SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &desired_out);
@@ -932,7 +1076,7 @@ void SessionDeviceManager::ClearAudio(const std::string& remote_id) {
 
 void SessionDeviceManager::PushAudio(const std::string& remote_id,
                                      const char *data, size_t size) {
-  if (!data || !size || size % sizeof(int16_t) || owner_.unattended_host_) return;
+  if (!data || !system_audio::ValidPcmSize(size) || owner_.unattended_host_) return;
   if (InitializeAudioOutput() != 0) return;
   auto [it, inserted] = output_streams_.try_emplace(remote_id);
   if (inserted && !it->second.Open(output_device_)) {
@@ -947,6 +1091,13 @@ void SessionDeviceManager::PushAudio(const std::string& remote_id,
 }
 
 void SessionDeviceManager::RefreshIdleDisplays() {
+#ifdef _WIN32
+  // The VDD owner ejects asynchronously. Do not negotiate a retiring
+  // extension as a physical slot on a quick reconnect.
+  auto& worker = owner_.extension_.worker;
+  if (worker.valid() && worker.wait_for(std::chrono::seconds(0)) != std::future_status::ready)
+    return;
+#endif
   bool recreate_peer = false;
   size_t display_count = 0;
   std::shared_lock admission(owner_.connection_status_mutex_, std::defer_lock);
@@ -964,7 +1115,7 @@ void SessionDeviceManager::RefreshIdleDisplays() {
     display_count = count;
     // Cloud peers negotiate their registered streams when a viewer joins.
     // Retire only the listening peer, before a new callback can enter.
-    recreate_peer = owner_.peer_ && count != registered_display_stream_count_.load();
+    recreate_peer = owner_.peer_ && count != DisplayStreamCount();
     return !recreate_peer || owner_.peer_events_->StopAcceptingIfIdle();
   };
   if (!screen_capturer_->RefreshIdleDisplays(accept)) return;
@@ -987,13 +1138,18 @@ void SessionDeviceManager::UpdateSpeakerCaptureOptions(const std::vector<std::st
 
 void SessionDeviceManager::UpdateInteractions(bool window_shortcut_in_progress,
                                               bool gallery_keyboard_active) {
-#if defined(__linux__) && !defined(__OHOS__)
+#if defined(__APPLE__) || (defined(__linux__) && !defined(__OHOS__))
   uint64_t newest_epoch;
   auto controllers = owner_.ConnectedControllers(&newest_epoch);
 #else
   auto controllers = owner_.ConnectedControllers();
 #endif
 #ifdef __APPLE__
+  const bool new_controller = newest_epoch > mac_permission_epoch_;
+  if (new_controller) {
+    mac_permission_epoch_ = newest_epoch;
+    owner_.RefreshMacPermissionStatus(true);
+  }
   mac_keyboard_source_.Refresh(!controllers.empty());
 #endif
   // The interactive frontend also captures audio for mirrored Windows sessions.
@@ -1009,6 +1165,14 @@ void SessionDeviceManager::UpdateInteractions(bool window_shortcut_in_progress,
   // has isolated it. A failed or declined activation ends the wait as well.
   defer_display = capture_needed && owner_.WaitingForPrivacyDisplay() &&
                   GetWindowsPrivacyOutputState() != PrivacyOutputState::isolated;
+  // Provisioning can fail before the first connection or without producing
+  // a frame. Publish changes even when the display list stays empty.
+  auto* windows = dynamic_cast<ScreenCapturerWin*>(screen_capturer_);
+  const bool unavailable = windows && windows->HeadlessVddUnavailable();
+  if (owner_.headless_vdd_unavailable_ != unavailable) {
+    owner_.headless_vdd_unavailable_ = unavailable;
+    owner_.display_geometry_changed_ = true;
+  }
 #endif
   // The persistent Windows host owns the idle policy. Its frontend still
   // handles the display and system requests for locally captured LAN sessions.
@@ -1017,17 +1181,16 @@ void SessionDeviceManager::UpdateInteractions(bool window_shortcut_in_progress,
 
   // Restore the previous session's modes and apply the new controller's saved
   // selections before starting capture or allowing an early input return.
+#ifdef __APPLE__
+  UpdateLiveDisplays(controllers, new_controller);
+#endif
   owner_.HandleDisplayResolutionChanges();
 #ifdef _WIN32
   // A worker can have started draining before the UI sees a disconnect.
   // Consume its future even if another controller has already reconnected.
-  if (owner_.screen_capturer_is_started_ && !capture_stop_pending_) {
-    if (auto* windows = dynamic_cast<ScreenCapturerWin*>(screen_capturer_))
-      capture_stop_pending_ = !windows->Running();
-  }
-  if (owner_.screen_capturer_is_started_ && !capture_stop_pending_ &&
-      cursor_capture_dirty_.load(std::memory_order_relaxed)) {
-    if (auto* windows = dynamic_cast<ScreenCapturerWin*>(screen_capturer_)) {
+  if (windows && owner_.screen_capturer_is_started_ && !capture_stop_pending_) {
+    capture_stop_pending_ = !windows->Running();
+    if (!capture_stop_pending_ && cursor_capture_dirty_.load(std::memory_order_relaxed)) {
       cursor_capture_dirty_.store(false, std::memory_order_relaxed);
       windows->SetCursorCapture(ShouldCaptureCursor());
     }
@@ -1046,8 +1209,32 @@ void SessionDeviceManager::UpdateInteractions(bool window_shortcut_in_progress,
 #if defined(__linux__) && !defined(__OHOS__)
   const bool share_was_ended = WaylandShareEnded();
   auto* linux_capture = static_cast<ScreenCapturerLinux*>(screen_capturer_);
-  if (owner_.screen_capturer_is_started_ && linux_capture->WaylandWorkerExited()) {
+  UpdateWaylandKeyboardAuthorization();
+  if (wayland_share_reset_) {
+    // An old portal cannot reissue a grant. Keep only an already approved
+    // share in this process until the user stops sharing or exits.
+    if (!linux_capture || !linux_capture->KeepWaylandShare()) {
+      if (!TryDetachEndedWaylandPointer()) return;
+      if (linux_capture && owner_.screen_capturer_is_started_ && linux_capture->UsesWaylandPortal()) {
+        // PipeWire teardown and Session.Close can take several UI ticks.
+        linux_capture->RequestWaylandStop();
+        if (!linux_capture->WaylandWorkerExited()) return;
+        StopScreenCapturer();
+        SyncDisplayInfo();
+        owner_.privacy_.IdleCaptureStopped();
+      }
+    }
+    wayland_share_reset_ = false;
+    return;  // Resample controllers before opening another portal.
+  }
+  if (linux_capture && linux_capture->WaylandWorkerExited()) {
     if (!TryDetachEndedWaylandPointer()) return;
+    // An idle startup grant can be revoked before there is a controller
+    // whose disconnect would normally release the keyboard session.
+    if (!owner_.screen_capturer_is_started_) {
+      if (wayland_keyboard_pending_) return;
+      FinishWaylandKeyboardSession();
+    }
     StopScreenCapturer();
     SyncDisplayInfo();
     owner_.privacy_.IdleCaptureStopped();
@@ -1058,9 +1245,8 @@ void SessionDeviceManager::UpdateInteractions(bool window_shortcut_in_progress,
   // tick. Drain input's reference to the old session before a new admission.
   allow_capture_start = !WaylandShareEnded() ||
       (newest_epoch > wayland_failed_epoch_ && !owner_.mouse_controller_is_started_);
-  // Preserve a running Wayland portal across reconnects.
-  capture_needed = capture_needed || (owner_.screen_capturer_is_started_ &&
-      linux_capture->UsesWaylandPortal());
+  capture_needed = capture_needed ||
+      (owner_.screen_capturer_is_started_ && linux_capture->KeepWaylandShare());
 #endif
   if (screen_capturer_ && capture_needed) {
     capture_frame_rate_.store(capture_rate, std::memory_order_relaxed);
@@ -1094,7 +1280,7 @@ void SessionDeviceManager::UpdateInteractions(bool window_shortcut_in_progress,
   if (owner_.screen_capturer_is_started_) {
     // StartScreenCapturer can create the backend on this tick.
     static_cast<ScreenCapturerLinux*>(screen_capturer_)->SetVideoWanted(
-        owner_.preview_subscriptions_.WantsVideo(controllers));
+        owner_.ViewportPending() || owner_.preview_subscriptions_.WantsVideo(controllers));
   }
 #endif
 
@@ -1103,14 +1289,19 @@ void SessionDeviceManager::UpdateInteractions(bool window_shortcut_in_progress,
 #if defined(__linux__) && !defined(__OHOS__)
   // Use the same admission snapshot as capture. A late disconnect callback
   // can otherwise clear the mouse request after another controller connected.
-  const bool want_mouse = !controllers.empty() && !WaylandShareEnded();
+  const bool want_mouse = !controllers.empty() && !WaylandInputBlocked() &&
+      (!wayland_mouse_failed_epoch_ || newest_epoch > wayland_mouse_failed_epoch_);
 #else
   const bool want_mouse = owner_.start_mouse_controller_;
 #endif
   if (want_mouse && !owner_.mouse_controller_is_started_) {
-    if (StartMouseController() == 0) {
-      owner_.mouse_controller_is_started_ = true;
-    }
+    const int result = StartMouseController();
+    if (result == 0) owner_.mouse_controller_is_started_ = true;
+#if defined(__linux__) && !defined(__OHOS__)
+    // A standalone mouse session must not reopen the dialog on every tick.
+    if (result == PlatformMouseController::kPortalRefused)
+      wayland_mouse_failed_epoch_ = newest_epoch;
+#endif
   } else if (!want_mouse &&
              owner_.mouse_controller_is_started_) {
     if (StopMouseController() == 0) owner_.mouse_controller_is_started_ = false;
@@ -1147,13 +1338,13 @@ void SessionDeviceManager::UpdateInteractions(bool window_shortcut_in_progress,
   const bool publish_display = owner_.display_publication_pending_ &&
                                !owner_.WaitingForPrivacyDisplay();
 #endif
-  if (owner_.screen_capturer_is_started_ && !capture_stop_pending_ && SyncDisplayInfo()) {
+  if (owner_.screen_capturer_is_started_ && !capture_stop_pending_) {
+    const auto displays = SyncDisplayInfo();
 #if defined(_WIN32) || defined(__OHOS__) || defined(__linux__)
     std::unique_lock captures_lock(display_captures_mutex_, std::try_to_lock);
-    const int active_display = captures_lock ? screen_capturer_->GetCurrentMonitorIndex() : -1;
-    const auto displays = display_info_list();
-    if (active_display >= 0 &&
-        active_display < static_cast<int>(displays.size())) {
+    const int active_display = captures_lock && !displays.empty()
+                                   ? screen_capturer_->GetCurrentMonitorIndex() : -1;
+    if (active_display >= 0 && size_t(active_display) < displays.size()) {
       FollowPrimaryDisplay(active_display);
 #ifdef _WIN32
       if (displays[active_display].width <= 0 ||
@@ -1184,7 +1375,7 @@ void SessionDeviceManager::UpdateInteractions(bool window_shortcut_in_progress,
       owner_.focus_on_stream_window_ && !input_blocked;
 #ifdef __APPLE__
   UpdateMacRelayTarget(stream_keyboard_active || gallery_keyboard_active);
-  if (!controllers.empty()) owner_.SyncMacKeyboardInput(controllers);
+  if (!controllers.empty()) owner_.SyncMacHostInformation(controllers);
 #endif
   if (stream_keyboard_active) {
     // Keep repeats and releases with the window handler that saw the press.
@@ -1259,7 +1450,12 @@ void SessionDeviceManager::UpdateInteractions(bool window_shortcut_in_progress,
 #ifdef __APPLE__
   if (!stream_keyboard_active) DrainCapturedKeyboardInput();
 #endif
-  if (gallery_keyboard_active && !input_blocked) owner_.keyboard_.SendHeartbeat(false);
+  // A queued drop can outlive pointer capture and the host's key timeout.
+  // Keep only already-forwarded keys alive until the queued release runs.
+  const bool waiting_for_paste = !stream_keyboard_active && owner_.focus_on_stream_window_ &&
+      owner_.keyboard_.PastePending() && owner_.keyboard_.HasPressedKeys();
+  if (!input_blocked && (gallery_keyboard_active || waiting_for_paste))
+    owner_.keyboard_.SendHeartbeat(false);
   owner_.keyboard_.CheckRemoteTimeouts();
 }
 
@@ -1304,20 +1500,55 @@ void SessionDeviceManager::DrainCapturedKeyboardInput() {
 }
 
 bool SessionDeviceManager::SupportsTextInput() const {
+#if defined(__linux__) && !defined(__OHOS__)
+  if (WaylandInputBlocked()) return false;
+#endif
   return keyboard_capturer_ && keyboard_capturer_->SupportsTextInput();
 }
 
 bool SessionDeviceManager::SendTextCommand(const std::string& text,
                                           const TextInputContext& context) {
+#if defined(__linux__) && !defined(__OHOS__)
+  if (WaylandInputBlocked() || wayland_keyboard_pending_) return false;
+  FinishWaylandKeyboardSession();
+#endif
   return keyboard_capturer_ && keyboard_capturer_->SendTextCommand(text, context) == 0;
 }
 
 bool SessionDeviceManager::SendKeyboardCommand(int key_code, bool is_down,
                                                uint32_t scan_code,
                                                bool extended) {
+#if defined(__linux__) && !defined(__OHOS__)
+  if (wayland_keyboard_pending_) return !is_down;
+  if (is_down) {
+    if (WaylandInputBlocked()) return false;
+    FinishWaylandKeyboardSession();
+  }
+#endif
   return keyboard_capturer_ && keyboard_capturer_->SendKeyboardCommand(
                                    key_code, is_down, scan_code, extended) == 0;
 }
+
+#if defined(__linux__) && !defined(__OHOS__)
+bool SessionDeviceManager::WaylandInputBlocked() const {
+  // Never ask for a separate keyboard grant or use XTest on a view-only
+  // share. An outstanding key release may still finish on the old session.
+  return wayland_share_reset_ || WaylandShareEnded() ||
+         (wayland_portal_capture_ && !SharedWaylandPointerGranted());
+}
+
+void SessionDeviceManager::FinishWaylandKeyboardSession() {
+  // Leave cancellation set while the startup request owns the keyboard.
+  if (wayland_keyboard_pending_ || !wayland_keyboard_reset_.exchange(false)) return;
+  if (auto* capture = dynamic_cast<PlatformKeyboardCapturer*>(keyboard_capturer_))
+    capture->EndWaylandInput();
+}
+
+bool SessionDeviceManager::NeedsKeyRepeatRelease() const {
+  auto* capture = dynamic_cast<PlatformKeyboardCapturer*>(keyboard_capturer_);
+  return capture && capture->NeedsKeyRepeatRelease();
+}
+#endif
 
 #ifdef __APPLE__
 bool SessionDeviceManager::SendMacKeyboardCommand(const KeyboardKey& key, bool down,
@@ -1338,6 +1569,9 @@ InputOutcome SessionDeviceManager::ApplyTouch(const std::string& id,
   if (action.contacts.empty())
     return !touch_.OwnedBy(id) || touch_.Cancel(mouse_controller_)
                ? InputOutcome::applied : InputOutcome::failed;
+#if defined(__linux__) && !defined(__OHOS__)
+  if (WaylandInputBlocked()) return InputOutcome::ignored;
+#endif
   if (!mouse_controller_ || !native_touch_available_ ||
       (action.contacts.front().pen && !SupportsNativePen()) || display != action.touch_display) return InputOutcome::ignored;
   const auto displays = display_info_list();
@@ -1350,16 +1584,68 @@ bool SessionDeviceManager::SendMouseCommand(const RemoteAction &action,
                                            int selected_display,
                                            uint64_t modifier_flags) {
   std::lock_guard lock(mouse_controller_mutex_);
+#if defined(__linux__) && !defined(__OHOS__)
+  if (WaylandInputBlocked()) return false;
+#endif
   if (mouse_controller_) {
     return mouse_controller_->SendMouseCommand(action, selected_display, modifier_flags) == 0;
   }
   return false;
 }
 
+int SessionDeviceManager::ExtendedDisplaySlot() const {
+  std::lock_guard lock(display_info_mutex_);
+  return extended_display_ ? static_cast<int>(DisplayStreamCount()) : -1;
+}
+
+bool SessionDeviceManager::SetExtendedDisplay(std::optional<DisplayInfo> display) {
+  std::lock_guard captures_lock(display_captures_mutex_);
+  const int slot = static_cast<int>(DisplayStreamCount());
+  const bool removing = !display;
+  {
+    std::lock_guard lock(display_info_mutex_);
+    if (display) {
+      if (!screen_capturer_ || !display->handle || display->width <= 0 || display->height <= 0 ||
+          slot <= 0 || slot >= kMaxResolutionDisplays ||
+          int(display_info_list_.size()) < slot) return false;
+      for (int i = 0; i < slot; ++i)
+        if (display_info_list_[i].handle == display->handle) return false;
+    }
+    if (display == extended_display_) return true;
+#ifdef __APPLE__
+    owner_.live_displays_dirty_ = true;
+    if (display && (!extended_display_ || display->handle != extended_display_->handle))
+      ++extension_binding_;
+#endif
+    extended_display_ = std::move(display);
+  }
+  if (removing) {
+    std::erase_if(display_captures_, [slot](const auto& item) { return item.first.slot == slot; });
+    std::unique_lock lock(owner_.connection_status_mutex_);
+    for (auto& [id, sub] : owner_.controller_displays_) {
+#ifdef __APPLE__
+      // The per-controller view chooses a fallback from its confirmed streams.
+      if (sub.view.revision) continue;
+#endif
+      if (sub.main_slot == slot) sub.main_slot = owner_.selected_display_.load();
+      std::erase(sub.windows, slot);
+    }
+  }
+  SyncDisplayInfo();
+  owner_.display_geometry_changed_ = true;
+  capture_restart_pending_ = true;
+  return true;
+}
+
 int SessionDeviceManager::SwitchDisplay(const std::string& remote_id, int display_id) {
-  if (!screen_capturer_ || display_id < 0 ||
-      size_t(display_id) >= registered_display_stream_count_.load()) return -1;
+  if (!screen_capturer_ || display_id < 0) return -1;
   std::unique_lock captures_lock(display_captures_mutex_);
+  const bool extended = display_id == ExtendedDisplaySlot();
+#ifdef __APPLE__
+  if (CaptureBinding(display_id).stream_id.empty()) return -1;
+#else
+  if (!extended && size_t(display_id) >= DisplayStreamCount()) return -1;
+#endif
   const int primary = owner_.selected_display_.load();
   uint64_t epoch;
   bool separate_cursor;
@@ -1382,7 +1668,7 @@ int SessionDeviceManager::SwitchDisplay(const std::string& remote_id, int displa
   // Starting or draining a backend may wait for a frame callback. Never
   // hold the connection lock while doing so, or commit to a reconnected ID.
   if (display_id != primary) {
-    if (shared) {
+    if (shared || extended) {
       if (!PrepareIndependentDisplay(display_id, separate_cursor)) return -1;
     } else if (SwitchPrimaryDisplay(display_id) != 0) {
       return -1;
@@ -1390,13 +1676,27 @@ int SessionDeviceManager::SwitchDisplay(const std::string& remote_id, int displa
   }
   {
     std::unique_lock lock(owner_.connection_status_mutex_);
+#if defined(__linux__) && !defined(__OHOS__)
+    // A viewer may have joined while SwitchPrimaryDisplay was switching the
+    // only X11 capture. It must follow that stream even if the requester left.
+    if (owner_.x11_host_ && display_id != primary) {
+      for (auto& [_, sub] : owner_.controller_displays_) sub.main_slot = display_id;
+      // Confirm actual changes for solo viewers too. Legacy controllers
+      // re-send their selection on every host_info, so never echo a no-op.
+      owner_.incoming_controllers_changed_ = true;
+    }
+#endif
     const auto it = owner_.controller_connection_epochs_.find(remote_id);
     if (it == owner_.controller_connection_epochs_.end() || it->second != epoch) return -1;
     owner_.controller_displays_.at(remote_id).main_slot = display_id;
   }
   captures_lock.unlock();
   // Rejoining an already-running stream does not change its capture source.
+#ifdef __APPLE__
+  const auto stream = CaptureBinding(display_id).stream_id;
+#else
   const auto stream = MakeDisplayStreamId(display_id);
+#endif
   owner_.WithController(remote_id, [&](MiniRtcPeerPtr* peer, const std::string&) {
     return MiniRtcRequestVideoKeyFrame(peer, stream.c_str());
   });
@@ -1420,6 +1720,10 @@ void SessionDeviceManager::FollowPrimaryDisplay(int slot) {
   const int previous = owner_.selected_display_.exchange(slot);
   for (auto& [id, sub] : owner_.controller_displays_)
     if (sub.main_slot == previous) sub.main_slot = slot;
+#if defined(__linux__) && !defined(__OHOS__)
+  if (owner_.x11_host_ && owner_.controller_displays_.size() > 1)
+    owner_.incoming_controllers_changed_ = true;
+#endif
 }
 
 InputOutcome SessionDeviceManager::ResetToInitialDisplay() {
@@ -1446,17 +1750,33 @@ std::vector<DisplayInfo> SessionDeviceManager::display_info_list() const {
 }
 
 std::vector<HostDisplay> SessionDeviceManager::host_display_list() const {
-  std::lock_guard<std::mutex> lock(display_info_mutex_);
+  const auto snapshot = display_info_list();
   std::vector<HostDisplay> displays;
-  displays.reserve(display_info_list_.size());
-  for (const auto &display : display_info_list_) {
-    displays.push_back({display.name, display.left, display.top, display.right,
+  displays.reserve(snapshot.size());
+  const int extended_slot = ExtendedDisplaySlot();
+  for (const auto &display : snapshot) {
+    // Keep the native device name for capture, resolution and pointer mapping.
+    const auto name = int(displays.size()) == extended_slot ? kCrossDeskVirtualDisplayName : display.name;
+#ifdef _WIN32
+    // Use the same live, name-checked physical bounds as input mapping while
+    // DXGI is rebuilding duplication. Keep the negotiated capture slot order.
+    if (const auto bounds = GetWindowsInputDisplayBounds(display)) {
+      displays.push_back({name, int(bounds->left), int(bounds->top),
+                          int(bounds->right), int(bounds->bottom)});
+      continue;
+    }
+#endif
+    displays.push_back({name, display.left, display.top, display.right,
                         display.bottom});
   }
   return displays;
 }
 
 void SessionDeviceManager::DestroyDevices() {
+#if defined(__linux__) && !defined(__OHOS__)
+  wayland_keyboard_reset_ = true;
+  if (wayland_keyboard_request_.valid()) wayland_keyboard_request_.wait();
+#endif
   {
     std::lock_guard lock(display_captures_mutex_);
     for (auto& [_, capture] : display_captures_)
@@ -1464,6 +1784,9 @@ void SessionDeviceManager::DestroyDevices() {
     display_captures_.clear();
   }
   capture_method_.store("");
+#if defined(__linux__) && !defined(__OHOS__)
+  x11_backend_ = false;
+#endif
   wayland_share_ended_ = false;
   capture_stop_pending_ = false;
   owner_.screen_capturer_is_started_ = false;

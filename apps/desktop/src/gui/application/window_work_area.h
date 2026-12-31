@@ -89,7 +89,7 @@ inline Size NativeFrame([[maybe_unused]] const slint::Window& window,
 #elif defined(__APPLE__)
   return {0, MainWindowInitialPositionYOffset()};
 #else
-  // X11 client-side decorations already occupy space inside the canvas.
+  // Client-side titlebars and native button overlays already occupy the canvas.
   return custom_titlebar ? Size{} : Size{16, 40};
 #endif
 }
@@ -149,15 +149,15 @@ class WindowFit {
     last_area_ = area;
   }
 
-  std::optional<WorkArea> Changed(const slint::Window& window) {
+  std::optional<WorkArea> Changed(const slint::Window& window, bool move_finished = false) {
     const auto now = std::chrono::steady_clock::now();
-    if (now < next_check_) return std::nullopt;
+    if (!move_finished && now < next_check_) return std::nullopt;
     next_check_ = now + std::chrono::milliseconds(350);
     if (window.is_minimized()) return std::nullopt;
     const auto position = window.position();
     if (!last_position_ || *last_position_ != position) {
       last_position_ = position;
-      return std::nullopt;
+      if (!move_finished) return std::nullopt;
     }
     const auto display = DisplayOf(window);
     const auto area = Query(display, window.scale_factor());
@@ -166,18 +166,41 @@ class WindowFit {
     return area;
   }
 
+  // Center on an explicit display without anchoring to a window on another monitor.
+  template <typename Component>
+  bool CenterOnDisplay(const Component& component, SDL_DisplayID display, Size size) {
+    if (!display || !CanPosition(component->window())) return false;
+    const auto area = Query(display, SDL_GetDisplayContentScale(display));
+    if (!area) return false;
+    Remember(display, *area);
+    Apply(component, *area, size, nullptr, false);
+    return true;
+  }
+
   // Open centered, or keep the current anchor when moving between displays.
   template <typename Component>
   void Fit(const Component& component, const WorkArea& area, Size requested,
            const slint::Window* center_on = nullptr) {
+    Apply(component, area, requested, center_on, !center_on);
+  }
+
+  SDL_DisplayID target_display = 0;
+  PreferredSizeKeeper preferred;
+
+ private:
+  template <typename Component>
+  void Apply(const Component& component, const WorkArea& area, Size requested,
+             [[maybe_unused]] const slint::Window* center_on, bool keep_position) {
     auto& window = component->window();
     PlacementRequest request;
     bool custom_titlebar = false;
-    if constexpr (requires { component->get_custom_titlebar(); })
+    if constexpr (requires { component->get_client_titlebar_height(); })
+      custom_titlebar = component->get_client_titlebar_height() > 0;
+    else if constexpr (requires { component->get_custom_titlebar(); })
       custom_titlebar = component->get_custom_titlebar();
     request.frame = NativeFrame(window, custom_titlebar);
     request.client = requested;
-    if (!center_on && CanPosition(window)) {
+    if (keep_position && CanPosition(window)) {
       const auto position = window.position();
       request.position = Point{position.x / area.scale, position.y / area.scale};
     }
@@ -200,10 +223,6 @@ class WindowFit {
     SetPosition(window, fitted.position);
   }
 
-  SDL_DisplayID target_display = 0;
-  PreferredSizeKeeper preferred;
-
- private:
   std::chrono::steady_clock::time_point next_check_{};
   std::optional<slint::PhysicalPosition> last_position_;
   std::optional<WorkArea> last_area_;

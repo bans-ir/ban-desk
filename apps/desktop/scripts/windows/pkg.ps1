@@ -92,11 +92,31 @@ foreach ($file in $payload) {
   }
 }
 
-$driverDir = Join-Path $releaseDir "usbmmidd_v2"
-foreach ($file in "deviceinstaller.exe", "deviceinstaller64.exe", "Win32\usbmmIdd.dll", "x64\usbmmIdd.dll") {
-  if (!(Test-Path -LiteralPath (Join-Path $driverDir $file) -PathType Leaf)) {
-    throw "Missing virtual display driver file: $driverDir\$file"
+$driverDir = Join-Path $releaseDir "vdd"
+# VirtualDrivers/Virtual-Display-Driver 26.12.3 and 24.12.24 (Windows 10).
+# Preserve the exact signed INF, catalog and UMDF binary for each Windows architecture.
+$driverHashes = @{
+  "ARM64\MttVDD.cat" = "eb0b345b0c068b491fb2ee9fbd818db05f4e01889a228028e820834b507bd734"
+  "ARM64\MttVDD.dll" = "b544a546faaef6d70be0fa4312d5034a858e538e5b0260fda3400167883ff22c"
+  "ARM64\MttVDD.inf" = "ffa14f3356037dacd8936158515f3fc8d1679aba6e39c196c9460cd55e7cc46b"
+  "x64\MttVDD.cat" = "ee3501e3120210e16cf198b57cac55b23f4ad41a58f597199d99c47d6a5f5ac8"
+  "x64\MttVDD.dll" = "b0e39e6ea01171f1dca7b047d09100400f40883ce6a4fe1b37eb80ac095d7828"
+  "x64\MttVDD.inf" = "2cb2bbf71a3174bc37e5e12be245eb8b767b6b3aac0ab2b36da55ccc61f943b9"
+  "win10\ARM64\MttVDD.cat" = "11806015a226be96e26d827bf46261fdb3bfdd8c08721c197b2ad2904efcb791"
+  "win10\ARM64\MttVDD.dll" = "01188e8c4a605fcb0dd796d69581acf7491b7be506b06a5456bb86d230a24ca6"
+  "win10\ARM64\MttVDD.inf" = "77c5a9a999d14a7283a77d3d891c355266559a81ae627949f3aa09898ae7712f"
+  "win10\x64\MttVDD.cat" = "08a0093fc9b2e32b287a6f8a77ca4de0a31830d29fc33d2b13a918dc859468f6"
+  "win10\x64\MttVDD.dll" = "c9ca837f57a98fbd43bc416a7f535a95843626e7759eaf85cf0cd7ce334dbb05"
+  "win10\x64\MttVDD.inf" = "550d211fe481e74dfe3f9d724ed78be48b3a9113405965d683d9373e8d672f5d"
+}
+foreach ($file in $driverHashes.Keys) {
+  $path = Join-Path $driverDir $file
+  if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $driverHashes[$file]) {
+    throw "Unexpected Virtual Display Driver file: $path"
   }
+}
+if (!(Test-Path -LiteralPath (Join-Path $driverDir "LICENSE.txt") -PathType Leaf)) {
+  throw "Missing Virtual Display Driver license"
 }
 
 $vbCable = Join-Path $releaseDir "VBCABLE_Driver_Pack46.zip"

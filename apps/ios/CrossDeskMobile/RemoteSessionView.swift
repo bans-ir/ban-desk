@@ -1,4 +1,5 @@
 import SwiftUI
+import GameController
 import UIKit
 import UniformTypeIdentifiers
 
@@ -18,6 +19,20 @@ private enum RemoteKeyboardMetrics {
     static let rowSpacing: CGFloat = 6
     static let cornerRadius: CGFloat = 7
     static let panelPadding: CGFloat = 6
+    static let tabHeight: CGFloat = 36
+
+    // Allow 44 points per key in the 16-unit PC layout and room for
+    // Esc and F1–F12 between the two ends of the toolbar.
+    static let fullKeyboardWidth: CGFloat = 820
+
+    static func minimumPadHeight(width: CGFloat, bottomInset: CGFloat) -> CGFloat {
+        // Leave room for both legends on a number key. The paged layout
+        // also needs tabs and a second row of function keys.
+        let full = width >= fullKeyboardWidth
+        let rows: CGFloat = full ? 5 : 6
+        let keybed = rows * 40 + (rows - 1) * rowSpacing + 2 * panelPadding
+        return RemoteKeyboardInputBar.barHeight + (full ? 0 : tabHeight) + keybed + bottomInset
+    }
 }
 
 private enum RemoteKeyboardMode: String {
@@ -139,14 +154,22 @@ private struct WindowsUnlockSheet: View {
 }
 
 struct RemoteSessionView: View {
+    private struct FileSelection: Identifiable {
+        let generation: UUID
+        var id: UUID { generation }
+    }
+
     @ObservedObject var session: RemoteSessionModel
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.layoutDirection) private var layoutDirection
     @Environment(\.hasVerticalSystemBar) private var hasVerticalSystemBar
+    @Environment(\.displayScale) private var displayScale
     @StateObject private var mouseInput = RemoteMouseInput()
     @State private var draggedMouseBarCenter: CGPoint?
     @State private var gameActive = false
     @State private var showViewOnlyNotice = false
+    @State private var vddWarningExpired = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var editingGameControls = false
     @State private var surfaceFrame = CGRect.zero
     @State private var controlsFrame = CGRect.zero
@@ -165,8 +188,7 @@ struct RemoteSessionView: View {
     @State private var viewport = RemoteViewportState()
     @State private var videoBottom: CGFloat?
     @State private var privacyControlFrames: [CGRect] = []
-    @State private var showingFileImporter = false
-    @State private var fileSelectionGeneration = UUID()
+    @State private var fileSelection: FileSelection?
     @State private var disconnectConfirmationVisible = false
     @State private var cursorPosition: CGPoint?
     @State private var statusMenuVisible = false
@@ -189,6 +211,7 @@ struct RemoteSessionView: View {
         ZStack {
             Color.black.ignoresSafeArea()
             GeometryReader { proxy in
+                let pixels = CGSize(width: proxy.size.width * displayScale, height: proxy.size.height * displayScale)
                 ZStack(alignment: .topLeading) {
                     if let videoRect = RemoteVideoGeometry.aspectFitRect(
                         containerSize: proxy.size,
@@ -233,9 +256,10 @@ struct RemoteSessionView: View {
                         keyboardViewportChanged: keyboardInputVisible ? { keyboardViewport = $0 } : nil,
                         hardwareInputEnabled: !session.viewOnly && session.isConnected && session.hasVideoFrame && scenePhase == .active
                             && !gameActive && !statusMenuVisible && !disconnectConfirmationVisible
-                            && !showingFileImporter && !shortcutManagerVisible && !session.privacyScreen.unlockNotice
+                            && fileSelection == nil && !shortcutManagerVisible && !session.privacyScreen.unlockNotice
                             && !session.windowsUnlockPrompt && session.windowsUnlockNotice == nil
                             && session.remoteUpdateMessage == nil,
+                        supportsPreciseWheel: session.supportsPreciseWheel,
                         captureKeyboard: !keyboardInputVisible || keyboardMode != .system,
                         swapCtrlAndCommand: session.keyboardProfile.isEmpty && session.swapCtrlAndCommand,
                         mappedTypingKeys: session.mappedTypingKeys,
@@ -249,9 +273,14 @@ struct RemoteSessionView: View {
                         pencilDoubleTap: {
                             if let shortcut = shortcutStore.pencilDoubleTap { session.sendShortcut(shortcut) }
                         },
-                        sendTouch: { session.bridge.sendTouch(contacts: $0, display: session.selectedDisplay) },
+                        sendTouch: { contacts in
+                            let release = contacts.count == 1 && contacts[0].count >= 4 && contacts[0][1].intValue == 2
+                            session.bridge.sendTouch(contacts: contacts, display: session.selectedDisplay,
+                                                     focusRequest: session.focusRequest(release: release && !keyboardInputVisible))
+                        },
                         fixedPicture: session.preferences.fixedPicture,
                         virtualMousePan: mouseLayout?.pan,
+                        mouseBarFollowsPointer: mouseBarFollowsPointer,
                         fixedHotspot: mouseLayout?.fixedHotspotOnSurface,
                         controlMode: session.preferences.mouseControlMode,
                         remoteCursorPosition: session.remoteCursorPosition,
@@ -261,7 +290,7 @@ struct RemoteSessionView: View {
                         move: { x, y in
                             mouseInput.position(x: x, y: y)
                             cursorPosition = CGPoint(x: CGFloat(x), y: CGFloat(y))
-                            session.bridge.sendPointer(x: x, y: y, action: .move)
+                            session.bridge.sendPointer(x: x, y: y, action: .move, focusRequest: 0)
                         },
                         leftDown: { x, y in
                             mouseInput.position(x: x, y: y)
@@ -275,10 +304,10 @@ struct RemoteSessionView: View {
                             mouseInput.position(x: x, y: y)
                             mouseInput.clickRight()
                         },
-                        scroll: { x, y, dx, dy in
+                        scroll: { x, y, delta in
                             mouseInput.position(x: x, y: y)
                             cursorPosition = CGPoint(x: CGFloat(x), y: CGFloat(y))
-                            session.sendScroll(x: x, y: y, deltaX: dx, deltaY: dy)
+                            session.sendScroll(x: x, y: y, delta: delta)
                         }
                     )
                     .frame(width: proxy.size.width, height: proxy.size.height)
@@ -287,8 +316,12 @@ struct RemoteSessionView: View {
                 }
                 .frame(width: proxy.size.width, height: proxy.size.height)
                 .clipped()
-                .onAppear { surfaceFrame = proxy.frame(in: .global) }
+                .onAppear {
+                    surfaceFrame = proxy.frame(in: .global)
+                    session.updateDisplayViewport(pixels)
+                }
                 .onValueChange(of: proxy.frame(in: .global)) { surfaceFrame = $0 }
+                .onValueChange(of: pixels) { session.updateDisplayViewport($0) }
             }
             // Remote pointer coordinates are measured from the left edge of the video.
             .environment(\.layoutDirection, .leftToRight)
@@ -318,7 +351,7 @@ struct RemoteSessionView: View {
                 transaction.disablesAnimations = true
             }
 
-            if !session.hasVideoFrame {
+            if !session.hasVideoFrame && !session.adjustingResolution {
                 VStack(spacing: 12) {
                     ProgressView()
                         .tint(.white)
@@ -369,6 +402,31 @@ struct RemoteSessionView: View {
             }
         }
         .overlay(alignment: .top) {
+            ZStack {
+                if !statusMenuVisible && !disconnectConfirmationVisible
+                    && !session.privacyScreen.unlockNotice && session.visiblePrivacyWarning.isEmpty
+                    && !session.windowsUnlockPrompt && session.windowsUnlockNotice == nil
+                    && session.remoteUpdateMessage == nil && scenePhase == .active {
+                    if session.isConnected && session.displayResolutions.vddUnavailable && !vddWarningExpired {
+                        Text("被控端无法启用虚拟显示驱动（VDD），分辨率可能受限。")
+                            .font(.subheadline.weight(.medium))
+                            .multilineTextAlignment(.center)
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 18).padding(.vertical, 11)
+                            .background(sessionStatusBackground)
+                            .task {
+                                try? await Task.sleep(nanoseconds: 6_000_000_000)
+                                if !Task.isCancelled { vddWarningExpired = true }
+                            }
+                    } else if session.adjustingResolution {
+                        ResolutionProgress()
+                            .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: -8)))
+                    }
+                }
+            }
+            .animation(.easeOut(duration: 0.2), value: session.adjustingResolution)
+            .padding(.horizontal, 16).padding(.top, 12)
+            .allowsHitTesting(false)
             if showViewOnlyNotice && session.viewOnly {
                 Text("当前处于仅观看模式")
                     .font(.title3)
@@ -379,6 +437,9 @@ struct RemoteSessionView: View {
                     .padding(.horizontal, 16).padding(.top, 64)
                     .allowsHitTesting(false)
             }
+        }
+        .onValueChange(of: session.isConnected && session.displayResolutions.vddUnavailable) {
+            if !$0 { vddWarningExpired = false }
         }
         .task(id: session.isConnected) {
             showViewOnlyNotice = session.isConnected && session.viewOnly
@@ -429,15 +490,17 @@ struct RemoteSessionView: View {
             mouseInput.send = { x, y, flag, wheel in
                 cursorPosition = CGPoint(x: CGFloat(x), y: CGFloat(y))
                 if flag == 1 || flag == 3 || flag == 5 { systemKeyboardContext.remoteFocusWillChange() }
+                if flag != 0 { session.cancelTextFocus() }
                 switch flag {
-                case 0: session.bridge.sendPointer(x: x, y: y, action: .move)
-                case 1: session.bridge.sendPointer(x: x, y: y, action: .leftDown)
-                case 2: session.bridge.sendPointer(x: x, y: y, action: .leftUp)
-                case 3: session.bridge.sendPointer(x: x, y: y, action: .rightDown)
-                case 4: session.bridge.sendPointer(x: x, y: y, action: .rightUp)
-                case 5: session.bridge.sendPointer(x: x, y: y, action: .middleDown)
-                case 6: session.bridge.sendPointer(x: x, y: y, action: .middleUp)
-                case 7: session.sendScroll(x: x, y: y, deltaX: 0, deltaY: wheel)
+                case 0: session.bridge.sendPointer(x: x, y: y, action: .move, focusRequest: 0)
+                case 1: session.bridge.sendPointer(x: x, y: y, action: .leftDown, focusRequest: 0)
+                case 2: session.bridge.sendPointer(x: x, y: y, action: .leftUp, focusRequest: session.focusRequest(release: !keyboardInputVisible))
+                case 3: session.bridge.sendPointer(x: x, y: y, action: .rightDown, focusRequest: 0)
+                case 4: session.bridge.sendPointer(x: x, y: y, action: .rightUp, focusRequest: 0)
+                case 5: session.bridge.sendPointer(x: x, y: y, action: .middleDown, focusRequest: 0)
+                case 6: session.bridge.sendPointer(x: x, y: y, action: .middleUp, focusRequest: 0)
+                case 7:
+                    session.sendScroll(x: x, y: y, delta: RemoteScrollDelta(vertical: true, amount: wheel, precise: false))
                 default: break
                 }
             }
@@ -449,8 +512,12 @@ struct RemoteSessionView: View {
             editingGameControls = false
             mouseInput.releaseAll()
             mouseInput.send = nil
+            session.cancelTextFocus()
             mouseInput.lastPrimaryInput = nil
             keyboardInputVisible = false
+            // A full-screen picker temporarily covers the session. Keep the
+            // current viewport and the transfer list for the return trip.
+            guard fileSelection == nil else { return }
             viewport = RemoteViewportState()
             cursorPosition = nil
             statusMenuVisible = false
@@ -489,10 +556,20 @@ struct RemoteSessionView: View {
             }
         }
         .onValueChange(of: scenePhase) { phase in
-            if phase != .active { mouseInput.releaseAll() }
+            if phase != .active { mouseInput.releaseAll(); session.cancelTextFocus() }
             if phase == .background { keyboardInputVisible = false }
         }
+        .onReceive(session.editableFieldTapped) { _ in
+            guard scenePhase == .active, !gameActive, !statusMenuVisible, !shortcutManagerVisible,
+                  !session.pictureInPicture.isRendering, !session.pictureInPicture.isPaused,
+                  !session.privacyScreen.unlockNotice, !session.windowsUnlockPrompt,
+                  !disconnectConfirmationVisible, fileSelection == nil,
+                  !keyboardInputVisible, GCKeyboard.coalesced == nil else { return }
+            keyboardMode = .system
+            keyboardInputVisible = true
+        }
         .onValueChange(of: keyboardInputVisible) { visible in
+            session.cancelTextFocus()
             keyboardViewport = visible ? .followInput(mouseInput.lastPrimaryInput) : .keepViewport
             if !visible {
                 animateSystemKeyboardPresentation = true
@@ -514,21 +591,11 @@ struct RemoteSessionView: View {
             mouseInput.position(x: Float(position.x), y: Float(position.y))
             cursorPosition = position
         }
-        .fileImporter(isPresented: $showingFileImporter,
-                      allowedContentTypes: [.item],
-                      allowsMultipleSelection: true) { result in
-            guard fileSelectionGeneration == session.transfers.generation,
-                  session.isConnected, !session.viewOnly else { return }
-            switch result {
-            case .success(let urls):
-                guard !urls.isEmpty else { return }
-                session.sendFiles(urls, generation: fileSelectionGeneration)
-                statusMenuVisible = true
-            case .failure(let error):
-                if (error as? CocoaError)?.code != .userCancelled {
-                    session.transfers.importFailed = true
-                    statusMenuVisible = true
-                }
+        // In a sheet on iPadOS the system picker can ignore taps on Open
+        // near the rounded corner. Give it the full window for hit testing.
+        .fullScreenCover(item: $fileSelection) { selection in
+            TransferDocumentPicker(mode: .open) { urls in
+                session.sendFiles(urls, generation: selection.generation)
             }
         }
         .fullScreenCover(isPresented: $shortcutManagerVisible, onDismiss: {
@@ -646,7 +713,8 @@ struct RemoteSessionView: View {
             let placement = session.preferences.statusOrbPlacement
             let dockedLeading = placement?.dockedLeading ?? false
             let restingOrbCenter = constrainedOrbCenter(
-                CGPoint(x: dockedLeading ? radius : containerSize.width - radius, y: placement?.y ?? 44),
+                CGPoint(x: dockedLeading ? radius : containerSize.width - radius,
+                        y: placement?.centerY(in: containerSize.height) ?? 44),
                 in: containerSize
             )
             let orbCenter = constrainedOrbCenter(restingOrbCenter, in: containerSize,
@@ -656,7 +724,7 @@ struct RemoteSessionView: View {
                                  ? 380 : min(340, max(280, containerSize.width - 160)))
 
             ZStack(alignment: .topLeading) {
-                if gameActive && !statusMenuVisible && !disconnectConfirmationVisible && !showingFileImporter
+                if gameActive && !statusMenuVisible && !disconnectConfirmationVisible && fileSelection == nil
                     && session.remoteUpdateMessage == nil && scenePhase == .active && session.hasVideoFrame {
                     GamePadView(bridge: session.bridge, mouse: mouseInput,
                                 supportsRelativeMouse: session.supportsRelativeMouse, supportsNativeTouch: session.supportsNativeTouch,
@@ -730,10 +798,8 @@ struct RemoteSessionView: View {
                                 keyboardInputVisible.toggle()
                             },
                             chooseFile: {
-                                statusMenuVisible = false
                                 keyboardInputVisible = false
-                                fileSelectionGeneration = session.transfers.generation
-                                showingFileImporter = true
+                                fileSelection = FileSelection(generation: session.transfers.generation)
                             },
                             close: {
                                 withAnimation(.easeOut(duration: 0.14)) {
@@ -818,7 +884,7 @@ struct RemoteSessionView: View {
                 statusMenuVisible = false
                 let end = constrainedOrbCenter(center, in: size, translation: value.translation)
                 session.editSessionPreferences {
-                    $0.statusOrbPlacement = .init(dockedLeading: end.x < size.width / 2, y: end.y)
+                    $0.statusOrbPlacement = .init(dockedLeading: end.x < size.width / 2, y: end.y, height: size.height)
                 }
             }
     }
@@ -853,7 +919,8 @@ struct RemoteSessionView: View {
             // bottom row is reachable without jumping to a different part of a zoomed desktop.
             guard anchor != nil || viewport.scale == 1 else { return 0 }
             return RemoteVideoGeometry.keyboardLift(anchor: anchor ?? CGPoint(x: 0.5, y: 1), video: rect,
-                surfaceSize: surfaceFrame.size, coveredFrames: keyboardGeometry.coveredFrames)
+                surfaceSize: surfaceFrame.size, coveredFrames: keyboardGeometry.coveredFrames,
+                atFit: viewport.scale == 1)
         }
     }
 
@@ -920,7 +987,8 @@ struct RemoteSessionView: View {
             let panelSize = keyboardPanelSize(in: containerSize,
                                              bottomInset: proxy.safeAreaInsets.bottom,
                                              windowSize: windowSize)
-            remoteKeyboardPanel(bottomInset: proxy.safeAreaInsets.bottom)
+            remoteKeyboardPanel(bottomInset: proxy.safeAreaInsets.bottom,
+                                fullKeyboard: panelSize.width >= RemoteKeyboardMetrics.fullKeyboardWidth)
                 .frame(width: panelSize.width, height: panelSize.height)
                 .reportPrivacyControlFrame()
                 .background(RemoteKeyboardPanelFrame(geometry: keyboardGeometry))
@@ -943,7 +1011,7 @@ struct RemoteSessionView: View {
         keyboardMode = .system
     }
 
-    private func remoteKeyboardPanel(bottomInset: CGFloat) -> some View {
+    private func remoteKeyboardPanel(bottomInset: CGFloat, fullKeyboard: Bool) -> some View {
         Group {
             if keyboardMode == .shortcuts || (waitingForSystemKeyboard && previousKeyboardMode == .shortcuts) {
                 RemoteShortcutPanel(store: shortcutStore, session: session,
@@ -958,6 +1026,7 @@ struct RemoteSessionView: View {
                     })
             } else {
                 RemoteComputerKeyboard(session: session, inputContext: systemKeyboardContext,
+                    fullKeyboard: fullKeyboard,
                     switchKeyboard: returnToSystemKeyboard,
                     showShortcuts: { previousKeyboardMode = .shortcuts; keyboardMode = .shortcuts },
                     dismiss: { keyboardInputVisible = false })
@@ -970,10 +1039,14 @@ struct RemoteSessionView: View {
     private func keyboardPanelSize(in containerSize: CGSize,
                                    bottomInset: CGFloat = 0,
                                    windowSize: CGSize? = nil) -> CGSize {
-        CGSize(width: min(780, max(0, containerSize.width)),
-               height: min(containerSize.height,
-                           keyboardGeometry.panelHeight(in: windowSize ?? containerSize,
-                                                        bottomInset: bottomInset)))
+        let isPad = UIDevice.current.userInterfaceIdiom == .pad
+        let width = isPad ? containerSize.width : min(780, containerSize.width)
+        let nativeHeight = keyboardGeometry.panelHeight(in: windowSize ?? containerSize,
+                                                        bottomInset: bottomInset)
+        // A floating or hardware keyboard can leave us with no docked height,
+        // or only a small accessory bar. Never squeeze the iPad rows to fit it.
+        let minimum = isPad ? RemoteKeyboardMetrics.minimumPadHeight(width: width, bottomInset: bottomInset) : 0
+        return CGSize(width: max(0, width), height: min(containerSize.height, max(nativeHeight, minimum)))
     }
 
     private func keyboardCenter(in containerSize: CGSize,
@@ -987,7 +1060,7 @@ struct RemoteSessionView: View {
         // Global touch coordinates are physical, while SwiftUI mirrors placement in RTL.
         let dx = layoutDirection == .rightToLeft ? -translation.width : translation.width
         let horizontalMargin = min(Self.orbDiameter / 2, size.width / 2)
-        let verticalMargin = min(39, size.height / 2)
+        let verticalMargin = min(MobileSessionPreferences.OrbPlacement.margin, size.height / 2)
         return CGPoint(
             x: min(max(point.x + dx, horizontalMargin), size.width - horizontalMargin),
             y: min(max(point.y + translation.height, verticalMargin), size.height - verticalMargin)
@@ -1199,7 +1272,7 @@ private enum RemoteComputerKeyAction {
 private struct RemoteComputerKey {
     let title: String?
     let symbol: String?
-    let width: CGFloat
+    private(set) var width: CGFloat
     let style: RemoteKeyboardKeyStyle
     let action: RemoteComputerKeyAction
 
@@ -1258,6 +1331,12 @@ private struct RemoteComputerKey {
         }
     }
 
+    func sized(_ width: CGFloat) -> Self {
+        var key = self
+        key.width = width
+        return key
+    }
+
     func character(shift: Bool) -> String? {
         guard case let .stroke(code) = action, let title else { return nil }
         if (0x41...0x5A).contains(code) { return shift ? title : title.lowercased() }
@@ -1274,62 +1353,84 @@ private struct RemoteComputerKey {
 private enum RemoteComputerKeyboardPage: String, CaseIterable {
     case input = "字母数字"
     case controls = "符号功能"
+}
 
-    var rows: [[RemoteComputerKey]] {
-        let shift = RemoteComputerKey(symbol: "shift", 0x10, isModifier: true)
-        let backspace = RemoteComputerKey(symbol: "delete.left", 0x08, style: .special)
-        switch self {
-        case .input:
+private enum RemoteComputerKeys {
+    typealias Key = RemoteComputerKey
+
+    private static let digits: [Key] = [
+        .init("!\n1", 0x31), .init("@\n2", 0x32), .init("#\n3", 0x33),
+        .init("$\n4", 0x34), .init("%\n5", 0x35), .init("^\n6", 0x36),
+        .init("&\n7", 0x37), .init("*\n8", 0x38), .init("(\n9", 0x39),
+        .init(")\n0", 0x30)
+    ]
+    private static func letters(_ row: String) -> [Key] {
+        row.utf8.map { Key(String(UnicodeScalar($0)), UInt($0)) }
+    }
+    private static let upper = letters("QWERTYUIOP")
+    private static let middle = letters("ASDFGHJKL")
+    private static let lower = letters("ZXCVBNM")
+    private static let grave = Key("~\n`", 0xC0)
+    private static let numberSymbols = [Key("_\n-", 0xBD), Key("+\n=", 0xBB)]
+    private static let brackets = [Key("{\n[", 0xDB), Key("}\n]", 0xDD)]
+    private static let backslash = Key("|\n\\", 0xDC)
+    private static let quotes = [Key(":\n;", 0xBA), Key("\"\n'", 0xDE)]
+    private static let punctuation = [Key("<\n,", 0xBC), Key(">\n.", 0xBE), Key("?\n/", 0xBF)]
+    private static let functions = (1...12).map { Key("F\($0)", 0x6F + UInt($0)) }
+    private static let escape = Key("Esc", 0x1B, style: .special)
+    private static let tab = Key("Tab", 0x09, style: .special)
+    private static let caps = Key("Caps", 0x14)
+    private static let insert = Key("Ins", 0x2D)
+    private static let delete = Key("Del", 0x2E)
+    private static let home = Key("Home", 0x24)
+    private static let end = Key("End", 0x23)
+    private static let pageUp = Key("PgUp", 0x21)
+    private static let pageDown = Key("PgDn", 0x22)
+    private static let left = Key("←", 0x25)
+    private static let up = Key("↑", 0x26)
+    private static let down = Key("↓", 0x28)
+    private static let right = Key("→", 0x27)
+    private static let shift = Key(symbol: "shift", 0x10, isModifier: true)
+    private static let backspace = Key(symbol: "delete.left", 0x08, style: .special)
+    private static let space = Key(NSLocalizedString("空格", comment: ""), 0x20, width: 2.6)
+    private static let enter = Key(NSLocalizedString("回车", comment: ""), 0x0D, width: 1.4, style: .special)
+
+    static let toolbar = [escape] + functions
+    private static let symbols = [grave] + numberSymbols + brackets + [backslash] + quotes + punctuation
+    private static let input = [digits, upper, middle, [shift] + lower + [backspace]]
+    static let inputEdgeKeyCount = CGFloat(lower.count + 2)
+
+    static func rows(page: RemoteComputerKeyboardPage, compact: Bool, fullKeyboard: Bool,
+                     modifiers: [Key]) -> [[Key]] {
+        if fullKeyboard {
+            // Each row spans 16 key widths, including the navigation column.
+            let modifierWidth: CGFloat = 6 / CGFloat(modifiers.count)
             return [
-                [.init("!\n1", 0x31), .init("@\n2", 0x32), .init("#\n3", 0x33),
-                 .init("$\n4", 0x34), .init("%\n5", 0x35), .init("^\n6", 0x36),
-                 .init("&\n7", 0x37), .init("*\n8", 0x38), .init("(\n9", 0x39),
-                 .init(")\n0", 0x30)],
-                [.init("Q", 0x51), .init("W", 0x57), .init("E", 0x45),
-                 .init("R", 0x52), .init("T", 0x54), .init("Y", 0x59),
-                 .init("U", 0x55), .init("I", 0x49), .init("O", 0x4F),
-                 .init("P", 0x50)],
-                [.init("A", 0x41), .init("S", 0x53), .init("D", 0x44),
-                 .init("F", 0x46), .init("G", 0x47), .init("H", 0x48),
-                 .init("J", 0x4A), .init("K", 0x4B), .init("L", 0x4C)],
-                [shift, .init("Z", 0x5A), .init("X", 0x58), .init("C", 0x43),
-                 .init("V", 0x56), .init("B", 0x42), .init("N", 0x4E),
-                 .init("M", 0x4D), backspace]
-            ]
-        case .controls:
-            return [
-                [.init("~\n`", 0xC0), .init("_\n-", 0xBD), .init("+\n=", 0xBB),
-                 .init("{\n[", 0xDB), .init("}\n]", 0xDD), .init("|\n\\", 0xDC),
-                 .init(":\n;", 0xBA), .init("\"\n'", 0xDE),
-                 .init("<\n,", 0xBC), .init(">\n.", 0xBE), .init("?\n/", 0xBF)],
-                [.init("F1", 0x70), .init("F2", 0x71), .init("F3", 0x72),
-                 .init("F4", 0x73), .init("F5", 0x74), .init("F6", 0x75)],
-                [.init("F7", 0x76), .init("F8", 0x77), .init("F9", 0x78),
-                 .init("F10", 0x79), .init("F11", 0x7A), .init("F12", 0x7B)],
-                [.init("Esc", 0x1B, style: .special), .init("Tab", 0x09, style: .special),
-                 .init("Caps", 0x14), .init("Ins", 0x2D), .init("Del", 0x2E),
-                 .init("Home", 0x24), .init("End", 0x23)],
-                [shift, .init("←", 0x25), .init("↑", 0x26), .init("↓", 0x28),
-                 .init("→", 0x27), .init("PgUp", 0x21), .init("PgDn", 0x22), backspace]
+                [grave] + digits + numberSymbols + [backspace.sized(2), delete],
+                [tab.sized(1.5)] + upper + brackets + [backslash.sized(1.5), home],
+                [caps.sized(1.75)] + middle + quotes + [enter.sized(2.25), end],
+                [shift.sized(2)] + lower + punctuation + [shift, up, insert, pageUp],
+                modifiers.map { $0.sized(modifierWidth) } + [space.sized(6), left, down, right, pageDown]
             ]
         }
-    }
-
-    func rows(compact: Bool) -> [[RemoteComputerKey]] {
-        let rows = self.rows
-        guard compact, self == .controls else { return rows }
-        // Landscape has room for one full function-key row, leaving the same
-        // five-row height budget as the input page (including common keys).
-        return [rows[0], rows[1] + rows[2], rows[3], rows[4]]
+        let common = modifiers + [space, enter]
+        if page == .input { return input + [common] }
+        let functionRows = compact ? [functions] : [Array(functions.prefix(6)), Array(functions.suffix(6))]
+        return [symbols] + functionRows + [
+            [escape, tab, caps, insert, delete, home, end],
+            [shift, left, up, down, right, pageUp, pageDown, backspace],
+            common
+        ]
     }
 }
 
 private struct RemoteComputerKeyboard: View {
     @ObservedObject var session: RemoteSessionModel
     let inputContext: RemoteKeyboardInputContext
+    let fullKeyboard: Bool
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.scenePhase) private var scenePhase
-    @State private var deleteRepeat: (code: UInt, task: Task<Void, Never>)?
+    @State private var deleteRepeat: RemoteDeleteRepeat?
     @StateObject private var feedback = RemoteKeyboardFeedback()
     let switchKeyboard: () -> Void
     let showShortcuts: () -> Void
@@ -1337,7 +1438,7 @@ private struct RemoteComputerKeyboard: View {
     @State private var activeModifiers: Set<UInt> = []
     @State private var page: RemoteComputerKeyboardPage = .input
 
-    private var commonRow: [RemoteComputerKey] {
+    private var modifierKeys: [RemoteComputerKey] {
         let platform = session.remotePlatform.rawValue
         var keys = [RemoteComputerKey("Ctrl", 0x11, isModifier: true)]
         if session.remotePlatform == .windows {
@@ -1346,11 +1447,8 @@ private struct RemoteComputerKeyboard: View {
         } else {
             keys.append(.init(RemoteShortcut.modifierName(91, platform: platform), 0x5B, isModifier: true))
         }
-        return keys + [
-            .init(RemoteShortcut.modifierName(18, platform: platform), 0x12, isModifier: true),
-            .init(NSLocalizedString("空格", comment: ""), 0x20, width: 2.6),
-            .init(NSLocalizedString("回车", comment: ""), 0x0D, width: 1.4, style: .special)
-        ]
+        keys.append(.init(RemoteShortcut.modifierName(18, platform: platform), 0x12, isModifier: true))
+        return keys
     }
 
     var body: some View {
@@ -1372,60 +1470,44 @@ private struct RemoteComputerKeyboard: View {
                 },
                 dismissAccessibilityLabel: NSLocalizedString("收起电脑键盘", comment: "")
             ) {
-                if verticalSizeClass == .compact {
+                if fullKeyboard {
+                    RemoteComputerKeyboardRow(keys: RemoteComputerKeys.toolbar,
+                        activeModifiers: activeModifiers, action: handleKey, deleteTouch: handleDeleteTouch)
+                        .padding(.top, RemoteKeyboardMetrics.panelPadding)
+                } else if verticalSizeClass == .compact {
                     pageTabs
                 } else {
                     Spacer(minLength: 0)
                 }
             }
 
-            if verticalSizeClass != .compact {
+            if !fullKeyboard && verticalSizeClass != .compact {
                 pageTabs
                     .padding(.horizontal, RemoteKeyboardMetrics.panelPadding)
             }
 
             GeometryReader { proxy in
-                // Anchor both bottom rows to the input page's dimensions so
-                // shared controls keep their size and position across pages.
-                let inputRows = RemoteComputerKeyboardPage.input
-                    .rows(compact: verticalSizeClass == .compact)
-                let rows = page.rows(compact: verticalSizeClass == .compact)
-                let inputRowCount = CGFloat(inputRows.count)
-                let sharedRowHeight = max(0, (proxy.size.height -
-                    inputRowCount * RemoteKeyboardMetrics.rowSpacing) / (inputRowCount + 1))
-                let inputEdgeRow = inputRows.last ?? []
-                let edgeKeyWidth = max(0, proxy.size.width -
-                    CGFloat(max(0, inputEdgeRow.count - 1)) * RemoteKeyboardMetrics.keySpacing) /
-                    max(1, inputEdgeRow.reduce(CGFloat.zero) { $0 + $1.width })
+                let rows = RemoteComputerKeys.rows(page: page, compact: verticalSizeClass == .compact,
+                                                   fullKeyboard: fullKeyboard, modifiers: modifierKeys)
+                // The last two rows keep their positions when changing pages.
+                let spacing = RemoteKeyboardMetrics.rowSpacing
+                let sharedHeight = max(0, (proxy.size.height - 4 * spacing) / 5)
+                let upperCount = rows.count - 2
+                let edgeCount = RemoteComputerKeys.inputEdgeKeyCount
+                let edgeWidth = max(0, proxy.size.width -
+                    (edgeCount - 1) * RemoteKeyboardMetrics.keySpacing) / edgeCount
 
-                VStack(spacing: RemoteKeyboardMetrics.rowSpacing) {
-                    VStack(spacing: RemoteKeyboardMetrics.rowSpacing) {
-                        ForEach(Array(rows.dropLast().enumerated()), id: \.offset) { _, row in
-                            RemoteComputerKeyboardRow(
-                                keys: row,
-                                activeModifiers: activeModifiers,
-                                action: handleKey, deleteTouch: handleDeleteTouch
-                            )
-                        }
-                    }
-                    .frame(maxHeight: .infinity)
-
-                    if let row = rows.last {
+                VStack(spacing: spacing) {
+                    ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                         RemoteComputerKeyboardRow(
                             keys: row,
                             activeModifiers: activeModifiers,
                             action: handleKey, deleteTouch: handleDeleteTouch,
-                            fixedEdgeWidth: edgeKeyWidth
+                            fullKeyboard: fullKeyboard,
+                            fixedEdgeWidth: !fullKeyboard && index == upperCount ? edgeWidth : nil
                         )
-                        .frame(height: sharedRowHeight)
+                        .frame(height: index < upperCount ? nil : sharedHeight)
                     }
-
-                    RemoteComputerKeyboardRow(
-                        keys: commonRow,
-                        activeModifiers: activeModifiers,
-                        action: handleKey, deleteTouch: handleDeleteTouch
-                    )
-                    .frame(height: sharedRowHeight)
                 }
                 .frame(width: proxy.size.width, height: proxy.size.height)
             }
@@ -1462,7 +1544,7 @@ private struct RemoteComputerKeyboard: View {
                 .accessibilityAddTraits(page == item ? .isSelected : [])
             }
         }
-        .frame(height: 36)
+        .frame(height: RemoteKeyboardMetrics.tabHeight)
     }
 
     private func handleKey(_ key: RemoteComputerKey) {
@@ -1507,18 +1589,13 @@ private struct RemoteComputerKeyboard: View {
         activeModifiers.removeAll()
         feedback.keyPressed()
         session.sendKeyChord(code, modifiers: modifiers)
-        let task = Task { @MainActor [session] in
-            try? await Task.sleep(nanoseconds: 400_000_000)
-            while !Task.isCancelled {
-                session.sendKeyChord(code, modifiers: modifiers)
-                try? await Task.sleep(nanoseconds: 60_000_000)
-            }
+        deleteRepeat = RemoteDeleteRepeat(code: code) { [session] in
+            session.sendKeyChord(code, modifiers: modifiers)
         }
-        deleteRepeat = (code, task)
     }
 
     private func stopDeleteRepeat() {
-        deleteRepeat?.task.cancel()
+        deleteRepeat?.cancel()
         deleteRepeat = nil
     }
 
@@ -1533,6 +1610,7 @@ private struct RemoteComputerKeyboardRow: View {
     let activeModifiers: Set<UInt>
     let action: (RemoteComputerKey) -> Void
     let deleteTouch: (UInt, Bool) -> Void
+    var fullKeyboard = false
     var fixedEdgeWidth: CGFloat? = nil
 
     var body: some View {
@@ -1544,12 +1622,14 @@ private struct RemoteComputerKeyboardRow: View {
             let keySpace = max(0, proxy.size.width -
                                2 * (edgeWidth ?? 0) -
                                CGFloat(max(0, keys.count - 1)) * spacing)
-            let unitWidth = keySpace / totalWidth
+            // A wide PC key also spans the gaps between the columns it occupies.
+            // This aligns the arrows and navigation keys across unequal rows.
+            let unitWidth = fullKeyboard ? (proxy.size.width + spacing) / totalWidth : keySpace / totalWidth
 
             HStack(spacing: spacing) {
                 ForEach(Array(keys.enumerated()), id: \.offset) { index, key in
-                    let width = index == 0 || index == keys.count - 1
-                        ? (edgeWidth ?? unitWidth * key.width) : unitWidth * key.width
+                    let width = max(0, unitWidth * key.width - (fullKeyboard ? spacing : 0))
+                    let isEdge = index == 0 || index == keys.count - 1
                     let isActive = key.modifierCode.map(activeModifiers.contains) ?? false
                     let visibleSymbol = isActive && key.symbol == "shift"
                         ? "shift.fill" : key.symbol
@@ -1561,7 +1641,7 @@ private struct RemoteComputerKeyboardRow: View {
                     ) {
                         action(key)
                     }
-                    .frame(width: width)
+                    .frame(width: isEdge ? (edgeWidth ?? width) : width)
                     .overlay {
                         if case let .stroke(code) = key.action, code == 0x08 || code == 0x2E {
                             RemoteDeleteKeyTouch { deleteTouch(code, $0) }
@@ -1885,7 +1965,7 @@ private struct FloatingSessionMenu: View {
                 Toggle(NSLocalizedString("双向自动同步文本剪贴板", comment: ""),
                        isOn: Binding(get: { session.clipboardSyncEnabled }, set: session.setClipboardSync))
                     .font(.subheadline)
-                Text(NSLocalizedString("仅本次会话。返回前台时会发送新复制的文本。远端复制的文本会覆盖本机剪贴板。", comment: ""))
+                Text(NSLocalizedString("默认开启。返回前台时会发送新复制的文本。远端复制的文本会覆盖本机剪贴板。", comment: ""))
                     .font(.caption).foregroundStyle(MobileTheme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 TextField(NSLocalizedString("要发送到远端的文本", comment: ""), text: $clipboardDraft, axis: .vertical)
@@ -1951,7 +2031,7 @@ private struct FloatingSessionMenu: View {
                         if !wheelFirst { invertWheelButton }
                         if session.remotePlatform != .unknown {
                             FloatingControlButton(title: NSLocalizedString("按键映射", comment: ""),
-                                                  symbol: "keyboard", selected: !session.keyboardProfile.isEmpty) {
+                                                  symbol: "arrow.left.arrow.right.square", selected: !session.keyboardProfile.isEmpty) {
                                 showingMapping = true
                             }
                         }
@@ -1983,7 +2063,7 @@ private struct FloatingSessionMenu: View {
                         }
                     }
                     Menu {
-                        ForEach(Array(session.displays.enumerated()), id: \.offset) { index, name in
+                        ForEach(session.displays.enumerated().filter { session.isDisplayVisible($0.offset) }, id: \.offset) { index, name in
                             Button {
                                 releaseMouse()
                                 session.selectDisplay(index)
@@ -1994,10 +2074,12 @@ private struct FloatingSessionMenu: View {
                                     Text(name)
                                 }
                             }
+                            .disabled(!session.canSelectDisplay(index))
                         }
                     } label: {
                         FloatingControlLabel(title: NSLocalizedString("显示器", comment: ""), icon: Image(systemName: "display"))
                     }
+                    .disabled(session.displayFixed)
                     .buttonStyle(.plain)
 
                     FloatingControlButton(title: NSLocalizedString("画面设置", comment: ""), symbol: "slider.horizontal.3") {
@@ -2008,8 +2090,8 @@ private struct FloatingSessionMenu: View {
                         session.editSessionPreferences { $0.autoRotate.toggle() }
                     }
                     FloatingControlButton(
-                        title: session.audioEnabled ? NSLocalizedString("声音", comment: "") : NSLocalizedString("静音", comment: ""),
-                        symbol: session.audioEnabled ? "speaker.wave.2" : "speaker.slash",
+                        title: session.preferences.audioEnabled ? NSLocalizedString("声音", comment: "") : NSLocalizedString("静音", comment: ""),
+                        symbol: session.preferences.audioEnabled ? "speaker.wave.2" : "speaker.slash",
                         action: session.toggleAudio
                     )
                     if !session.viewOnly && session.supportsMicrophone {
@@ -2330,6 +2412,10 @@ private struct TransferList: View {
 
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 0) {
+            if transfers.importFailed {
+                Text(NSLocalizedString("无法读取所选文件，请重试", comment: ""))
+                    .font(.caption).foregroundStyle(MobileTheme.error)
+            }
             if transfers.items.isEmpty {
                 VStack(spacing: 10) {
                     Image(systemName: "clock.arrow.circlepath").font(.largeTitle)
@@ -2374,23 +2460,25 @@ private struct TransferList: View {
         }
         .sheet(item: $export) { item in
             if let url = item.receivedURL {
-                FileExportPicker(url: url) { transfers.didExport(item) }
+                TransferDocumentPicker(mode: .export(url)) { _ in transfers.didExport(item) }
             }
         }
     }
 }
 
-private struct FileExportPicker: UIViewControllerRepresentable {
+private struct TransferDocumentPicker: UIViewControllerRepresentable {
+    enum Mode { case open, export(URL) }
+
     @Environment(\.dismiss) private var dismiss
-    let url: URL
-    let onSaved: () -> Void
+    let mode: Mode
+    let onPick: ([URL]) -> Void
 
     final class Coordinator: NSObject, UIDocumentPickerDelegate {
-        let picker: FileExportPicker
-        init(_ picker: FileExportPicker) { self.picker = picker }
+        let picker: TransferDocumentPicker
+        init(_ picker: TransferDocumentPicker) { self.picker = picker }
 
         func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
-            if !urls.isEmpty { picker.onSaved() }
+            if !urls.isEmpty { picker.onPick(urls) }
             picker.dismiss()
         }
 
@@ -2402,7 +2490,14 @@ private struct FileExportPicker: UIViewControllerRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
-        let controller = UIDocumentPickerViewController(forExporting: [url], asCopy: true)
+        let controller: UIDocumentPickerViewController
+        switch mode {
+        case .open:
+            controller = UIDocumentPickerViewController(forOpeningContentTypes: [.item], asCopy: false)
+            controller.allowsMultipleSelection = true
+        case .export(let url):
+            controller = UIDocumentPickerViewController(forExporting: [url], asCopy: true)
+        }
         controller.delegate = context.coordinator
         return controller
     }
@@ -2575,14 +2670,72 @@ private struct FloatingNetworkStatistics: View {
     }
 }
 
+private struct ResolutionProgress: View {
+    private var label: some View {
+        HStack(spacing: 10) {
+            ProgressView().controlSize(.small).tint(.secondary).accessibilityHidden(true)
+            Text(NSLocalizedString("屏幕尺寸自适应调整中", comment: ""))
+                .font(.subheadline.weight(.medium)).foregroundStyle(.primary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 18).padding(.vertical, 11)
+        .frame(minHeight: 44)
+        .accessibilityElement(children: .combine)
+    }
+
+    var body: some View {
+        if #available(iOS 26.0, *) {
+            label.glassEffect(.regular, in: Capsule())
+        } else {
+            label.background(.regularMaterial, in: Capsule())
+                .shadow(color: .black.opacity(0.14), radius: 10, y: 3)
+        }
+    }
+}
+
+private struct DisplayScaleSlider: View {
+    let options: [Int]
+    let percent: Int
+    let commit: (Int) -> Void
+    @State private var preview: Int?
+
+    var body: some View {
+        let index = options.firstIndex(of: preview ?? percent) ?? 0
+        HStack(spacing: 10) {
+            Text("DPI").foregroundStyle(MobileTheme.secondary).accessibilityHidden(true)
+            Slider(value: Binding(get: { Double(index) }, set: { value in
+                let next = Int(value.rounded())
+                if options.indices.contains(next) { preview = options[next] }
+            }),
+                   in: 0...Double(options.count - 1), step: 1) { editing in
+                if !editing, let preview {
+                    self.preview = nil
+                    commit(preview)
+                }
+            }
+            .accessibilityLabel("DPI")
+            .accessibilityValue(Text(verbatim: "\(options[index])%"))
+            .accessibilityAdjustableAction { direction in
+                let next = index + (direction == .increment ? 1 : -1)
+                if options.indices.contains(next) { commit(options[next]) }
+            }
+            Text(verbatim: "\(options[index])%").monospacedDigit().accessibilityHidden(true)
+        }
+        .font(.caption)
+    }
+}
+
 private struct FloatingVideoSettings: View {
     @ObservedObject var session: RemoteSessionModel
     @State private var showingResolutions = false
 
     var body: some View {
         let display = session.displayResolutions.display(session.selectedDisplay)
-        let canChooseResolution = !session.viewOnly && session.isConnected && !session.displayResolutions.pending
-            && !session.privacyScreen.unlockNotice && display?.modes.isEmpty == false
+        let request = session.displayResolutions.requested
+        let pendingScale = request?.display_id == session.selectedDisplay ? request?.scale_percent : nil
+        let canAdjust = !session.viewOnly && session.isConnected && !session.displayResolutions.pending
+            && !session.privacyScreen.unlockNotice && session.privacyScreen.userDesktop
+        let canChooseResolution = canAdjust && display?.modes.isEmpty == false
 
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 5) {
@@ -2601,7 +2754,27 @@ private struct FloatingVideoSettings: View {
                     .background(Color.secondary.opacity(0.1), in: RoundedRectangle(cornerRadius: 7))
                 }
                 .disabled(!canChooseResolution)
-                if session.displayResolutions.pending {
+                if let display, !display.modes.isEmpty {
+                    Toggle(isOn: Binding(
+                        get: { session.displayResolutions.follows(display) },
+                        set: { session.updateDisplayResolution(for: display, follow: $0) }
+                    )) {
+                        Text(NSLocalizedString("跟随本机屏幕", comment: "")).font(.subheadline)
+                    }
+                    .padding(.leading, 12)
+                    .disabled(!canChooseResolution)
+                }
+                if session.adjustingResolution {
+                    ResolutionProgress()
+                }
+                if let display, !display.scaleOptions.isEmpty {
+                    DisplayScaleSlider(options: display.scaleOptions, percent: pendingScale ?? display.scalePercent) {
+                        session.updateDisplayScale($0, for: display)
+                    }
+                    .id(display.scaleKey)
+                    .disabled(!canAdjust)
+                }
+                if pendingScale != nil {
                     Text(NSLocalizedString("等待电脑端确认…", comment: "")).font(.caption).foregroundStyle(MobileTheme.secondary)
                 } else if session.displayResolutions.failed {
                     Text(NSLocalizedString("调整失败，请重试。", comment: "")).font(.caption).foregroundStyle(MobileTheme.secondary)
@@ -2617,12 +2790,18 @@ private struct FloatingVideoSettings: View {
                         get: { session.videoSettings.selection.frameRate },
                         set: { session.updateVideoSettings(frameRate: $0) }
                        ))
+            settingRow(NSLocalizedString("画面偏好", comment: ""), options: VideoAdaptationPolicy.allCases.map(\.title),
+                       values: VideoAdaptationPolicy.allCases.map { $0.bridgeValue.rawValue },
+                       selection: Binding(
+                        get: { session.videoSettings.selection.preference },
+                        set: { session.updateVideoSettings(preference: $0) }
+                       ))
         }
         .padding(.vertical, 2)
         .sheet(isPresented: $showingResolutions) {
             if let display {
                 DisplayResolutionList(display: display) { mode in
-                    session.updateDisplayResolution(mode, displayID: display.display_id, displayKey: display.display_key)
+                    session.updateDisplayResolution(for: display, follow: false, mode: mode)
                 }
             }
         }
@@ -2654,20 +2833,21 @@ private struct DisplayResolutionList: View {
     var body: some View {
         let modes = Set(display.modes).sorted { ($0.width, $0.height) > ($1.width, $1.height) }
         NavigationStack {
-            List(modes, id: \.self) { mode in
-                Button {
-                    select(mode)
-                    dismiss()
-                } label: {
-                    HStack {
-                        Text(mode.label).foregroundStyle(.primary)
-                        Spacer()
-                        if mode == display.current {
-                            Image(systemName: "checkmark").accessibilityHidden(true)
+            List {
+                ForEach(modes, id: \.self) { mode in
+                    let selected = mode == display.current
+                    Button {
+                        select(mode)
+                        dismiss()
+                    } label: {
+                        HStack {
+                            Text(mode.label).foregroundStyle(.primary)
+                            Spacer()
+                            if selected { Image(systemName: "checkmark").accessibilityHidden(true) }
                         }
                     }
+                    .accessibilityAddTraits(selected ? .isSelected : [])
                 }
-                .accessibilityAddTraits(mode == display.current ? .isSelected : [])
             }
             .navigationTitle(NSLocalizedString("被控端分辨率", comment: ""))
             .navigationBarTitleDisplayMode(.inline)
@@ -2940,9 +3120,11 @@ private struct KeyboardMappingSheet: View {
     @State private var device = false
     @State private var reset = false
     @State private var error = false
+    @State private var duplicate = false
     private var mac: Bool { session.remotePlatform == .macos }
 
     private func load(restore: Bool = false) {
+        duplicate = false
         let defaults = UserDefaults.standard
         let platform = defaults.string(forKey: session.keyboardMappingKey(device: false)) ?? ""
         let existing = defaults.string(forKey: session.keyboardMappingKey(device: true))
@@ -2954,6 +3136,7 @@ private struct KeyboardMappingSheet: View {
     }
 
     private func change(_ op: String, _ index: Int, row: Int = -1) {
+        duplicate = false
         if op == "preset" && index == 3 {
             draft?.preset = index
             return
@@ -2962,7 +3145,7 @@ private struct KeyboardMappingSheet: View {
             current.profile, mac: mac, swap: session.swapCtrlAndCommand,
             op: op, index: index, row: row
         ) else {
-            error = true
+            if op == "source" { duplicate = true } else { error = true }
             return
         }
         draft = next
@@ -2977,6 +3160,37 @@ private struct KeyboardMappingSheet: View {
         else { UserDefaults.standard.set(value.profile, forKey: key) }
         session.reloadKeyboardMapping()
         dismiss()
+    }
+
+    private func replacement(_ value: HardwareKeyMapping, row: Int) -> some View {
+        let rule = value.rules[row]
+        let keys = HStack(spacing: 6) {
+            Picker("本地按键", selection: Binding(get: { rule.source }, set: { change("source", $0, row: row) })) {
+                ForEach(value.fromKeys.indices, id: \.self) { i in
+                    Text(verbatim: value.fromKeys[i]).tag(i)
+                        .disabled(value.rules.contains { $0.source == i && i != rule.source })
+                }
+            }.labelsHidden().pickerStyle(.menu)
+            Image(systemName: "arrow.right").font(.caption).foregroundStyle(.secondary)
+            Picker("远端按键", selection: Binding(get: { rule.target }, set: { change("target", $0, row: row) })) {
+                ForEach(value.toKeys.indices, id: \.self) { i in Text(verbatim: value.toKeys[i]).tag(i) }
+            }.labelsHidden().pickerStyle(.menu)
+        }
+        let actions = HStack(spacing: 6) {
+            Toggle(isOn: Binding(get: { rule.enabled }, set: { _ in change("toggle", 0, row: row) })) {
+                Text(verbatim: value.fromKeys[rule.source] + " → " + value.toKeys[rule.target])
+            }.labelsHidden()
+            Button(role: .destructive) { change("remove", 0, row: row) } label: {
+                Label("删除", systemImage: "trash").labelStyle(.iconOnly).frame(minWidth: 32, minHeight: 40)
+            }.buttonStyle(.borderless)
+        }
+        return ViewThatFits(in: .horizontal) {
+            HStack { keys.fixedSize(); Spacer(minLength: 0); actions.fixedSize() }
+            VStack(alignment: .leading, spacing: 4) {
+                keys
+                HStack { Spacer(); actions }
+            }
+        }.font(.subheadline)
     }
 
     var body: some View {
@@ -3007,6 +3221,15 @@ private struct KeyboardMappingSheet: View {
                             Spacer()
                             Text("远端按键")
                         }
+                    }
+                    Section {
+                        Button { change("add", 0) } label: {
+                            Label("添加替代规则", systemImage: "plus")
+                        }.disabled(!value.canAdd)
+                        ForEach(value.rules.indices, id: \.self) { row in
+                            replacement(value, row: row)
+                        }
+                        if duplicate { Text("这个本地按键已有替代规则").foregroundColor(.red) }
                     }
                 }
                 Section {

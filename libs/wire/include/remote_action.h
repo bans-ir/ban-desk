@@ -17,6 +17,7 @@
 #include <remote_cursor_shape.h>
 #include <video_frame_rates.h>
 #include <display_resolution.h>
+#include <display_stream_id.h>
 
 namespace crossdesk {
 
@@ -46,7 +47,12 @@ enum ControlType {
   display_windows = 21,
   disconnect_lock_request = 22,
   disconnect_lock_result = 23,
+  text_focus = 24,
+  create_virtual_display = 25,
+  virtual_display_result = 26,
 };
+
+enum class TextFocusState { unknown, editable, not_editable, secure };
 
 enum class MicrophoneState { off, ready, busy, unavailable };
 struct MicrophoneControl {
@@ -96,6 +102,14 @@ enum ServiceCommandFlag { send_sas = 0, lock_workstation };
 
 // Largest relative displacement accepted from one packet, in host pixels.
 inline constexpr float kMaxRelativeMouseDelta = 10000.0f;
+
+// Legacy wheel steps are signed. Allow the CLI's 10 x 120 maximum while
+// bounding the number of button pairs X11 emits for a single action.
+inline constexpr int kMaxWheelSteps = 1200;
+
+constexpr bool ValidWheelSteps(int steps) {
+  return steps >= -kMaxWheelSteps && steps <= kMaxWheelSteps;
+}
 
 // stationary is used only in reconstructed host frames.
 enum class TouchPhase { down, move, up, cancel, stationary };
@@ -237,10 +251,12 @@ struct HostInfo {
   bool supports_high_frame_rate;
   bool supports_video_codec_status;
   bool supports_text_input;
+  bool supports_text_focus;
   bool supports_relative_mouse;
   bool supports_precise_wheel;
   bool supports_side_buttons;
   bool supports_display_windows;
+  bool can_create_virtual_display;
   bool supports_display_input;
   bool supports_separate_display_cursor;
   bool display_windows_reported;  // The host explicitly advertised support or lack of it.
@@ -259,15 +275,18 @@ struct HostInfo {
   bool supports_file_clipboard;
   bool supports_clipboard_folders;
   bool supports_clipboard_images;
+  bool supports_file_paste_request;
   int file_clipboard_version;
   // A controller advertises this after its cursor receiver is ready.
   bool supports_cursor_image;
   bool wayland_share_ended;  // The host needs a new portal session to resume capture.
+  bool vdd_unavailable;  // Windows could not activate a virtual display for this session.
 };
 
 struct ServiceStatus {
   bool available;
   char interactive_stage[32];
+  bool elevated_input_blocked;
 };
 
 struct ServiceCommand {
@@ -347,14 +366,38 @@ struct RemoteAction {
   // Only hosts supporting a one-time lock advertise their disconnect policy.
   std::optional<bool> lock_on_disconnect;
   bool other_controllers_connected = false;
+  // A single shared capture can temporarily pin every viewer to one stream.
+  // Absent for hosts that let the viewer choose its own output.
+  std::optional<int> fixed_display;
+  // Single-capture hosts report the actual stream even when switching is
+  // allowed. Changing the capture epoch invalidates previous observations.
+  // Zero means that no session is attached during the handoff.
+  std::optional<int> active_display;
+  std::optional<uint32_t> capture_epoch;
+  int display_updates_version = 0;
+  uint64_t display_revision = 0;
+  uint64_t view_epoch = 0;
+  uint64_t binding = 0;
+  uint64_t selection_request = 0;
+  bool selection_accepted = false;
+  std::vector<RemoteDisplayBinding> display_bindings;
+  uint32_t virtual_display_request = 0;
+  int virtual_display_slot = -1;  // A negative result means creation failed.
   uint32_t lock_request_id = 0;
   bool lock_accepted = false;
+
+  // An opt-in query travels with the release, ordered after its matching press.
+  uint32_t focus_request = 0;
+  int focus_display = -1;
+  TextFocusState focus_state = TextFocusState::unknown;
 
   // Optional order of pointer events across the motion and reliable streams.
   uint64_t pointer_sequence = 0;
   int mouse_display = -1;  // An absolute pointer target, or the host-selected display.
   // An absolute left release can request a minimum press for polling apps.
   bool mouse_click_compatibility = false;
+  // Synthetic Escape for an owned drag, including hosts without display revisions.
+  bool drag_escape = false;
 
   // Committed UTF-8 text. Kept outside the POD union for automatic ownership.
   std::string text;

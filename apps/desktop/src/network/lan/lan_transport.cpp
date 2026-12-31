@@ -18,7 +18,7 @@
 
 #include <minirtc.h>
 
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(CROSSDESK_LAN_CONTROLLER_ONLY)
 #include "platform/windows/service/shared_identity.h"
 #endif
 
@@ -72,6 +72,7 @@ struct NameLookup {
   }
 };
 constexpr const char* kPath = "/crossdesk/lan/v2";
+constexpr const char* kPowerProtocol = "bandesk.lan.power.v1";
 constexpr const char* kProtocol = "crossdesk.lan.v2";
 void ValidateListener(const std::string& address, unsigned port) {
   if (port > 65535) throw std::runtime_error("Invalid LAN port");
@@ -215,7 +216,23 @@ std::shared_ptr<Context> TlsContext() {
 struct Transport::Channel::State {
   std::atomic<bool> closing{false};
   std::mutex budget_mutex;
-  size_t sent_count = 0, sent_bytes = 0, received_count = 0, received_bytes = 0;
+  // Setup has a fixed budget. Once media is connected, bound traffic per
+  // second so successive display changes cannot exhaust a lifetime counter.
+  std::atomic<bool> connected{false};
+  struct Budget {
+    Clock::time_point start{};
+    size_t count = 0, bytes = 0;
+    bool Allow(size_t size, bool live) {
+      if (live && Clock::now() - start >= std::chrono::seconds(1)) {
+        start = Clock::now();
+        count = bytes = 0;
+      }
+      if (count >= 256 || bytes + size > 1024 * 1024) return false;
+      ++count;
+      bytes += size;
+      return true;
+    }
+  } sent, received;
   bool authenticated = false, opened = false, terminal = false;
   std::function<bool()> media_active;
   Clock::time_point created = Clock::now(), last_ping = Clock::now(),
@@ -228,6 +245,7 @@ struct Transport::Channel::State {
   std::string candidate_address;
   bool selected = false;
 };
+void Transport::Channel::MediaConnected() { state->connected = true; }
 bool Transport::Channel::Closing() const { return state && state->closing; }
 
 struct Transport::Impl {
@@ -436,8 +454,10 @@ struct Transport::Impl {
             // it does not authenticate this certificate's device identity.
             const bool valid = X509_STORE_CTX_get_error_depth(store) == 0 &&
                                VerifyLanCertificate(certificate);
-            if (valid && c->state->logical) {
-              c->peer_fingerprint = CertificateFingerprint(certificate);
+            // Mobile controllers also need a stable identity for microphone
+            // preferences when a numeric address is reassigned.
+            if (valid) c->peer_fingerprint = CertificateFingerprint(certificate);
+            if (valid && (c->state->logical || c->power || !expected_key.empty())) {
               if (c->peer_fingerprint.empty()) {
                 c->state->error = "FingerprintMissing";
                 return false;
@@ -460,7 +480,7 @@ struct Transport::Impl {
         Finish(c);
         return;
       }
-      connection->add_subprotocol(kProtocol);
+      connection->add_subprotocol(c->power ? kPowerProtocol : kProtocol);
       Attach(client.get(), connection->get_handle(), c);
       clients[c->id] = client;
       client->connect(connection);
@@ -538,6 +558,7 @@ struct Transport::Impl {
     auto c = std::make_shared<Channel>();
     c->id = next_id++;
     c->state = std::make_shared<Channel::State>();
+    c->power = dial->channel->power;
     c->state->logical = dial->channel;
     c->state->candidate_address = std::move(dial->addresses.front());
     dial->addresses.pop_front();
@@ -757,7 +778,8 @@ struct Transport::Impl {
           c->incoming
               ? connection->get_subprotocol()
               : connection->get_response_header("Sec-WebSocket-Protocol");
-      if (protocol != kProtocol) {
+      if (c->incoming) c->power = protocol == kPowerProtocol;
+      if (protocol != (c->power ? kPowerProtocol : kProtocol)) {
         c->state->error = "IncompatibleProtocol";
         Abort(c);
         return;
@@ -837,8 +859,7 @@ struct Transport::Impl {
           const auto& text = message->get_payload();
           if (message->get_opcode() != websocketpp::frame::opcode::text ||
               text.empty() || text.size() > 256 * 1024 ||
-              ++s.received_count > 256 ||
-              (s.received_bytes += text.size()) > 1024 * 1024) {
+              !s.received.Allow(text.size(), (s.logical ? s.logical : c)->state->connected)) {
             Abort(c);
             return;
           }
@@ -872,7 +893,7 @@ struct Transport::Impl {
 };
 Transport::Transport() : impl_(std::make_unique<Impl>()) {}
 Transport::~Transport() { Shutdown(); }
-#ifdef _WIN32
+#if defined(_WIN32) && !defined(CROSSDESK_LAN_CONTROLLER_ONLY)
 bool Transport::ClaimMachineListeners() {
   std::lock_guard lock(impl_->event_mutex);
   if (!impl_->machine_listener_lease)
@@ -930,8 +951,8 @@ Transport::Listener Transport::Listen(const Identity& identity,
              c->get_request_header("Content-Length") != "0"))
           return false;
         const auto& protocols = c->get_requested_subprotocols();
-        if (protocols.size() != 1 || protocols[0] != kProtocol) return false;
-        c->select_subprotocol(kProtocol);
+        if (protocols.size() != 1 || (protocols[0] != kProtocol && protocols[0] != kPowerProtocol)) return false;
+        c->select_subprotocol(protocols[0]);
         return true;
       });
       auto bound_acceptor = std::make_shared<Server::acceptor_ptr>();
@@ -984,8 +1005,10 @@ void Transport::StopAccept(uint64_t listener) {
   });
 }
 Transport::ChannelPtr Transport::Connect(const DialEndpoint& target,
-                                         const std::string& expected_key) {
+                                         const std::string& expected_key, bool power) {
+  if (power && !ValidFingerprint(expected_key)) throw std::invalid_argument("FingerprintMissing");
   auto c = std::make_shared<Channel>();
+  c->power = power;
   c->id = impl_->next_id++;
   c->state = std::make_shared<Channel::State>();
   asio::post(impl_->io, [this, c, target, expected_key] {
@@ -998,7 +1021,7 @@ Transport::ChannelPtr Transport::Connect(const DialEndpoint& target,
     if (target.kind == DialEndpoint::DnsName)
       impl_->Resolve(c, target, expected_key);
     else
-      impl_->OpenClient(c, target.host, target.port, {});
+      impl_->OpenClient(c, target.host, target.port, expected_key);
   });
   return c;
 }
@@ -1009,11 +1032,7 @@ bool Transport::Send(const ChannelPtr& c, std::string message,
     return false;
   {
     std::lock_guard lock(c->state->budget_mutex);
-    if (c->state->sent_count >= 256 ||
-        c->state->sent_bytes + message.size() > 1024 * 1024)
-      return false;
-    ++c->state->sent_count;
-    c->state->sent_bytes += message.size();
+    if (!c->state->sent.Allow(message.size(), c->state->connected)) return false;
   }
   asio::post(impl_->io, [c, message = std::move(message), discard_on_close] {
     if (!c->state->terminal && c->state->send &&

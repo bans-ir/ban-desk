@@ -71,7 +71,7 @@ if (-not $reply.ok) { throw $reply.error }
 {"ok":true,"code":0,"error":null,"data":{"device_id":"012345678","online":false,"mode":"stopped","shared":false,"ip_only":false,"password_pending":false,"server":"public","self_hosted":false,"turn":"auto"}}
 ```
 
-`device_id` 是字符串，尚未注册时为空。`mode` 为 `desktop`、`headless`（Linux 无头进程）、`service`（Windows 后台主机）或 `stopped`。`shared` 表示是否使用 Windows 机器共享身份，Linux 始终为 `false`。`online` 表示已连接信令服务器。旧版 `--service-*` 和 `--unattended-*` 命令沿用原有输出和退出码。
+`device_id` 是字符串，尚未注册时为空。`mode` 为 `desktop`、`headless`（Linux 无头进程）、`service`（Windows 后台主机或 [Linux X11 登录界面服务](USER_GUIDE.md#linux-x11-login)）或 `stopped`。`shared` 表示是否使用 Windows 机器共享身份，Linux 始终为 `false`。`online` 表示已连接信令服务器。旧版 `--service-*` 和 `--unattended-*` 命令沿用原有输出和退出码。
 
 | 退出码 | `error` | 含义 |
 | --- | --- | --- |
@@ -154,13 +154,40 @@ Windows 安装器直接调用 `crossdesk_service.exe --install` 注册服务。�
 | `--service-start` / `--service-stop` | 启动或停止服务。停止或重启服务可能中断远程连接 |
 | `--service-uninstall` | 卸载服务，保留机器身份 |
 | `--service-sas` | 请求服务发送安全注意序列（Ctrl+Alt+Del） |
-| `--install-display-driver` / `--install-audio-driver` | 安装虚拟显示驱动或 VB-CABLE 音频驱动，要求管理员权限 |
+| `--install-display-driver [--silent]` / `--install-audio-driver` | 预装 VDD 虚拟显示驱动或安装 VB-CABLE 音频驱动，要求管理员权限。仅 VDD 支持 `--silent` |
+| `--uninstall-display-driver` | 清理 CrossDesk 创建的虚拟显示设备及由它安装且不再被占用的 VDD 驱动包，要求管理员权限 |
 | `--unattended-enable` | 仅 Windows 安装版 Release 支持启用开机无人值守，要求管理员权限。首次用命令启用前先退出普通客户端，也可直接在运行中的客户端开启「设置 → 开机自启」。使用 ID 连接时需先取得有效设备 ID |
 | `--unattended-disable` | 关闭开机无人值守，保留机器身份，要求管理员权限 |
 | `--purge-unattended-profile` | 删除 `%ProgramData%\CrossDeskUnattended` 中的机器共享身份和无人值守资料 |
 | `--purge-local-data` | 删除上述机器资料，以及执行命令的用户和 SYSTEM 的 Local / Roaming AppData 中的 `CrossDesk` 目录 |
 
 两个清理命令都要求管理员先关闭客户端并卸载服务。**即使从便携版执行 `--purge-local-data`，也会删除同机安装版在上述位置的数据，便携程序旁的 `data` 目录仍会保留。** 删除机器共享身份会影响后续设备 ID 和连接密码。详见 [Windows 无人值守说明](USER_GUIDE.md#开机后尚未登录时远控)。
+
+<a id="windows-driver-deployment"></a>
+
+### Windows 虚拟显示驱动部署
+
+交互安装时，Windows 可能要求确认 VDD 发布者。核对后选择“安装”即可，可以取消勾选“始终信任”。如果已通过 WinGet 或安装包 `/S` 静默安装，可在被控端用管理员终端进入安装目录，运行 `.\CrossDesk.exe --install-display-driver` 补装。
+
+静默安装会复用已有驱动，或让 Windows 在不弹窗的情况下验证并预装驱动包。若 VDD 发布者尚未获信任（`0xE0000242`），安装器会记录警告并继续注册服务。安装账户的 `%LOCALAPPDATA%\CrossDesk\logs\crossdesk-driver-setup.log` 会显示 `vdd_stage_failed:3758096962`。服务注册失败、其他驱动错误及重启状态（`3010`、`3017`）仍会返回非零退出码。
+
+企业部署时，请先按被控端的系统和原生架构核验驱动目录下 `MttVDD.cat` 的数字签名，并通过可信渠道核对签名证书指纹。
+
+| 系统 | 驱动版本 | x64 目录 | ARM64 目录 |
+| --- | --- | --- | --- |
+| Windows 10 客户端 | 24.12.24 | `vdd\win10\x64` | `vdd\win10\ARM64` |
+| Windows 11 | 26.12.3 | `vdd\x64` | `vdd\ARM64` |
+
+如果 Windows 10 已暂存 26.12.3，请在没有活动虚拟屏的维护窗口运行安装命令。CrossDesk 仅迁移可确认归属且未共享的驱动包。日志中的 `vdd_driver_conflict` 表示需要检查设备占用、驱动归属或实际绑定版本。仅暂存 24.12.24 不能保证 Windows 会选用它。
+
+经管理员批准后，可通过组策略将该签名证书部署到本地计算机的[受信任的发布者](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/trusted-publishers-certificate-store)。此授权也适用于同一证书签署的其他驱动包。证书轮换时需重新核验。CrossDesk 不会自动导入证书。
+
+部署脚本可在安装目录中用管理员 PowerShell 单独重试并核对预装结果。驱动命令会返回实际错误码，包括 `0xE0000242`。返回 `0` 表示驱动包已就绪，虚拟屏在使用时创建。
+
+```powershell
+$driver = Start-Process .\CrossDesk.exe -ArgumentList '--install-display-driver', '--silent' -Wait -PassThru
+'0x{0:X8}' -f $driver.ExitCode
+```
 
 ### 核对 Windows 服务器与中继配置
 

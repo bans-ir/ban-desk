@@ -1,28 +1,60 @@
 import UIKit
 
+extension UIKeyboardHIDUsage {
+    var isDeleteKey: Bool { self == .keyboardDeleteOrBackspace || self == .keyboardDeleteForward }
+}
+
+/// Both keyboards send the first delete immediately and repeat only while held.
+final class RemoteDeleteRepeat {
+    let code: UInt
+    private let task: Task<Void, Never>
+
+    init(code: UInt, action: @escaping @MainActor () -> Void) {
+        self.code = code
+        task = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 400_000_000)
+            while !Task.isCancelled {
+                action()
+                try? await Task.sleep(nanoseconds: 60_000_000)
+            }
+        }
+    }
+
+    func cancel() { task.cancel() }
+    deinit { task.cancel() }
+}
+
 /// UIKit identifies physical keys by USB HID usage. Remote desktops expect Windows virtual keys.
+@MainActor
 final class RemotePhysicalKeyboard {
     var send: ((UInt, Bool) -> Void)?
     var swapCtrlAndCommand = false
     private var held: [UIKeyboardHIDUsage: UInt] = [:]
+    private var deleteRepeat: RemoteDeleteRepeat?
 
-    var shortcutHeld: Bool { held.values.contains { [0x11, 0x12, 0x5B].contains($0) } }
+    private func family(_ code: UInt) -> UInt {
+        if (0xA0...0xA5).contains(code) { return 0x10 + (code - 0xA0) / 2 }
+        return code == 0x5C ? 0x5B : code
+    }
+
+    var shortcutHeld: Bool { held.values.contains { [0x11, 0x12, 0x5B].contains(family($0)) } }
 
     // Both the video surface and the system keyboard's text field can own focus.
     // Route a release to the original owner even if the host changed input methods.
-    @MainActor
     func unhandledPresses(_ presses: Set<UIPress>, down: Bool,
-                          allowNewPress: (UIKeyboardHIDUsage) -> Bool = { _ in true }) -> Set<UIPress> {
+                          allowNewPress: (UIKey) -> Bool = { _ in true }) -> Set<UIPress> {
         var remaining = presses
         // UIKit can deliver a chord in one set. Send modifiers first on press and last on release.
         for modifier in [down, !down] {
             for press in presses {
-                guard let usage = press.key?.keyCode,
-                      (0xE0...0xE7).contains(usage.rawValue) == modifier,
-                      held[usage] != nil || (down && allowNewPress(usage)) else { continue }
-                if update(usage, down: down) { remaining.remove(press) }
+                guard let key = press.key,
+                      (0xE0...0xE7).contains(key.keyCode.rawValue) == modifier,
+                      held[key.keyCode] != nil || (down && allowNewPress(key)) else { continue }
+                if update(key.keyCode, down: down) { remaining.remove(press) }
             }
         }
+        // Typing can resume through the local IME without calling update.
+        if down && !remaining.isEmpty { deleteRepeat = nil }
         return remaining
     }
 
@@ -30,16 +62,27 @@ final class RemotePhysicalKeyboard {
     func update(_ usage: UIKeyboardHIDUsage, down: Bool) -> Bool {
         guard let code = held[usage] ?? windowsCode(usage) else { return false }
         if down {
+            // UIKit may deliver only the initial press. Use one repeat source
+            // for plain delete keys and stop as soon as another key is pressed.
+            if deleteRepeat?.code == code { return true }
+            deleteRepeat = nil
             let previouslyHeld = held.values.contains(code)
             let repeatPress = held.updateValue(code, forKey: usage) != nil
+            if !repeatPress, held.count == 1, usage.isDeleteKey, !mapped(usage) {
+                deleteRepeat = RemoteDeleteRepeat(code: code) { [weak self] in
+                    self?.send?(code, true)
+                }
+            }
             if !previouslyHeld || repeatPress { send?(code, true) }
         } else if held.removeValue(forKey: usage) != nil && !held.values.contains(code) {
+            if deleteRepeat?.code == code { deleteRepeat = nil }
             send?(code, false)
         }
         return true
     }
 
     func releaseAll() {
+        deleteRepeat = nil
         for code in Set(held.values) { send?(code, false) }
         held.removeAll()
     }
@@ -64,13 +107,18 @@ final class RemotePhysicalKeyboard {
         if held.values.contains(where: { mappedShortcuts.contains(Int($0)) }) { return true }
         var mask = 0
         for (bit, key) in [17, 16, 18, 91].enumerated() {
-            if held.values.contains(UInt(key)) { mask |= 1 << bit }
+            if held.values.contains(where: { family($0) == UInt(key) }) { mask |= 1 << bit }
         }
         return mappedTypingKeys.contains(Int(code)) || mappedTypingKeys.contains(Int(code) | (mask << 16))
     }
 
     func windowsCode(_ usage: UIKeyboardHIDUsage) -> UInt? {
         let raw = UInt(usage.rawValue)
+        // Preserve both sides until the shared mapper has selected a rule.
+        if !mappedTypingKeys.isEmpty && (0xE0...0xE7).contains(raw) {
+            let sides: [UInt] = [0xA2, 0xA0, 0xA4, 0x5B, 0xA3, 0xA1, 0xA5, 0x5C]
+            return sides[Int(raw - 0xE0)]
+        }
         switch raw {
         case 0x04...0x1D: return 0x41 + raw - 0x04 // A–Z
         case 0x1E...0x26: return 0x31 + raw - 0x1E // 1–9

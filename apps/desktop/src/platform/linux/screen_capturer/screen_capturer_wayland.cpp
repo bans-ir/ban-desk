@@ -17,6 +17,7 @@
 #include "platform.h"
 #include "rd_log.h"
 #include "shared_cursor_state.h"
+#include "wayland_portal_consent.h"
 #include "wayland_portal_shared.h"
 
 namespace crossdesk {
@@ -97,13 +98,24 @@ int ScreenCapturerWayland::Destroy() {
   return 0;
 }
 
-int ScreenCapturerWayland::Start(bool show_cursor) {
-  if (running_) {
-    return 0;
-  }
+void ScreenCapturerWayland::Preauthorize() {
+  if (running_ || waiting_for_controller_) return;
+  waiting_for_controller_ = true;
+  StartWorker(false);
+}
 
+int ScreenCapturerWayland::Start(bool show_cursor) {
+  // A controller can arrive while the desktop is still showing the prompt.
+  // Let the same worker finish it, including reporting any refusal.
+  if (waiting_for_controller_.exchange(false) || running_) return 0;
+  StartWorker(show_cursor);
+  return 0;
+}
+
+void ScreenCapturerWayland::StartWorker(bool show_cursor) {
   if (thread_.joinable()) thread_.join();
   worker_exited_ = false;
+  legacy_share_ = false;
   show_cursor_ = show_cursor;
   cursor_metadata_enabled_ = false;
   cursor_metadata_seen_ = false;
@@ -121,7 +133,6 @@ int ScreenCapturerWayland::Start(bool show_cursor) {
     Run();
     worker_exited_ = true;  // Portal and PipeWire teardown are complete.
   });
-  return 0;
 }
 
 int ScreenCapturerWayland::Stop() {
@@ -129,6 +140,8 @@ int ScreenCapturerWayland::Stop() {
   if (thread_.joinable()) {
     thread_.join();
   }
+  waiting_for_controller_ = false;
+  worker_exited_ = false;
   pipewire_node_id_ = 0;
   cursor_metadata_enabled_ = false;
   cursor_metadata_seen_ = false;
@@ -167,16 +180,43 @@ int ScreenCapturerWayland::ResetToInitialMonitor() {
 
 std::vector<DisplayInfo> ScreenCapturerWayland::GetDisplayInfoList() {
   std::lock_guard lock(display_info_mutex_);
-  return display_info_list_;
+  auto displays = display_info_list_;
+  if (!displays.empty() && displays.front().handle) {
+    auto& display = displays.front();
+    const auto stream = SharedWaylandStream(reinterpret_cast<uintptr_t>(display.handle));
+    if (stream.width > 0 && stream.height > 0) {
+      display.right = display.width = stream.width;
+      display.bottom = display.height = stream.height;
+    }
+  }
+  return displays;
 }
 
 void ScreenCapturerWayland::Run() {
   // Portal setup can prompt the user. Only request it once per start.
   std::optional<WaylandPortalClosedWatch> closed;
-  if (ConnectSessionBus() && CreatePortalSession()) {
-    closed.emplace(dbus_connection_, session_handle_);
-    if (SelectPortalDevices() && SelectPortalSource() && StartPortalSession()) {
-      RunPipeWire(*closed);
+  if (ConnectSessionBus()) {
+    portals_ = QueryWaylandPortals(dbus_connection_);
+    bool missing = false;
+    bool created = running_ && CreatePortalSession(&missing);
+    // Some older brokers do not expose interface properties. Only a missing
+    // method permits changing portals, never a refused or cancelled request.
+    if (!created && running_ && !portals_.ScreenOnly() && missing) {
+      portals_.remote_missing = true;
+      created = CreatePortalSession(nullptr);
+    }
+    if (created && running_) {
+      closed.emplace(dbus_connection_, session_handle_);
+      PortalConsent consent(PortalScope::Sharing);
+      if ((portals_.ScreenOnly() || SelectPortalDevices(consent)) &&
+          running_ && SelectPortalSource(consent) && running_ && StartPortalSession(consent)) {
+        legacy_share_ = !portals_.CanRememberScreen();
+        // Keep the grant live and observe revocation without opening a
+        // PipeWire remote or receiving any frames before the first viewer.
+        while (running_ && waiting_for_controller_ && !closed->Poll())
+          std::this_thread::sleep_for(kPortalPollInterval);
+        if (running_ && !waiting_for_controller_) RunPipeWire(*closed);
+      }
     }
   }
   // A controller arriving during teardown belongs to the next portal session.

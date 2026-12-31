@@ -37,11 +37,20 @@ GuiRuntime::GuiRuntime()
     : clipboard_(*this), devices_(*this), transfers_(*this), settings_(*this),
       keyboard_(*this),
       remote_input_(
-          [this](const std::string& id, const RemoteAction& action) {
+          [this](const std::string& id, const RemoteInputDispatcher::Input& action) {
 #ifdef _WIN32
             ScopedUserDesktopInputThread input_thread;
 #endif
-            return ApplyRemoteInput(id, action);
+            const auto result = ApplyRemoteInput(id, action);
+#ifndef __OHOS__
+            if (result == InputOutcome::applied &&
+                (action.focus_request || action.type == ControlType::display_id ||
+                 (action.type == ControlType::mouse && action.m.flag != MouseFlag::move) ||
+                 (action.type == ControlType::touch_frame && (action.contacts.empty() ||
+                   action.contacts.front().phase != TouchPhase::move))))
+              QueueTextFocus(id, action);
+#endif
+            return result;
           },
           [this](const std::string& id) {
 #ifdef _WIN32
@@ -80,6 +89,10 @@ GuiRuntime::~GuiRuntime() {
     automation_tasks_.clear();
   }
   remote_input_.Stop();
+  ReleaseVirtualDisplay();
+#ifndef __OHOS__
+  StopTextFocus();
+#endif
 #if _WIN32
   windows_rdp_handoff_allowed_->store(false, std::memory_order_relaxed);
   windows_rdp_handoff_connected_->store(false, std::memory_order_relaxed);
@@ -92,14 +105,38 @@ GuiRuntime::~GuiRuntime() {
   RestoreHostDisplayResolutions(true);
 }
 
+void GuiRuntime::SendDragEscape(uint64_t revision) {
+  RemoteAction escape{};
+  escape.type = ControlType::keyboard;
+  escape.k = {0x1b, 0x01, false, KeyFlag::key_down};
+  escape.drag_escape = true;
+  // A live display host can deduplicate this pair against hotplug cleanup.
+  // Older hosts receive ordinary Escape edges, bypassing local key mappings.
+  escape.display_revision = revision;
+  SendRemoteInput(escape, 0, false, {}, InputSource::RemoteCommand);
+  escape.k.flag = KeyFlag::key_up;
+  SendRemoteInput(escape, 0, false, {}, InputSource::RemoteCommand);
+}
+
+void GuiRuntime::SendDisplayDrop(const RemoteAction& up) {
+  // The last native move may have been coalesced with the release. Split
+  // the pair only after the paste queue has accepted the whole gesture.
+  auto endpoint = up;
+  endpoint.m.flag = MouseFlag::move;
+  SendRemoteInput(endpoint, 0, false, {}, InputSource::DragEndpoint);
+  SendRemoteInput(up);
+}
+
 void GuiRuntime::SendRemoteInput(RemoteAction action, float wheel_delta, bool precise_scroll,
-                                 const std::string& relay_target, KeyboardSource keyboard_source) {
+                                 const std::string& relay_target, InputSource input_source) {
   const bool mouse = action.type == ControlType::mouse;
-  if (mouse && keyboard_.DeferPointerForPaste(action, wheel_delta, precise_scroll)) return;
+  const bool absolute_move = mouse && action.m.flag == MouseFlag::move && !action.m.relative;
+  const bool drag_endpoint = absolute_move && input_source == InputSource::DragEndpoint;
+  if (mouse && input_source == InputSource::Physical &&
+      keyboard_.DeferPointerForPaste(action, wheel_delta, precise_scroll)) return;
   const bool text = action.type == ControlType::text_input;
   const bool keyboard = action.type == ControlType::keyboard ||
                         action.type == ControlType::keyboard_state;
-  const bool mouse_move = mouse && action.m.flag == MouseFlag::move;
   if (!mouse && !keyboard && !text) return;
   const std::string& target_id = controlled_remote_id_;
   if (target_id.empty()) return;
@@ -111,7 +148,7 @@ void GuiRuntime::SendRemoteInput(RemoteAction action, float wheel_delta, bool pr
       (action.type == ControlType::keyboard_state && action.ks.pressed_count == 0 &&
        action.keyboard_locks.Empty());
   const auto available = [](const auto& props) {
-    return props && props->peer_ && !props->closing_ &&
+    return props && !props->FilesOnly() && props->peer_ && !props->closing_ &&
            props->connection_status_ == MiniRtcConnectionConnected;
   };
   std::shared_lock lock(remote_sessions_mutex_);
@@ -125,13 +162,14 @@ void GuiRuntime::SendRemoteInput(RemoteAction action, float wheel_delta, bool pr
   const bool wheel = mouse && (action.m.flag == MouseFlag::wheel_vertical ||
                                action.m.flag == MouseFlag::wheel_horizontal);
   if (mouse && !wheel) action.pointer_sequence = ++pointer_sequence_;
-  const bool map_keys = keyboard && keyboard_source == KeyboardSource::Physical;
-  auto message = (wheel || map_keys) ? std::string{} : action.to_json();
+  const bool map_keys = keyboard && input_source != InputSource::RemoteCommand;
+  auto message = (mouse || map_keys) ? std::string{} : action.to_json();
   const bool swap_macos_ctrl_cmd =
       MacosModifierSwap::kSupported && map_keys && config_center_ &&
       config_center_->IsSwapMacosCtrlCmd();
   for (const auto& [id, props] : remote_sessions_) {
     if ((!group && id != target_id) || !available(props) || props->view_only_) continue;
+    if (props->capture_state_ != RemoteSession::CaptureState::Live) continue;
     if (!relay_target.empty()) {
       // A commit already resolved by the first controller can arrive after
       // requesting physical keys. Only the original Windows host may receive it.
@@ -144,13 +182,29 @@ void GuiRuntime::SendRemoteInput(RemoteAction action, float wheel_delta, bool pr
     if (mouse && action.m.relative && !props->relative_mouse_supported_) continue;
     if (mouse && IsSideButton(action.m.flag) && !props->side_buttons_supported_) continue;
     if (wheel) {
-      const bool precise = precise_scroll && props->precise_wheel_supported_;
       const bool vertical = action.m.flag == MouseFlag::wheel_vertical;
       const auto& device = props->device_preference_key_;
-      const bool invert = vertical && config_center_->IsWheelInverted(device);
+      bool invert = vertical && config_center_->IsWheelInverted(device);
+      HostPlatform platform = HostPlatform::Unknown;
+#if defined(__APPLE__) || defined(_WIN32)
+      bool need_platform = !vertical;
+#ifdef __APPLE__
+      // Mac-to-Mac line events preserve the native magnitude on either axis.
+      need_platform = need_platform || !precise_scroll;
+#endif
+      if (need_platform) {
+        std::lock_guard version_lock(props->remote_version_mutex_);
+        platform = props->remote_platform_;
+      }
+      // Positive X moves content right in winit, but scrolls the viewport right on Windows.
+      if (!vertical) invert = platform == HostPlatform::Windows;
+#endif
+      const auto mode = ScrollAccumulator::SelectMode(
+          precise_scroll, props->precise_wheel_supported_, platform);
+      const bool precise = mode == ScrollAccumulator::Mode::Precise;
       const int amount = props->scroll_.Consume(vertical, invert ? -wheel_delta : wheel_delta,
           config_center_->GetWheelSensitivityPercent(device),
-          ScrollAccumulator::Clock::now(), precise);
+          ScrollAccumulator::Clock::now(), mode);
       if (amount == 0) continue;
       RemoteAction scaled{};
       scaled.type = ControlType::mouse;
@@ -158,16 +212,18 @@ void GuiRuntime::SendRemoteInput(RemoteAction action, float wheel_delta, bool pr
       scaled.mouse_display = action.mouse_display;
       scaled.m.s = precise ? 0 : amount;
       scaled.m.wheel_delta = precise ? amount : 0;
-#ifdef _WIN32
-      if (action.m.flag == MouseFlag::wheel_horizontal) {
-        std::lock_guard version_lock(props->remote_version_mutex_);
-        // winit negates WM_MOUSEHWHEEL. Windows injection expects the native sign.
-        if (props->remote_platform_ == HostPlatform::Windows) {
-          scaled.m.s = -scaled.m.s;
-        }
-      }
-#endif
+      if (!props->displays_.Stamp(scaled)) continue;
       message = scaled.to_json();
+    } else if (mouse) {
+      auto input = action;
+      if (!props->displays_.Stamp(input) ||
+          (action.display_revision && action.display_revision != input.display_revision)) {
+        // The last move may never have reached a now-retired display. Keep
+        // the ordered up, without authorizing coordinates on its replacement.
+        if (!releasing || input.mouse_display < 0) continue;
+        input.binding = 0;
+      }
+      message = input.to_json();
     }
     if (map_keys) {
       // Map separately for every member of a group. Do not hold the metadata
@@ -188,6 +244,7 @@ void GuiRuntime::SendRemoteInput(RemoteAction action, float wheel_delta, bool pr
                props->remote_platform_ == HostPlatform::Unknown)) {
             mapped.keyboard_locks = action.keyboard_locks;
             for (const auto& rule : props->key_profile_.rules) {
+              if (!rule.enabled) continue;
               for (int vk : {rule.from.key, rule.to.key}) {
                 if (vk == kVkCapsLock) mapped.keyboard_locks.caps.reset();
                 if (vk == kVkNumLock) mapped.keyboard_locks.num.reset();
@@ -214,6 +271,16 @@ void GuiRuntime::SendRemoteInput(RemoteAction action, float wheel_delta, bool pr
       };
       if (action.type == ControlType::keyboard_state) send();
       for (const auto& [key, down] : edges) {
+#ifdef _WIN32
+        // Count only a forwarded physical press, after repeat suppression
+        // and key mapping. Window events already changed the Windows toggle.
+        if (down && key.key_value == kVkCapsLock && action.k.key_value == kVkCapsLock) {
+          if (keyboard_capturer_is_started_ && !keyboard_capturer_uses_window_events_)
+            props->caps_lock_.effective = !props->caps_lock_.effective;
+          else
+            props->caps_lock_.Resolve((GetKeyState(VK_CAPITAL) & 1) != 0, false);
+        }
+#endif
         mapped.k = {key.key_value, key.scan_code, key.extended, down ? key_down : key_up};
         send();
       }
@@ -224,9 +291,9 @@ void GuiRuntime::SendRemoteInput(RemoteAction action, float wheel_delta, bool pr
       std::lock_guard cursor_lock(props->remote_cursor_state_mutex_);
       props->cursor_presentation_.NoteInput(SDL_GetTicks());
     }
-    // Keep Shift transitions, clicks and wheel gestures in the same reliable
-    // order. Relative deltas are additive, so keep them ordered with button
-    // edges as well. Only absolute hover can be superseded by a later move.
+    // A drag endpoint must precede its button-up even when the last native
+    // move was coalesced. Keep both on the same reliable channel.
+    const bool replaceable_move = absolute_move && !drag_endpoint;
     auto& legacy = props->legacy_display_input_;
     if (legacy.Target() >= 0 && !props->display_input_supported_) {
       // DeskHub shows the main stream, including when a group follower
@@ -242,10 +309,10 @@ void GuiRuntime::SendRemoteInput(RemoteAction action, float wheel_delta, bool pr
         position.pointer_sequence = ++pointer_sequence_;
         if (legacy.Send(props->peer_, position.to_json(), false, true) != 0) continue;
       }
-      legacy.Send(props->peer_, payload, text, mouse_move && !action.m.relative);
+      legacy.Send(props->peer_, payload, text, replaceable_move);
       continue;
     }
-    const int result = mouse_move && !action.m.relative
+    const int result = replaceable_move
         ? MiniRtcSendDataFrame(props->peer_, payload.data(), payload.size(),
                         props->data_label_.c_str())
         : MiniRtcSendReliableDataFrame(
@@ -267,39 +334,48 @@ void GuiRuntime::SendRemoteInput(RemoteAction action, float wheel_delta, bool pr
 
 #ifdef _WIN32
 namespace {
-bool StartSharedHostService(bool offer_repair, std::string& error) {
+bool StartSharedHostService(bool offer_repair, int language, std::string& error) {
+  error.clear();
   const auto service = platform::SiblingExecutablePath(L"bandesk_service.exe");
   DWORD query_error = ERROR_SUCCESS;
   switch (QueryCrossDeskServiceRegistration(service.wstring(), &query_error)) {
     case ServiceRegistrationState::current:
       if (StartAndWaitForCrossDeskService()) return true;
-      error = "The BanDesk service did not start or respond";
+      error = localization::windows_shared_service_start_failed[language];
       return false;
     case ServiceRegistrationState::query_failed:
-      error = "Cannot query the BanDesk service registration (Windows error " +
-              std::to_string(query_error) + ")";
+      error = localization::windows_shared_service_query_failed[language];
+      if (const auto pos = error.find("{0}"); pos != std::string::npos)
+        error.replace(pos, 3, std::to_string(query_error));
       return false;
     case ServiceRegistrationState::not_installed:
     case ServiceRegistrationState::repair_required:
       break;
   }
   if (offer_repair && !service.empty()) {
-    const std::wstring prompt =
-        L"The shared device ID needs the Windows service from this folder. "
-        L"Register and restart the service using the following program?\n\n" +
-        service.wstring();
-    if (MessageBoxW(nullptr, prompt.c_str(), L"BanDesk",
-                    MB_YESNO | MB_DEFBUTTON2 | MB_ICONQUESTION | MB_SETFOREGROUND) == IDYES) {
+    const auto prompt = localization::WindowsText(localization::windows_shared_service_prompt[language]) +
+                        L"\n\n" + service.wstring();
+    const int choice = MessageBoxW(nullptr, prompt.c_str(), L"BanDesk",
+                                   MB_YESNO | MB_DEFBUTTON2 | MB_ICONQUESTION | MB_SETFOREGROUND);
+    if (choice == IDYES) {
       platform::SingleInstanceGuard command;
-      if (command.TryAcquire(platform::InstanceRole::kServiceCli, error) !=
-          platform::InstanceResult::kAcquired) {
-        if (error.empty()) error = "Another service configuration is in progress";
+      std::string diagnostic;
+      const auto result = command.TryAcquire(platform::InstanceRole::kServiceCli, diagnostic);
+      if (result != platform::InstanceResult::kAcquired) {
+        if (!diagnostic.empty()) LOG_ERROR("Cannot acquire service configuration lock: {}", diagnostic);
+        error = result == platform::InstanceResult::kAlreadyRunning
+                    ? localization::windows_shared_service_busy[language]
+                    : localization::windows_shared_service_lock_failed[language];
         return false;
       }
       if (RepairCrossDeskService(service.wstring())) return true;
+      error = localization::windows_shared_service_repair_failed[language];
+    } else if (choice == IDNO) {
+      error = localization::windows_shared_service_cancelled[language];
     }
   }
-  error = "Repair the service from this installation with BanDesk.exe --service-repair";
+  if (!error.empty()) error += "\n";
+  error += localization::windows_shared_service_repair_hint[language] + "\nBanDesk.exe --service-repair";
   return false;
 }
 }  // namespace
@@ -338,6 +414,7 @@ bool GuiRuntime::SetGuiAutostart(bool enabled, std::string& error) {
 }
 
 bool GuiRuntime::AttachExistingGuiIdentity(bool interactive, std::string& error) {
+  const int language = static_cast<int>(config_center_->GetLanguage());
   const auto cache = path_manager_->GetCachePath();
   const auto trusted = path_manager_->GetConfigPath() / "trusted-devices";
   std::unique_ptr<SharedHostIdentity> identity;
@@ -352,11 +429,13 @@ bool GuiRuntime::AttachExistingGuiIdentity(bool interactive, std::string& error)
       if (config_center_->ApplySharedHostConfig(identity->HostConfig(), &retryable, true) == 0) {
         break;
       }
-      error = retryable ? "Cannot save shared host configuration"
-                        : "Invalid shared host configuration";
+      error = retryable ? localization::windows_shared_config_save_failed[language]
+                        : localization::windows_shared_config_invalid[language];
     }
     if (!retryable || attempt == max_retries) {
       LOG_ERROR("Cannot load the machine identity: {}", error);
+      // AttachGui can return internal exceptions. Keep the details in the log.
+      if (!identity) error = localization::windows_shared_identity_load_failed[language];
       return false;
     }
     // Keep the GUI attached while retrying a config save. A process restart
@@ -376,7 +455,7 @@ bool GuiRuntime::AttachExistingGuiIdentity(bool interactive, std::string& error)
   }
   // Another owner holds the network lease, or unattended access is armed.
   // Never start a second registration if the frontend cannot attach.
-  if (!StartSharedHostService(interactive, error)) {
+  if (!StartSharedHostService(interactive, language, error)) {
     LOG_ERROR("Cannot attach to the shared host: {}", error);
     return false;
   }
@@ -479,6 +558,10 @@ bool GuiRuntime::UpdateNetworkTime() {
 }
 
 int GuiRuntime::CreateConnectionPeer() {
+#if defined(__linux__) && !defined(__OHOS__)
+  // The service still owns this device ID until the login viewers leave.
+  if (x11_desktop_) return 0;
+#endif
   if (!managed_host_frontend_ && server_switching_) return 0;
   // A managed GUI uses the service registration for its cloud endpoint.
   if (!managed_host_frontend_ && !IdConnectionsAllowed()) return 0;
@@ -607,7 +690,7 @@ int GuiRuntime::CreateConnectionPeer() {
   params_.video_quality = MiniRtcVideoQualityHigh;
   params_.video_frame_rate = 60;
   params_.video_degradation_preference =
-      MiniRtcVideoDegradationPreferenceBalanced;
+      MiniRtcVideoDegradationPreferenceMaintainResolution;
   params_.on_receive_video_buffer = nullptr;
   params_.on_receive_audio_buffer = PeerEventHandler::OnReceiveAudioBuffer;
   params_.on_receive_data_buffer = PeerEventHandler::OnReceiveDataBuffer;
@@ -616,6 +699,8 @@ int GuiRuntime::CreateConnectionPeer() {
   params_.on_signal_message = PeerEventHandler::OnSignalMessage;
   params_.on_signal_exchange = PeerEventHandler::OnSignalExchange;
   params_.on_connection_status = PeerEventHandler::OnConnectionStatus;
+  params_.enable_renegotiation = true;
+  params_.on_renegotiation = PeerEventHandler::OnRenegotiation;
   params_.on_net_status_report = PeerEventHandler::OnNetStatusReport;
 
   params_.user_data = peer_events_.get();
@@ -682,7 +767,7 @@ int GuiRuntime::CreateConnectionPeer() {
     // An incoming connection snapshots the stream names as soon as signaling
     // starts. Register them before Init can deliver the first join.
     devices_.EnsureCaptureReady();
-    RegisterStreams(peer_, std::max<size_t>(1, devices_.display_info_list().size()));
+    RegisterStreams(peer_, std::max<size_t>(1, devices_.DisplayStreamCount()));
     MiniRtcAddDataStream(peer_, web_clipboard::kStream, true);
     MiniRtcSetDiagnosticDirectory(peer_, DiagnosticDirectory().c_str());
     const auto announcement_cache = path_manager_->GetCachePath() / "announcement_catalog";

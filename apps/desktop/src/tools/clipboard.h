@@ -26,6 +26,11 @@ class Clipboard {
   ~Clipboard() = default;
 
   static std::string GetText();
+#ifdef __OHOS__
+  // Only an explicit Ctrl+V may consume the system's one-use paste grant.
+  static std::optional<std::string> TryGetText(bool* permission_denied = nullptr);
+  static std::optional<std::string> ReadPasteText();
+#endif
 #ifdef _WIN32
   // An empty string means there is no text. A failed snapshot can be retried.
   static std::optional<std::string> TryGetText();
@@ -57,7 +62,19 @@ class Clipboard {
   // An empty image preserves the files. Retry a busy clipboard on nullopt.
   static std::optional<ClipboardImage> GetImage(uint64_t& sequence,
                                                 const std::vector<std::string>& files);
+#if defined(_WIN32) || defined(__APPLE__)
+  struct FilePasteTarget {
+    bool file_manager = false;
+    std::function<bool()> still_focused;
+  };
+  static FilePasteTarget CaptureFilePasteTarget();
+  static bool PublishCachedFiles(const std::shared_ptr<ClipboardFilePromise>& offer,
+                                 const std::vector<std::string>& paths);
+  static bool SetFiles(const std::vector<std::string>& paths, uint64_t expected_change,
+                       uint64_t& written_change);
+#else
   static bool SetFiles(const std::vector<std::string>& paths);
+#endif
   // Publish metadata only. File contents are requested by an actual OS paste.
   // Keep enumerators distinct from X11 macros, including None and Success.
   enum class FileOfferError { NoError, UnavailableRuntime, MountFailed, PublishFailed };

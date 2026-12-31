@@ -384,8 +384,8 @@ Quit the client, edit the `[Settings]` section in its cache directory's `config.
 
 ```ini
 [Settings]
-direct_start_bitrate_bps = 300000
-relay_start_bitrate_bps = 300000
+direct_start_bitrate_bps = 2500000
+relay_start_bitrate_bps = 1500000
 disable_receiver_padding_probing = true
 ```
 

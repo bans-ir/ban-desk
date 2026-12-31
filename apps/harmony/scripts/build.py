@@ -75,8 +75,8 @@ def mobile_project():
     for lang in catalog['languages']:
         resource = project / 'entry/src/main/resources' / locales.get(lang, lang) / 'element/string.json'
         resource.parent.mkdir(parents=True, exist_ok=True)
-        resource.write_text(json.dumps({'string': [{'name': 'microphone_forwarding', 'value': reasons[lang]}]},
-                                       ensure_ascii=False))
+        strings = [{'name': name, 'value': translations[lang]} for name, translations in reasons.items()]
+        resource.write_text(json.dumps({'string': strings}, ensure_ascii=False))
     pages = project / 'entry/src/main/ets/pages'
     pages.mkdir(parents=True)
     shutil.copy2(APP / 'entry/src/main/ets/pages/Mobile.ets', pages / 'Mobile.ets')
@@ -149,8 +149,9 @@ def main():
             run([studio / 'tools/hvigor/bin/hvigorw', '--mode', 'module', '-p', 'product=default',
                  '-p', 'module=entry@default', '-p', 'buildMode=' + ('release' if args.release else 'debug'),
                  'assembleHap', '--no-daemon'], cwd=project, env=env)
-            for hap in sorted((project / 'entry/build/default/outputs').rglob('*.hap')):
-                run([sys.executable, APP / 'tests/verify_hap.py', hap, '--mobile'], env=env)
+            # assembleApp can leave an older HAP in outputs/default/app.
+            hap = project / 'entry/build/default/outputs/default/entry-default-unsigned.hap'
+            run([sys.executable, APP / 'tests/verify_hap.py', hap, '--mobile'], env=env)
 
 
 if __name__ == '__main__':

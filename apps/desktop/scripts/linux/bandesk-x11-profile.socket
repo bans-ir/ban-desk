@@ -1,0 +1,9 @@
+[Unit]
+Description=BanDesk X11 greeter connections
+
+[Socket]
+ListenSequentialPacket=/run/bandesk-x11-profile.sock
+SocketMode=0600
+Accept=yes
+MaxConnections=2
+RemoveOnStop=yes

@@ -32,27 +32,40 @@
 <table border="1">
 <tbody>
   <tr>
-    <td align="center" valign="middle" width="160">
+    <td align="center" valign="middle" width="176" height="168">
       <a href="https://crossdesk.hualong-ai.com/">
-        <img src="apps/desktop/src/gui/ui/icons/sponsors/hualongai.png" width="128" height="128" alt="HuaLongAI 华龙算力" />
+        <img src="docs/images/sponsors/hualongai.png" width="148" height="148" alt="HuaLongAI" />
       </a>
     </td>
     <td valign="middle">
-      <p><strong><a href="https://crossdesk.hualong-ai.com/">HuaLongAI 华龙算力</a></strong></p>
+      <p><strong><a href="https://bandesk.hualong-ai.com/">HuaLongAI</a></strong></p>
       <p>A stable, efficient API relay for Codex, zero-injection Kiro, and Claude models. HuaLongAI sources 100% of its models directly from official providers, with no substitutions. It offers high availability and reports an average SLA above 99.2%. Token-level billing lets you verify each charge. Enterprise contracts and invoices are available.</p>
     </td>
   </tr>
 </tbody>
 <tbody>
   <tr>
-    <td align="center" valign="middle" width="160">
+    <td align="center" valign="middle" width="176" height="168">
       <a href="https://zhenapi.ai/p/crossdesk">
-        <img src="apps/desktop/src/gui/ui/icons/sponsors/zhenapi.png" width="128" height="128" alt="ZhenAPI.AI 真API" />
+        <img src="apps/desktop/src/gui/ui/icons/sponsors/zhenapi.png" width="128" height="128" alt="ZhenAPI.AI" />
       </a>
     </td>
     <td valign="middle">
-      <p><strong><a href="https://zhenapi.ai/p/crossdesk">ZhenAPI.AI 真API</a></strong></p>
+      <p><strong><a href="https://zhenapi.ai/p/bandesk">ZhenAPI.AI</a></strong></p>
       <p>A transparent, reliable enterprise-grade LLM API relay supporting the full lineup of Claude, Codex, GPT, Gemini, DeepSeek, and more. 100% official full-power sources with zero substitutions; transparent pay-as-you-go billing with non-expiring credits, free signup trial credit, enterprise contracts, and invoices.</p>
+    </td>
+  </tr>
+</tbody>
+<tbody>
+  <tr>
+    <td align="center" valign="middle" width="176" height="168">
+      <a href="https://anwenmao.com/bandesk?aff=CROSSDESK">
+        <img src="docs/images/sponsors/anwenmao.png" width="128" height="128" alt="Anwenmao API" />
+      </a>
+    </td>
+    <td valign="middle">
+      <p><strong><a href="https://anwenmao.com/bandesk?aff=CROSSDESK">Anwenmao API</a></strong></p>
+      <p>Anwenmao API — Reliable Access, Effortless AI. Access Claude, GPT, Gemini, DeepSeek and more with full model capabilities and automatic failover. Pay as you go, enjoy credits that never expire, a 5% top-up bonus, and free trial credits for new users.</p>
     </td>
   </tr>
 </tbody>
@@ -286,7 +299,7 @@ crossdesk-cli 123456789 --renderer ansi
 crossdesk-cli 123456789 --renderer kitty
 ```
 
-The CLI connects by device ID. Direct IP, audio playback, file transfer, clipboard synchronization, and hosts with trusted-device restrictions are not currently supported. The host needs CrossDesk and an available desktop session. Self-hosted servers must support CLI connections.
+The terminal viewer and bridge use device IDs. They do not support audio playback, file transfer, clipboard synchronization, or hosts requiring trusted-device pairing. The native [agent](apps/cli/docs/automation-protocol.md#direct-ip) and MCP also support direct IP over a LAN or VPN. The host needs BanDesk and an available desktop session. Self-hosted servers must support CLI connections.
 
 [Complete CLI guide](apps/cli/README.md) · [Options, Pi extension, and source builds](apps/cli/docs/terminal-client.md) · [Installation troubleshooting](apps/cli/docs/npm-distribution.md) (Chinese)
 
@@ -305,7 +318,7 @@ The CLI connects by device ID. Direct IP, audio playback, file transfer, clipboa
 | Codex desktop | [Codex setup](apps/mcp/README.md#install-codex) (Chinese): register the MCP server; no extra plugin | The Agent opens the built-in browser on the right |
 | DeepSeek Harness desktop (DSH) | [DSH setup](apps/mcp/README.md#install-dsh) (Chinese): install one platform plugin package; MCP registration is automatic | The plugin opens the current chat's browser sidebar automatically |
 
-1. [Download the platform package for your local computer](apps/mcp/README.md#install-package), then follow the guide for your app above.
+1. For Codex, run `npm install @chunkdash/bandesk-mcp` in a dedicated directory and follow the [setup and verification guide](apps/mcp/README.md#install-codex). npm installs the native CLI as an optional dependency. For DSH, download the [platform plugin](apps/mcp/README.md#install-package).
 2. Ask the Agent to open CrossDesk. Choose a device and enter its password in the local monitoring panel, then grant view-only or control access. Saving a password and allowing future automatic connections are separate choices.
 3. The Agent uses screenshots, keyboard and mouse actions, and structured desktop tools. You can watch live, pause the Agent, take over manually, or disconnect.
 
@@ -329,7 +342,7 @@ claude plugin install crossdesk@crossdesk
 
 For a manual installation, copy the four folders from the [plugin’s skills directory](plugins/crossdesk/skills/) into your agent’s skills directory.
 
-Remote control is optional. To enable it, install the platform MCP package and register its Node entry point in your client. See the [MCP skill setup instructions](plugins/crossdesk/skills/crossdesk-mcp/SKILL.md#install-packages).
+Remote control is optional. To enable it, install `@chunkdash/bandesk-mcp` and register its Node entry point in your client. See the [MCP skill setup instructions](plugins/bandesk/skills/bandesk-mcp/SKILL.md#install-packages).
 
 <a id="mobile"></a>
 

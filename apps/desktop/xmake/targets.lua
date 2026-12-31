@@ -68,11 +68,14 @@ function setup_targets()
         if not target:is_plat("windows") then
             return
         end
-        local source = path.join(os.projectdir(), "apps/desktop/resources/windows/usbmmidd_v2")
-        assert(os.isfile(path.join(source, "deviceinstaller64.exe")) and
-            os.isfile(path.join(source, "deviceinstaller.exe")),
-            "usbmmidd_v2 driver package not found: " .. source)
-        local destination = path.join(target:targetdir(), "usbmmidd_v2")
+        local source = path.join(os.projectdir(), "apps/desktop/resources/windows/vdd")
+        for _, package_dir in ipairs({"x64", "ARM64", "win10/x64", "win10/ARM64"}) do
+            for _, file in ipairs({"MttVDD.inf", "MttVDD.cat", "MttVDD.dll"}) do
+                local driver = path.join(source, package_dir, file)
+                assert(os.isfile(driver), "Missing Virtual Display Driver file: " .. driver)
+            end
+        end
+        local destination = path.join(target:targetdir(), "vdd")
         os.tryrm(destination)
         os.cp(source, destination)
         os.cp(path.join(os.projectdir(), "apps/desktop/resources/windows/VBCABLE_Driver_Pack46.zip"), target:targetdir())
@@ -131,7 +134,7 @@ function setup_targets()
                 "apps/desktop/src/platform/windows/screen_lock.cpp",
                 "apps/desktop/src/platform/windows/desktop_automation.cpp",
                 "apps/desktop/src/platform/windows/drop_directory.cpp")
-            add_syslinks("Advapi32", "Wtsapi32", "Ole32", "OleAut32", "Uiautomationcore", "Shell32", "Uuid",
+            add_syslinks("Advapi32", "Wtsapi32", "Ole32", "OleAut32", "Uiautomationcore", "Shell32", "Shcore", "Uuid",
                 "PowrProf", {public = true})
         elseif is_os("macosx") then
             add_files("apps/desktop/src/platform/macos/system_info.cpp",
@@ -198,6 +201,15 @@ function setup_targets()
         add_includedirs("apps/desktop/src/common", "apps/desktop/src/gui",
             "apps/desktop/src/gui/runtime")
         add_files("apps/desktop/tests/cursor_position_test.cpp")
+
+    target("display_drag_test")
+        set_kind("binary")
+        set_default(false)
+        set_languages("c++20")
+        add_deps("crossdesk_wire")
+        add_includedirs("apps/desktop/src/gui")
+        add_files("apps/desktop/tests/display_drag_test.cpp",
+            "apps/desktop/src/gui/features/input/remote_input_dispatcher.cpp")
 
     target("single_instance")
         set_kind("object")
@@ -348,6 +360,19 @@ function setup_targets()
                 "deps/submodules/minirtc/src/api")
             add_syslinks("X11", "Xext", "Xrandr", "Xfixes", "Xtst", "pthread")
             add_files("apps/desktop/tests/linux_x11_capture_recovery_test.cpp")
+
+        if is_config("USE_WAYLAND", true) then
+            target("linux_wayland_preauthorization_test")
+                set_kind("binary")
+                set_default(false)
+                add_deps("rd_log")
+                add_includedirs("apps/desktop/src/common", "apps/desktop/src/screen_capturer",
+                    "apps/desktop/src/platform/linux/common", "apps/desktop/src/platform/linux/screen_capturer",
+                    "libs/wire/include", "deps/submodules/minirtc/src/api")
+                add_files("apps/desktop/tests/linux_wayland_preauthorization_test.cpp",
+                    "apps/desktop/src/platform/linux/screen_capturer/screen_capturer_wayland.cpp",
+                    "apps/desktop/src/common/shared_cursor_state.cpp")
+        end
     end
 
     if is_os("linux") and is_arch("x86_64") and is_config("USE_CUDA", true) then
@@ -427,6 +452,16 @@ function setup_targets()
         end
 
     if is_os("windows") then
+        target("windows_virtual_display")
+            set_kind("object")
+            add_deps("rd_log")
+            add_includedirs("apps/desktop/src/common", "libs/wire/include")
+            add_files("apps/desktop/src/platform/windows/virtual_display/vdd_display.cpp",
+                "apps/desktop/src/platform/windows/virtual_display/vdd_broker.cpp",
+                "apps/desktop/src/platform/windows/virtual_display/vdd_driver.cpp")
+            add_syslinks("User32", "Gdi32", "Advapi32", "Shell32", "Setupapi", "Swdevice", "Cfgmgr32", "Bcrypt",
+                {public = true})
+
         target("bandesk_privacy_window")
             set_kind("shared")
             set_runtimes("MT")
@@ -456,13 +491,13 @@ function setup_targets()
                 "apps/desktop/src/platform/windows/screen_capturer/screen_capturer_gdi.cpp",
                 "apps/desktop/src/platform/windows/screen_capturer/screen_capturer_win.cpp",
                 "apps/desktop/src/platform/windows/screen_capturer/screen_capturer_factory.cpp")
-            add_files("apps/desktop/src/platform/windows/virtual_display/usbmmidd_virtual_display.cpp",
-                "apps/desktop/src/platform/windows/virtual_display/virtual_display_provisioner.cpp")
+            add_deps("windows_virtual_display")
+            add_files("apps/desktop/src/platform/windows/virtual_display/virtual_display_provisioner.cpp")
             add_includedirs("apps/desktop/src/platform/windows",
                 "apps/desktop/src/platform/windows/screen_capturer",
                 "apps/desktop/src/platform/windows/service",
                 "apps/desktop/src/platform/windows/virtual_display")
-            add_syslinks("Setupapi", "RuntimeObject", "PowrProf", {public = true})
+            add_syslinks("RuntimeObject", "PowrProf", {public = true})
         elseif is_os("macosx") then
             add_deps("privacy")
             add_mxxflags("-fobjc-arc")
@@ -476,7 +511,10 @@ function setup_targets()
             add_packages("libyuv")
             add_files("apps/desktop/src/platform/linux/screen_capturer/screen_capturer_linux.cpp")
             add_files("apps/desktop/src/platform/linux/screen_capturer/screen_capturer_x11.cpp")
-            add_files("apps/desktop/src/platform/linux/screen_capturer/display_resolution_linux.cpp")
+            add_files("apps/desktop/src/platform/linux/screen_capturer/display_resolution_linux.cpp",
+                "apps/desktop/src/platform/linux/screen_capturer/display_scale_linux.cpp")
+            add_files("apps/desktop/src/platform/linux/virtual_display/*.cpp")
+            add_syslinks("systemd", {public = true})
             add_files("apps/desktop/src/platform/linux/screen_capturer/screen_capturer_drm.cpp")
             add_files("apps/desktop/src/platform/linux/screen_capturer/screen_capturer_factory.cpp")
             if is_config("USE_WAYLAND", true) then
@@ -682,7 +720,7 @@ function setup_targets()
         end
 
     target("updater_core")
-        add_deps("https_proxy")
+        add_deps("https_proxy", "private_file")
         set_kind("static")
         add_packages("openssl3", "nlohmann_json")
         add_deps("crossdesk_wire")
@@ -853,6 +891,7 @@ function setup_targets()
                 "apps/desktop/src/platform/common/gui/cuda_opengl_interop.cpp",
                 "apps/desktop/src/platform/common/gui/video_renderer_factory_opengl.cpp",
                 "apps/desktop/src/platform/windows/gui/runtime/windows_service_runtime.cpp",
+                "apps/desktop/src/platform/windows/gui/runtime/windows_display_session.cpp",
                 "apps/desktop/src/platform/windows/gui/runtime/vb_cable_setup.cpp",
                 "apps/desktop/src/platform/windows/gui/runtime/session_microphone_defaults.cpp",
                 "apps/desktop/src/platform/windows/gui/application/portable_service_integration.cpp")
@@ -861,6 +900,19 @@ function setup_targets()
             add_includedirs("apps/desktop/src/platform/windows/service",
                 "apps/desktop/src/platform/windows/screen_capturer")
         elseif is_os("macosx") then
+            before_build(function(target)
+                if target:is_rebuilt() then return end
+                import("core.project.depend")
+                -- Every GUI translation unit includes project headers. A Clang
+                -- record containing only its source can silently reuse an old
+                -- GuiRuntime layout after a header change.
+                for _, file in ipairs(target:dependfiles()) do
+                    local info = depend.load(file, {target = target})
+                    if info and info.depfiles_format == "gcc" and #(info.files or {}) < 2 then
+                        os.rm(file)
+                    end
+                end
+            end)
             add_files("apps/desktop/resources/macos/bandesk.icns",
                 "apps/desktop/resources/macos/status_item.svg",
                 {rule = "utils.bin2c", nozeroend = true})
@@ -880,12 +932,16 @@ function setup_targets()
             add_syslinks("fribidi", {public = true})
             add_deps("headless_console")
             add_files("apps/desktop/src/platform/linux/linux_unlock.cpp",
+                "apps/desktop/src/platform/linux/x11_greeter.cpp",
+                "apps/desktop/src/platform/linux/x11_session.cpp",
+                "apps/desktop/src/platform/linux/gui/x11_login_application.cpp",
                 "apps/desktop/src/platform/linux/device_cli.cpp")
             add_syslinks("systemd", {public = true})
             remove_files("apps/desktop/src/gui/features/devices/virtual_microphone.cpp")
             add_files("apps/desktop/src/platform/linux/virtual_microphone/crossdesk_microphone.cpp",
                 "apps/desktop/src/platform/linux/gui/tray/linux_tray.cpp",
                 "apps/desktop/src/platform/linux/gui/wayland_activation.cpp",
+                "apps/desktop/src/platform/linux/gui/wayland_restore_shortcut.cpp",
                 "apps/desktop/src/platform/linux/input/wayland_keyboard_state.cpp",
                 "apps/desktop/src/platform/linux/gui/cuda_graphics.cpp",
                 "apps/desktop/src/platform/common/gui/opengl_video_renderer.cpp",
@@ -938,6 +994,7 @@ function setup_targets()
                 add_defines("CROSSDESK_PORTABLE=1")
             end
             add_links("Advapi32", "Wtsapi32", "Ole32", "Userenv")
+            add_deps("windows_virtual_display")
             add_files("apps/desktop/src/platform/windows/service/main.cpp",
                 "apps/desktop/src/platform/windows/service/service_host.cpp",
                 "apps/desktop/src/platform/windows/service/rdp_session_handoff.cpp")
@@ -951,10 +1008,9 @@ function setup_targets()
             add_deps("wgc_plugin", {inherit = false})
             add_packages("libyuv", "nlohmann_json")
             add_deps("rd_log", "path_manager", "windows_hdr_capture")
-            add_links("Advapi32", "User32", "Wtsapi32", "Gdi32", "Setupapi",
-                  "d3d11", "dxgi", "RuntimeObject")
+            add_deps("windows_virtual_display")
+            add_links("Advapi32", "User32", "Wtsapi32", "Gdi32", "d3d11", "dxgi", "RuntimeObject")
             add_files("apps/desktop/src/platform/windows/service/session_helper_main.cpp")
-            add_files("apps/desktop/src/platform/windows/virtual_display/usbmmidd_virtual_display.cpp")
             add_files("apps/desktop/resources/windows/bandesk_session_helper.rc",
                 {defines = windows_resource_defines})
             add_includedirs("apps/desktop/src/common",
@@ -997,6 +1053,8 @@ function setup_targets()
                     {dependfile = target:dependfile(object) .. ".vbcable", files = {script}, values = {hash.sha256(script)}})
             end)
         elseif is_os("macosx") then
+            -- Debuggers can launch the binary without xmake run's library path.
+            if is_mode("debug") then add_rpathdirs("@executable_path") end
             -- xmake run starts the bare executable. TCC also needs the usage
             -- description when there is no application bundle on disk.
             add_ldflags("-Wl,-sectcreate,__TEXT,__info_plist," ..

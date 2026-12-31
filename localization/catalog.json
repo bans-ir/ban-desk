@@ -4,6 +4,10 @@
     "en"
   ],
   "strings": {
+    "使用摄像头挖孔区域": {
+      "fa": "استفاده از ناحیهٔ بریدگی دوربین",
+      "en": "Use camera cutout area"
+    },
     "切换应用时进入画中画": {
       "fa": "ورود به حالت تصویر در تصویر هنگام تعویض برنامه",
       "en": "Enter Picture in Picture when switching apps"
@@ -32,9 +36,25 @@
       "fa": "جایگزینی کلیدهای سخت‌افزاری",
       "en": "Hardware key remapping"
     },
-    "右 Ctrl → 远端 Win": {
-      "fa": "Ctrl راست به‌عنوان Win راه دور",
-      "en": "Right Ctrl as remote Win"
+    "鼠标返回键 → 远端右键": {
+      "fa": "دکمهٔ بازگشت ماوس به‌جای راست‌کلیک راه دور",
+      "en": "Mouse Back as remote right-click"
+    },
+    "这个本地按键已有替代规则": {
+      "fa": "این کلید محلی قبلاً جایگزین شده است",
+      "en": "This local key is already mapped"
+    },
+    "添加替代规则": {
+      "fa": "افزودن جایگزین کلید",
+      "en": "Add key remapping"
+    },
+    "左 {0}": {
+      "fa": "{0} چپ",
+      "en": "Left {0}"
+    },
+    "右 {0}": {
+      "fa": "{0} راست",
+      "en": "Right {0}"
     },
     "Alt+Caps Lock → 远端 Alt+Tab": {
       "fa": "Alt+Caps Lock به‌عنوان Alt+Tab راه دور",
@@ -108,9 +128,9 @@
       "fa": "شناسه ۹ رقمی دستگاه",
       "en": "9-digit device ID"
     },
-    "CrossDesk 使用局域网发现并建立原生 P2P 远程控制连接。": {
-      "fa": "BanDesk از شبکه محلی برای کشف و برقراری اتصال‌های کنترل از راه دور P2P بومی استفاده می‌کند.",
-      "en": "BanDesk uses the local network to discover and establish native P2P remote control connections."
+    "CrossDesk 使用本地网络发现并连接局域网内的电脑。": {
+      "fa": "BanDesk برای پیدا کردن رایانه‌های شبکهٔ داخلی و اتصال به آن‌ها از شبکهٔ محلی استفاده می‌کند.",
+      "en": "BanDesk uses the local network to find and connect to computers on your LAN."
     },
     "CrossDesk 已停止，退出码": {
       "fa": "BanDesk متوقف شد؛ کد خروج",
@@ -276,9 +296,9 @@
       "fa": "حالت رله TURN",
       "en": "TURN relay mode"
     },
-    "为便于持续使用远程桌面，建议注销当前桌面会话，在登录界面选择 X11（Xorg）会话后重新登录。": {
-      "fa": "برای استفاده پایدار از دسکتاپ از راه دور، توصیه می‌شود از نشست فعلی خارج شوید، در صفحه ورود نشست X11 (Xorg) را انتخاب کنید و دوباره وارد شوید.",
-      "en": "For ongoing remote desktop access, we recommend logging out, selecting an X11 (Xorg) session on the login screen, and logging in again."
+    "系统支持时，CrossDesk 默认记住授权。可在“设置 → 常规 → Wayland”中分别关闭或全部忘记。": {
+      "fa": "BanDesk در صورت پشتیبانی سیستم، مجوزها را به خاطر می‌سپارد. می‌توانید در «تنظیمات ← عمومی ← Wayland» هر کدام را خاموش یا همه را فراموش کنید.",
+      "en": "BanDesk remembers permissions by default when supported. Turn them off individually or forget all in Settings → General → Wayland."
     },
     "为支持该设备在锁屏状态下被远程控制，需要以管理员权限安装 CrossDesk Service。\n未安装该服务不影响 CrossDesk 正常使用，仅无法在锁屏状态下控制本机。": {
       "fa": "برای پشتیبانی از کنترل از راه دور این دستگاه در حالت قفل، BanDesk Service باید با مجوز مدیر نصب شود.\nبدون این سرویس، BanDesk همچنان عادی کار می‌کند؛ فقط کنترل این رایانه در صفحه قفل ممکن نیست.",
@@ -303,6 +323,10 @@
     "以下列出本版本的主要开源组件。各组件遵循各自的开源许可。": {
       "fa": "مؤلفه‌های متن‌باز اصلی استفاده‌شده در این نسخه. هر مؤلفه مشمول مجوز مخصوص به خود است.",
       "en": "Main open-source components used in this build. Each component is covered by its own license."
+    },
+    "优先保持画面流畅，带宽或编码压力较大时会更积极地降低分辨率。": {
+      "fa": "روانی تصویر در اولویت است و هنگام کمبود پهنای باند یا فشار کدگذاری، رزولوشن زودتر کم می‌شود.",
+      "en": "Prioritizes keeping the picture smooth, and will reduce resolution more aggressively when bandwidth or encoding pressure is high."
     },
     "低": {
       "fa": "کم",
@@ -388,6 +412,10 @@
       "fa": "ویرایش درگاه",
       "en": "Edit port"
     },
+    "偏好模式": {
+      "fa": "حالت ترجیحی",
+      "en": "Preference mode"
+    },
     "停留翻页，松开取消": {
       "fa": "برای ورق‌زدن نگه دارید؛ برای لغو رها کنید",
       "en": "Hold to turn page; release to cancel"
@@ -445,8 +473,8 @@
       "en": "Total "
     },
     "共 %1$@ 条 · %2$@ 条未读": {
-      "fa": "مجموع %1$@ مورد · %2$@ مورد خوانده‌نشده",
-      "en": "Total %1$@ items ·%2$@ unread items"
+      "fa": "%1$@ مورد · %2$@ خوانده‌نشده",
+      "en": "Total %1$@ items · %2$@ unread items"
     },
     "关于": {
       "fa": "درباره",
@@ -483,6 +511,10 @@
     "关闭隐私屏": {
       "fa": "غیرفعال‌کردن صفحه حریم خصوصی",
       "en": "Disable privacy screen"
+    },
+    "兼顾清晰度和流畅度，只在持续压力下逐步降低分辨率。": {
+      "fa": "تعادل بین وضوح و روانی؛ رزولوشن فقط زیر فشار مداوم و کم‌کم پایین می‌آید.",
+      "en": "Balances clarity and smoothness, only gradually reducing resolution under constant pressure."
     },
     "分发文件": {
       "fa": "توزیع فایل",
@@ -584,9 +616,17 @@
       "fa": "همگام‌سازی خودکار متن کلیپ‌بورد در هر دو جهت",
       "en": "Auto-sync clipboard text both ways"
     },
-    "仅本次会话。返回前台时会发送新复制的文本。远端复制的文本会覆盖本机剪贴板。": {
-      "fa": "فقط برای همین جلسه. وقتی برگردید، متنی که تازه کپی کرده‌اید به رایانهٔ راه دور فرستاده می‌شود. متنی که آنجا کپی شود جای کلیپ‌بورد محلی شما را می‌گیرد.",
-      "en": "This session only. When you return, newly copied text is sent to the remote computer. Text copied there replaces your local clipboard."
+    "默认开启。返回前台时会发送新复制的文本。远端复制的文本会覆盖本机剪贴板。": {
+      "fa": "به‌طور پیش‌فرض روشن است. وقتی برمی‌گردید، متنی که تازه کپی کرده‌اید به رایانهٔ راه دور فرستاده می‌شود. متن کپی‌شده در آنجا جای کلیپ‌بورد این دستگاه را می‌گیرد.",
+      "en": "On by default. When you return, newly copied text is sent to the remote computer. Text copied there replaces your local clipboard."
+    },
+    "用于将新复制的文本同步到当前连接的电脑。": {
+      "fa": "متن تازه‌کپی‌شده را با رایانهٔ متصل همگام می‌کند.",
+      "en": "Sync newly copied text to the connected computer."
+    },
+    "未获剪贴板读取权限，仍可手动粘贴。": {
+      "fa": "اجازهٔ خواندن کلیپ‌بورد داده نشد. همچنان می‌توانید دستی جای‌گذاری کنید.",
+      "en": "Clipboard read access was not granted. You can still paste manually."
     },
     "剪贴板中没有文本": {
       "fa": "متنی در کلیپ‌بورد نیست",
@@ -673,8 +713,8 @@
       "en": "Send Ctrl+Alt+Del"
     },
     "发送 {0} · 0%": {
-      "fa": "ارسال {0} · 0%",
-      "en": "Send {0}· 0%"
+      "fa": "ارسال {0} · ۰٪",
+      "en": "Send {0} · 0%"
     },
     "发送后，在远程键盘中点击“粘贴”。接收的远端文本可手动复制到本机。": {
       "fa": "پس از ارسال، در صفحه‌کلید راه دور روی «چسباندن» بزنید. متن دریافتی از راه دور را می‌توان به‌صورت دستی در دستگاه محلی کپی کرد.",
@@ -716,9 +756,9 @@
       "fa": "قطع بی‌صدا",
       "en": "Unmute"
     },
-    "受 Wayland 安全机制限制，每次启动远程桌面共享时，均需在本机手动授权屏幕共享与远程控制，授权后方可正常使用。": {
-      "fa": "به‌دلیل محدودیت‌های امنیتی Wayland، هر بار که اشتراک‌گذاری این دسکتاپ را شروع می‌کنید، باید اشتراک‌گذاری صفحه و کنترل از راه دور را به‌صورت محلی مجاز کنید. دسترسی از راه دور فقط پس از مجوزدهی در دسترس است.",
-      "en": "Wayland security restrictions require you to authorize screen sharing and remote control locally each time you start sharing this desktop. Remote access is available only after authorization."
+    "屏幕共享和键盘输入需分别授权。系统可能要求再次确认。": {
+      "fa": "اشتراک صفحه و ورودی صفحه‌کلید مجوز جدا می‌خواهند. ممکن است سیستم دوباره بپرسد.",
+      "en": "Screen sharing and keyboard input require separate permissions. The system may ask again."
     },
     "只读预览": {
       "fa": "فقط مشاهده",
@@ -781,8 +821,8 @@
       "en": "The background connection service has stopped, please reconnect."
     },
     "后续连接仍会保存新的预览图。": {
-      "fa": "پیش‌نمایش‌های جدید همچنان در اتصال‌های بعدی ذخیره خواهند شد.",
-      "en": "New previews will still be saved on subsequent connections."
+      "fa": " در اتصال‌های بعدی همچنان پیش‌نمایش تازه ذخیره می‌شود.",
+      "en": " New previews will still be saved on subsequent connections."
     },
     "启动与后台": {
       "fa": "راه‌اندازی و پس‌زمینه",
@@ -864,6 +904,10 @@
       "fa": "ناموفق",
       "en": "Failed"
     },
+    "始终保持较高分辨率，带宽不足时通过降低帧率来保证画面清晰度。": {
+      "fa": "رزولوشن همیشه بالا می‌ماند و هنگام کمبود پهنای باند، برای حفظ وضوح نرخ فریم کم می‌شود.",
+      "en": "Always maintain a higher resolution and reduce the frame rate to ensure picture clarity when bandwidth is insufficient."
+    },
     "媒体加密": {
       "fa": "رمزگذاری رسانه",
       "en": "Media encryption"
@@ -904,9 +948,13 @@
       "fa": "به‌روزرسانی‌ها در پس‌زمینه دانلود و بررسی می‌شوند. نصب به تأیید شما نیاز دارد، مگر اینکه نصب در زمان بیکاری فعال باشد.",
       "en": "Download and verify updates in the background. Installation requires your confirmation unless idle installation is enabled."
     },
-    "更新下载中断，稍后将自动重试。": {
-      "fa": "دانلود به‌روزرسانی قطع شد. BanDesk خودکار دوباره تلاش می‌کند.",
-      "en": "Update download interrupted. BanDesk will retry automatically."
+    "等待自动重试": {
+      "fa": "در انتظار تلاش دوباره",
+      "en": "Waiting to retry"
+    },
+    "正在校验更新…": {
+      "fa": "در حال بررسی به‌روزرسانی…",
+      "en": "Verifying update…"
     },
     "正在后台下载更新…": {
       "fa": "در حال دانلود به‌روزرسانی در پس‌زمینه…",
@@ -1248,9 +1296,17 @@
       "fa": "نرخ فریم",
       "en": "Frame rate"
     },
+    "帧率优先": {
+      "fa": "روان",
+      "en": "Smooth"
+    },
     "常规": {
       "fa": "عمومی",
       "en": "General"
+    },
+    "平衡": {
+      "fa": "متعادل",
+      "en": "Balanced"
     },
     "应用中的许可文件缺失或损坏，请重新安装应用。": {
       "fa": "فایل مجوز برنامه موجود نیست یا آسیب دیده است، لطفاً برنامه را دوباره نصب کنید.",
@@ -1260,9 +1316,9 @@
       "fa": "پس از برقراری اتصال، جزئیات شبکه و تصویر در اینجا نمایش داده می‌شود",
       "en": "Network and video details appear here once connected"
     },
-    "建议使用 X11（Xorg）": {
-      "fa": "استفاده از X11 (Xorg) توصیه می‌شود",
-      "en": "X11 (Xorg) is recommended"
+    "已记住的授权": {
+      "fa": "مجوزهای ذخیره‌شده",
+      "en": "Saved permissions"
     },
     "建议升级被控端": {
       "fa": "به‌روزرسانی دستگاه راه دور توصیه می‌شود",
@@ -1535,6 +1591,10 @@
     "文件传输:": {
       "fa": "انتقال فایل:",
       "en": "File Transfer:"
+    },
+    "接收端已达并发上限，请稍后重试": {
+      "fa": "گیرنده به سقف انتقال هم‌زمان رسیده است. بعداً دوباره تلاش کنید.",
+      "en": "Receiver’s concurrent transfer limit reached. Try again later."
     },
     "文件传输进度": {
       "fa": "پیشرفت انتقال فایل",
@@ -2124,6 +2184,10 @@
       "fa": "در حال نصب سرویس…",
       "en": "Installing service..."
     },
+    "屏幕尺寸自适应调整中": {
+      "fa": "در حال تنظیم اندازهٔ صفحه",
+      "en": "Adjusting screen size"
+    },
     "正在应用…": {
       "fa": "در حال اعمال…",
       "en": "Applying…"
@@ -2240,9 +2304,9 @@
       "fa": "این دستگاه تحت کنترل است",
       "en": "This device is controlled"
     },
-    "每次共享均需本机授权": {
-      "fa": "هر بار نیاز به تأیید محلی است",
-      "en": "Local approval required each time"
+    "启动时在本机确认": {
+      "fa": "تأیید روی همین دستگاه هنگام شروع",
+      "en": "Approve on this device at startup"
     },
     "消息": {
       "fa": "پیام‌ها",
@@ -2328,6 +2392,10 @@
       "fa": "تصویر در تصویر باز نشد. لطفاً برنامه را در پیش‌زمینه نگه دارید و دوباره تلاش کنید.",
       "en": "Picture-in-picture failed to open, please keep the application in the foreground and try again."
     },
+    "画质优先": {
+      "fa": "کیفیت",
+      "en": "Quality"
+    },
     "画面": {
       "fa": "تصویر",
       "en": "Video"
@@ -2335,6 +2403,10 @@
     "画面传输": {
       "fa": "انتقال تصویر",
       "en": "Video transmission"
+    },
+    "画面偏好": {
+      "fa": "ترجیح تصویر",
+      "en": "Video Preference"
     },
     "画面已停留": {
       "fa": "تصویر متوقف شده",
@@ -2552,6 +2624,10 @@
       "fa": "تغییر «فقط IP» را جداگانه ذخیره کنید.",
       "en": "Save the IP-only change separately."
     },
+    "登录界面远控结束后才能发起 ID 连接。": {
+      "fa": "برای اتصال با شناسه، نشست صفحهٔ ورود را پایان دهید.",
+      "en": "End the login screen session to connect by ID."
+    },
     "仅 IP 直连模式下不能通过 ID 连接。": {
       "fa": "در حالت «فقط اتصال مستقیم IP» اتصال با ID در دسترس نیست.",
       "en": "ID connections are unavailable in IP direct only mode."
@@ -2661,8 +2737,8 @@
       "en": "The remote privacy screen was unlocked using the local shortcut. Lock it again to restore privacy and disable local shortcut unlocking."
     },
     "被控端平台：%1$@": {
-      "fa": "پلتفرم سمت کنترل‌شونده: %1$@",
-      "en": "Controlled terminal platform:%1$@"
+      "fa": "سیستم دستگاه میزبان: %1$@",
+      "en": "Controlled terminal platform: %1$@"
     },
     "被控端版本过低，请升级到最新版本。": {
       "fa": "نسخه سمت کنترل‌شونده خیلی قدیمی است، لطفاً به آخرین نسخه ارتقا دهید.",
@@ -3617,8 +3693,8 @@
       "en": "{0} unread items"
     },
     "共 {0} 条 · {1} 条未读": {
-      "fa": "مجموع {0} مورد · {1} مورد خوانده‌نشده",
-      "en": "Total {0} items ·{1} unread items"
+      "fa": "{0} مورد · {1} خوانده‌نشده",
+      "en": "Total {0} items · {1} unread items"
     },
     "新版本可用：v{0}": {
       "fa": "نسخه جدید موجود است: v{0}",
@@ -3664,9 +3740,9 @@
       "fa": "هویت دستگاه یا فهرست مورد اعتماد بارگیری نشد. پیش از فعال‌سازی این محدودیت، داده‌های محلی را تعمیر کنید.",
       "en": "Could not load the device identity or trusted list. Repair the local data before enabling this restriction."
     },
-    "无法保存可信设备设置，请重试。": {
-      "fa": "تنظیمات دستگاه‌های مورد اعتماد ذخیره نشد. دوباره تلاش کنید.",
-      "en": "Could not save trusted device settings. Try again."
+    "无法保存电源设置，请重试。": {
+      "fa": "تنظیمات خاموش و روشن ذخیره نشد. دوباره تلاش کنید.",
+      "en": "Couldn’t save power settings. Try again."
     },
     "粘贴控制端的配对信息": {
       "fa": "اطلاعات جفت‌سازی کنترل‌کننده را جای‌گذاری کنید",
@@ -3680,9 +3756,9 @@
       "fa": "دسترسی به کلیپ‌بورد ممکن نیست. لطفاً دوباره تلاش کنید.",
       "en": "Cannot access the clipboard. Please try again."
     },
-    "配对信息无效，请从控制端重新复制。": {
-      "fa": "اطلاعات جفت‌سازی نامعتبر است. آن را دوباره از کنترل‌کننده کپی کنید.",
-      "en": "Invalid pairing information. Copy it again from the controller."
+    "被控端未开启远程关机和重启。": {
+      "fa": "خاموش کردن و راه‌اندازی دوبارهٔ راه دور در میزبان خاموش است.",
+      "en": "Remote shutdown and restart are off on the target."
     },
     "已加入可信设备。": {
       "fa": "دستگاه به فهرست مورد اعتماد افزوده شد.",
@@ -3691,6 +3767,14 @@
     "无法更新可信设备，请检查列表容量和存储权限后重试。": {
       "fa": "به‌روزرسانی دستگاه‌های مورد اعتماد ممکن نیست. ظرفیت فهرست و مجوزهای ذخیره‌سازی را بررسی کنید و دوباره تلاش کنید.",
       "en": "Cannot update trusted devices. Check the list capacity and storage permissions, then try again."
+    },
+    "未能确认可信设备更新。请检查 CrossDesk 后台服务和可信列表后重试。": {
+      "fa": "به‌روزرسانی تأیید نشد. پیش از تلاش دوباره، سرویس پس‌زمینهٔ BanDesk و فهرست دستگاه‌های مورد اعتماد را بررسی کنید.",
+      "en": "Could not confirm the update. Check the BanDesk background service and the trusted device list before retrying."
+    },
+    "可信列表已更改，但同步失败。请检查存储权限后重试。": {
+      "fa": "فهرست دستگاه‌های مورد اعتماد تغییر کرد ولی همگام نشد. مجوزهای ذخیره‌سازی را بررسی و دوباره تلاش کنید.",
+      "en": "The trusted device list changed but could not be synced. Check storage permissions and try again."
     },
     "复制配对信息": {
       "fa": "کپی اطلاعات جفت‌سازی",
@@ -3820,17 +3904,69 @@
       "fa": "تعمیر ناموفق بود. مجوز مدیر و فایل‌های بسته قابل‌حمل را بررسی کنید و دوباره تلاش کنید.",
       "en": "Repair failed. Check administrator permission and portable package files, then retry."
     },
+    "要使用共享设备 ID，CrossDesk 需要运行当前目录下的 Windows 服务。\n\n是否使用以下程序重新注册并启动服务？": {
+      "fa": "برای استفاده از شناسهٔ مشترک دستگاه، BanDesk به سرویس ویندوز همین پوشه نیاز دارد.\n\nسرویس با برنامهٔ زیر دوباره ثبت و راه‌اندازی شود؟",
+      "en": "To use the shared device ID, BanDesk needs the Windows service from this folder.\n\nRegister and restart the service using the following program?"
+    },
+    "CrossDesk 服务未能启动或没有响应。": {
+      "fa": "سرویس BanDesk شروع نشد یا پاسخ نداد.",
+      "en": "The BanDesk service failed to start or did not respond."
+    },
+    "无法查询 CrossDesk 服务的注册信息（Windows 错误代码 {0}）。": {
+      "fa": "ثبت سرویس BanDesk بررسی نشد (خطای ویندوز {0}).",
+      "en": "Could not check the BanDesk service registration (Windows error {0})."
+    },
+    "另一个程序正在配置 CrossDesk 服务，请等待配置完成。": {
+      "fa": "برنامهٔ دیگری در حال پیکربندی سرویس BanDesk است. صبر کنید تا تمام شود.",
+      "en": "Another process is configuring the BanDesk service. Wait for it to finish."
+    },
+    "无法开始配置 CrossDesk 服务。请查看日志了解详情。": {
+      "fa": "پیکربندی سرویس BanDesk شروع نشد. جزئیات را در گزارش‌ها ببینید.",
+      "en": "Could not start configuring the BanDesk service. Check the logs for details."
+    },
+    "已取消服务修复，服务路径未更改。": {
+      "fa": "تعمیر سرویس لغو شد. مسیر سرویس تغییری نکرد.",
+      "en": "Service repair was canceled. The service path is unchanged."
+    },
+    "无法注册或启动 CrossDesk 服务。请检查管理员权限和服务程序文件。": {
+      "fa": "سرویس BanDesk ثبت یا شروع نشد. مجوز مدیر و فایل‌های سرویس را بررسی کنید.",
+      "en": "Could not register or start the BanDesk service. Check your administrator permissions and the service files."
+    },
+    "如需修复服务，请在当前目录下以管理员身份运行以下命令。": {
+      "fa": "برای تعمیر سرویس، دستور زیر را در همین پوشه با دسترسی مدیر اجرا کنید.",
+      "en": "To repair the service, run the following command as administrator from this folder."
+    },
+    "无法保存共享主机配置。请检查配置目录的写入权限。": {
+      "fa": "تنظیمات میزبان مشترک ذخیره نشد. مجوز نوشتن در پوشهٔ تنظیمات را بررسی کنید.",
+      "en": "Could not save the shared host settings. Check write permissions on the settings folder."
+    },
+    "共享主机配置无效。": {
+      "fa": "تنظیمات میزبان مشترک نامعتبر است.",
+      "en": "The shared host settings are invalid."
+    },
+    "无法加载共享设备信息。请检查管理员权限，并确认没有其他用户正在使用此设备 ID。详情请查看日志。": {
+      "fa": "اطلاعات دستگاه مشترک بارگذاری نشد. مجوز مدیر را بررسی کنید و مطمئن شوید کاربر دیگری از این شناسه استفاده نمی‌کند. جزئیات در گزارش‌هاست.",
+      "en": "Could not load the shared device information. Check your administrator permissions and make sure no other user is using this device ID. See the logs for details."
+    },
+    "CrossDesk 无法使用此电脑的共享设备 ID。": {
+      "fa": "BanDesk نمی‌تواند از شناسهٔ مشترک این رایانه استفاده کند.",
+      "en": "BanDesk can’t use this computer’s shared device ID."
+    },
+    "请解决上述问题后重新打开 CrossDesk。": {
+      "fa": "مشکل را برطرف کنید و BanDesk را دوباره باز کنید.",
+      "en": "Resolve the issue, then reopen BanDesk."
+    },
     "远端 Windows 服务不可用，锁屏时无法操作。请在远端安装或修复 CrossDesk 服务。": {
       "fa": "سرویس Windows در سمت راه دور در دسترس نیست. کنترل صفحه قفل کار نخواهد کرد. سرویس BanDesk را روی دستگاه راه دور نصب یا تعمیر کنید.",
       "en": "The remote Windows service is unavailable. Lock-screen control will not work. Install or repair the BanDesk service on the remote device."
     },
-    "开机自启需要安装版 Release；便携版和 Debug 不支持无人值守服务。": {
-      "fa": "راه‌اندازی هنگام بوت به نسخه Release نصب‌شده نیاز دارد. نسخه‌های قابل‌حمل و Debug از سرویس بدون نظارت پشتیبانی نمی‌کنند.",
-      "en": "Boot startup requires the installed Release build. Portable and Debug builds do not support the unattended service."
+    "当前窗口以管理员权限运行，无法远程操作。请在被控端启动或修复 CrossDesk 服务。": {
+      "fa": "این پنجره با دسترسی مدیر اجرا شده است. برای کنترل آن، سرویس BanDesk را در رایانهٔ راه دور شروع یا تعمیر کنید.",
+      "en": "This window requires administrator privileges. To control it, start or repair the BanDesk service on the remote PC."
     },
-    "开机后无需登录即可连接；登录后继续使用同一 ID、密码和完整功能。建议为无人值守设备开启“连接断开后锁屏”。": {
-      "fa": "پس از بوت بدون ورود به سیستم متصل شوید. پس از ورود، همان ID، رمز عبور و تمام قابلیت‌ها حفظ می‌شود. برای دستگاه‌های بدون نظارت، فعال کردن «قفل صفحه هنگام قطع اتصال» توصیه می‌شود.",
-      "en": "Connect after boot without signing in. After login, keep the same ID, password and full functionality. For unattended devices, we recommend enabling “Lock screen on disconnect”."
+    "开启后可用本机 ID 和连接密码远控 X11 登录界面。使用本账号登录 X11 桌面后，画面和控制会自动恢复。": {
+      "fa": "با شناسهٔ این دستگاه و رمز اتصال می‌توانید صفحهٔ ورود X11 را کنترل کنید. پس از ورود به میزکار X11 با همین حساب، تصویر و کنترل خودکار ادامه پیدا می‌کند.",
+      "en": "Use this device’s ID and connection password to control the X11 sign-in screen. Video and control resume automatically when you sign in to an X11 desktop with this account."
     },
     "前往 App Store 更新": {
       "fa": "به‌روزرسانی در App Store",
@@ -3899,6 +4035,10 @@
     "请在 GitHub Issue 中附上导出的 ZIP 日志包，便于排查问题。": {
       "fa": "برای کمک به بررسی مشکل، فایل ZIP گزارش‌های صادرشده را به پیام خود به پشتیبانی پیوست کنید.",
       "en": "Attach the exported ZIP log archive to your message to support to help us investigate."
+    },
+    "跟随本机屏幕": {
+      "fa": "هماهنگ با این صفحه",
+      "en": "Match this screen"
     },
     "被控端分辨率": {
       "fa": "وضوح نمایشگر راه دور",
@@ -4116,6 +4256,10 @@
       "fa": "دریافت فایل‌های کلیپ‌بورد ممکن نشد",
       "en": "Could not receive clipboard files"
     },
+    "剪贴板文件粘贴失败": {
+      "fa": "فایل‌های کلیپ‌بورد جای‌گذاری نشد",
+      "en": "Could not paste clipboard files"
+    },
     "已取消文件接收": {
       "fa": "دریافت فایل لغو شد",
       "en": "File reception cancelled"
@@ -4123,6 +4267,18 @@
     "{0} / {1} 个文件": {
       "fa": "{0} از {1} فایل",
       "en": "{0} / {1} files"
+    },
+    "正在准备": {
+      "fa": "در حال آماده‌سازی",
+      "en": "Preparing"
+    },
+    "{0} 个待传": {
+      "fa": "{0} در صف",
+      "en": "{0} queued"
+    },
+    "预计剩余 {0}": {
+      "fa": "{0} مانده",
+      "en": "{0} left"
     },
     "文件粘贴暂不可用": {
       "fa": "چسباندن فایل در دسترس نیست",
@@ -4340,6 +4496,10 @@
       "fa": "تغییر اندازه",
       "en": "Resize"
     },
+    "点击输入框自动弹出键盘": {
+      "fa": "نمایش صفحه‌کلید با لمس کادر متن",
+      "en": "Show keyboard when tapping a text field"
+    },
     "原生触控": {
       "fa": "لمس بومی",
       "en": "Native touch"
@@ -4375,14 +4535,6 @@
     "通过 IP 添加": {
       "fa": "افزودن با IP",
       "en": "Add by IP"
-    },
-    "显示帧率": {
-      "fa": "نرخ فریم نمایش",
-      "en": "Display FPS"
-    },
-    "解码帧率": {
-      "fa": "نرخ فریم رمزگشایی",
-      "en": "Decode FPS"
     },
     "目标帧率": {
       "fa": "نرخ فریم هدف",
@@ -4516,6 +4668,18 @@
       "fa": "استفاده از تنظیمات اختصاصی دستگاه",
       "en": "Use device-specific settings"
     },
+    "接收远端麦克风时切换系统默认输入": {
+      "fa": "استفاده از میکروفون راه دور به‌عنوان ورودی پیش‌فرض",
+      "en": "Use the remote microphone as default input"
+    },
+    "收到远端麦克风音频时自动切换，停止共享后恢复原输入。共享期间手动选择的输入会保留。": {
+      "fa": "با رسیدن صدای میکروفون راه دور عوض می‌شود و پس از پایان اشتراک به ورودی قبلی برمی‌گردد، مگر ورودی دیگری انتخاب کرده باشید.",
+      "en": "Switch when remote microphone audio arrives. Restore the previous input when sharing stops, unless you selected a different one."
+    },
+    "无法自动切换系统默认输入，请在声音设置中选择麦克风。": {
+      "fa": "ورودی پیش‌فرض عوض نشد. در تنظیمات صدا میکروفون را انتخاب کنید.",
+      "en": "Could not switch the default input. Select a microphone in your sound settings."
+    },
     "采集所有音频输出设备": {
       "fa": "ضبط همهٔ خروجی‌های صدا",
       "en": "Capture all audio outputs"
@@ -4552,9 +4716,33 @@
       "fa": "حالت حریم خصوصی نمایشگرهای فیزیکی را خاموش کرد. دسکتاپ را در پنجره اصلی مشاهده کنید.",
       "en": "Privacy mode turned off the physical displays. View the desktop in the main window."
     },
-    "使用远程光标": {
-      "fa": "استفاده از اشاره‌گر راه دور",
-      "en": "Use remote cursor"
+    "主控端光标": {
+      "fa": "نشانگر این دستگاه",
+      "en": "Local cursor"
+    },
+    "被控端光标": {
+      "fa": "نشانگر راه دور",
+      "en": "Remote cursor"
+    },
+    "隐藏光标": {
+      "fa": "پنهان کردن نشانگر",
+      "en": "Hide cursor"
+    },
+    "使用主控端光标": {
+      "fa": "استفاده از نشانگر این دستگاه",
+      "en": "Using the local cursor"
+    },
+    "使用被控端光标": {
+      "fa": "استفاده از نشانگر راه دور",
+      "en": "Using the remote cursor"
+    },
+    "光标已隐藏": {
+      "fa": "نشانگر پنهان شد",
+      "en": "Cursor hidden"
+    },
+    "切换光标模式": {
+      "fa": "تغییر حالت نشانگر",
+      "en": "Cycle cursor mode"
     },
     "剪贴板同步": {
       "fa": "همگام‌سازی کلیپ‌بورد",
@@ -4743,6 +4931,22 @@
     "此设备暂不支持自动解锁。": {
       "fa": "بازکردن خودکار قفل هنوز در این دستگاه پشتیبانی نمی‌شود.",
       "en": "Automatic unlock is not yet supported on this device."
+    },
+    "创建虚拟屏": {
+      "fa": "ساخت نمایشگر مجازی",
+      "en": "Create a virtual display"
+    },
+    "正在创建虚拟屏…": {
+      "fa": "در حال ساخت نمایشگر مجازی…",
+      "en": "Creating a virtual display…"
+    },
+    "无法创建虚拟屏，请稍后重试。": {
+      "fa": "نمایشگر مجازی ساخته نشد. بعداً دوباره تلاش کنید.",
+      "en": "Couldn’t create a virtual display. Try again later."
+    },
+    "被控端无法启用虚拟显示驱动（VDD），分辨率可能受限。": {
+      "fa": "میزبان نتوانست درایور نمایشگر مجازی (VDD) را فعال کند. گزینه‌های رزولوشن ممکن است محدود باشد.",
+      "en": "The host couldn’t enable the virtual display driver (VDD). Resolution options may be limited."
     },
     "虚拟屏": {
       "fa": "نمایشگر مجازی",
@@ -5084,54 +5288,6 @@
       "fa": "کپی در این دستگاه",
       "en": "Copy to this device"
     },
-    "接受无密码的连接请求（每次由我确认）": {
-      "fa": "پذیرفتن درخواست اتصال بدون رمز (با تأیید من)",
-      "en": "Accept connection requests without a password (I approve each)"
-    },
-    "连接请求": {
-      "fa": "درخواست اتصال",
-      "en": "Connection request"
-    },
-    "以下设备请求连接本机：": {
-      "fa": "این دستگاه می‌خواهد به رایانهٔ شما وصل شود:",
-      "en": "This device wants to connect to your computer:"
-    },
-    "允许连接": {
-      "fa": "اجازه",
-      "en": "Allow"
-    },
-    "拒绝连接": {
-      "fa": "رد",
-      "en": "Deny"
-    },
-    "{0} 秒后自动拒绝": {
-      "fa": "اگر پاسخ ندهید، تا {0} ثانیهٔ دیگر رد می‌شود",
-      "en": "Denied automatically in {0} s"
-    },
-    "正在等待对方确认连接…": {
-      "fa": "در انتظار تأیید میزبان…",
-      "en": "Waiting for the host to accept…"
-    },
-    "对方拒绝了连接请求。": {
-      "fa": "میزبان درخواست اتصال را رد کرد.",
-      "en": "The host declined the connection request."
-    },
-    "对方未在规定时间内确认连接请求。": {
-      "fa": "میزبان به‌موقع به درخواست اتصال پاسخ نداد.",
-      "en": "The host did not answer the connection request in time."
-    },
-    "向对方请求允许连接（无需密码）": {
-      "fa": "درخواست اجازه از میزبان (بدون رمز)",
-      "en": "Ask the host to let me in (no password)"
-    },
-    "正在向对方请求允许连接…": {
-      "fa": "در حال ارسال درخواست به میزبان…",
-      "en": "Asking the host…"
-    },
-    "对方未开启无密码连接请求，请输入密码。": {
-      "fa": "میزبان درخواست بدون رمز را نمی‌پذیرد. رمز عبور را وارد کنید.",
-      "en": "The host does not accept requests without a password. Enter the password."
-    },
     "信令服务器": {
       "fa": "سرور سیگنالینگ",
       "en": "Signaling server"
@@ -5172,6 +5328,14 @@
       "fa": "ابتدا تغییر گذرواژه را روی سرور اصلی کامل کنید.",
       "en": "Finish the password change on the original server first."
     },
+    "全屏时自动捕获外接鼠标": {
+      "fa": "گرفتن خودکار ماوس در تمام‌صفحه",
+      "en": "Auto-capture mouse in full screen"
+    },
+    "捕获后更容易点击桌面边缘，但鼠标速度可能改变。按 Ctrl+Alt+Enter 可切换捕获。": {
+      "fa": "با گرفتن ماوس، کلیک روی لبه‌های صفحه آسان‌تر است ولی سرعت اشاره‌گر ممکن است تغییر کند. برای روشن و خاموش کردن Ctrl+Alt+Enter را بزنید.",
+      "en": "Mouse capture makes it easier to click the edges of the desktop but may change pointer speed. Press Ctrl+Alt+Enter to toggle capture."
+    },
     "翻转滚轮方向": {
       "fa": "معکوس کردن جهت پیمایش",
       "en": "Reverse scroll direction"
@@ -5184,9 +5348,9 @@
       "fa": "در صف",
       "en": "Queued"
     },
-    "安装程序将安装 CrossDesk，并准备 Amyuni 虚拟显示驱动和 VB-Audio 的 VB-CABLE 虚拟声卡。已有驱动将直接复用。\n\nVB-CABLE 是捐赠软件，欢迎在 www.vb-cable.com 支持作者或购买许可。": {
-      "fa": "این برنامه BanDesk را نصب می‌کند و درایور نمایشگر مجازی Amyuni و کارت صدای مجازی VB-CABLE از VB-Audio را آماده می‌کند. اگر این درایورها از قبل نصب باشند، از همان‌ها استفاده می‌شود.\n\nVB-CABLE نرم‌افزاری اهدایی است؛ می‌توانید در www.vb-cable.com از سازندهٔ آن حمایت کنید یا مجوز آن را بخرید.",
-      "en": "Setup will install BanDesk and prepare the Amyuni virtual display driver and VB-Audio’s VB-CABLE virtual audio device. Existing drivers will be reused.\n\nVB-CABLE is donationware. To donate or buy a license, visit www.vb-cable.com."
+    "安装程序将安装 CrossDesk，并准备 VirtualDrivers 虚拟显示驱动和 VB-Audio 的 VB-CABLE 虚拟声卡。已有驱动将直接复用。\n\nVB-CABLE 是捐赠软件，欢迎在 www.vb-cable.com 支持作者或购买许可。": {
+      "fa": "این برنامه BanDesk را نصب می‌کند و درایور نمایشگر مجازی VDD و کارت صدای مجازی VB-CABLE از VB-Audio را آماده می‌کند. از درایورهای موجود دوباره استفاده می‌شود.\n\nVB-CABLE با کمک مالی کاربران ارائه می‌شود. برای کمک یا خرید مجوز به www.vb-cable.com بروید.",
+      "en": "Setup will install BanDesk and prepare Virtual Display Driver (VDD) and VB-Audio’s VB-CABLE virtual audio device. Existing drivers will be reused.\n\nVB-CABLE is donationware. To donate or buy a license, visit www.vb-cable.com."
     },
     "CrossDesk 需要 Windows 10 或更高版本。": {
       "fa": "BanDesk به ویندوز ۱۰ یا جدیدتر نیاز دارد.",
@@ -5252,25 +5416,17 @@
       "fa": "درایور {0} نصب شد.",
       "en": "The {0} driver is installed."
     },
-    "无法记录 usbmmidd 的待卸载状态，已保留驱动。": {
-      "fa": "ثبت حذفِ در انتظارِ usbmmidd ممکن نشد؛ درایور دست‌نخورده ماند.",
-      "en": "Could not record pending removal of usbmmidd. The driver was left in place."
+    "正在移除 CrossDesk 安装的 VDD 虚拟显示驱动": {
+      "fa": "در حال حذف درایور نمایشگر مجازی VDD که BanDesk نصب کرده است",
+      "en": "Removing the VDD virtual display driver installed by BanDesk"
     },
-    "正在移除 CrossDesk 安装的 usbmmidd 虚拟显示驱动": {
-      "fa": "در حال حذف درایور نمایشگر مجازی usbmmidd که BanDesk نصب کرده بود",
-      "en": "Removing the usbmmidd virtual display driver installed by BanDesk"
+    "移除 VDD 驱动需要重启，已保留安装标记。": {
+      "fa": "حذف VDD به راه‌اندازی دوباره نیاز دارد. نشانهٔ نصب آن نگه داشته شد.",
+      "en": "Removing VDD requires a restart. Its installation marker was kept."
     },
-    "移除 usbmmidd 驱动需要重启，已保留安装标记。": {
-      "fa": "حذف usbmmidd به راه‌اندازی دوباره نیاز دارد؛ نشانگر نصب آن نگه داشته شد.",
-      "en": "Removing usbmmidd requires a restart. Its installation marker was kept."
-    },
-    "移除 usbmmidd 返回 {0}，已保留安装标记。若设备仍在，请在设备管理器中移除“USB Mobile Monitor Virtual Display”。": {
-      "fa": "حذف usbmmidd مقدار {0} را برگرداند؛ نشانگر نصب آن نگه داشته شد. اگر «USB Mobile Monitor Virtual Display» هنوز وجود دارد، آن را در Device Manager حذف کنید.",
-      "en": "Removing usbmmidd returned {0}. Its installation marker was kept. If “USB Mobile Monitor Virtual Display” remains, remove it in Device Manager."
-    },
-    "无法确认 usbmmidd 已移除（查询返回 {0}），已保留安装标记。": {
-      "fa": "حذف usbmmidd تأیید نشد (پرس‌وجو مقدار {0} را برگرداند)؛ نشانگر نصب آن نگه داشته شد.",
-      "en": "Could not confirm removal of usbmmidd (query returned {0}). Its installation marker was kept."
+    "移除 VDD 驱动返回 {0}，已保留安装标记。": {
+      "fa": "حذف درایور VDD مقدار {0} را برگرداند. نشانهٔ نصب آن نگه داشته شد.",
+      "en": "Removing the VDD driver returned {0}. Its installation marker was kept."
     },
     "CrossDesk 已安装。请在方便时重启 Windows，以完成远程解锁组件的更新。": {
       "fa": "BanDesk نصب شد. برای تکمیل به‌روزرسانی مؤلفهٔ باز کردن قفل از راه دور، هر وقت مناسب بود ویندوز را دوباره راه‌اندازی کنید.",
@@ -5475,6 +5631,418 @@
     "请允许 CrossDesk 安装未知应用，然后返回重试。": {
       "fa": "به BanDesk اجازهٔ نصب برنامه‌های ناشناس را بدهید، سپس برگردید و دوباره تلاش کنید.",
       "en": "Allow BanDesk to install unknown apps, then return and try again."
+    },
+    "网络连接中断，正在重新连接…": {
+      "fa": "اتصال قطع شد. در حال اتصال دوباره…",
+      "en": "Connection lost. Reconnecting…"
+    },
+    "正在等待远端设备响应…": {
+      "fa": "در انتظار پاسخ دستگاه راه دور…",
+      "en": "Waiting for the remote device to respond…"
+    },
+    "等待远端画面超时，请重新连接。": {
+      "fa": "تصویر دستگاه راه دور به‌موقع نرسید. دوباره وصل شوید.",
+      "en": "Timed out waiting for the remote screen. Please reconnect."
+    },
+    "远程开机": {
+      "fa": "روشن کردن از راه دور",
+      "en": "Wake on LAN"
+    },
+    "唤醒代理 ID（留空则本地发送）": {
+      "fa": "شناسهٔ واسط (خالی برای ارسال محلی)",
+      "en": "Relay ID (blank for local broadcast)"
+    },
+    "为此设备代理唤醒": {
+      "fa": "واسطه شدن برای روشن کردن این دستگاه",
+      "en": "Relay wake requests for this device"
+    },
+    "获准发起唤醒的可信设备 ID": {
+      "fa": "شناسهٔ کنترل‌کنندهٔ مورد اعتماد مجاز به روشن کردن",
+      "en": "Trusted controller ID allowed to wake"
+    },
+    "允许向已连接的主控端共享唤醒网卡信息": {
+      "fa": "اشتراک MAC و IPv4 این کارت شبکه با کنترل‌کننده‌های متصل",
+      "en": "Share this adapter’s MAC and IPv4 with connected controllers"
+    },
+    "快速启动": {
+      "fa": "راه‌اندازی سریع",
+      "en": "Fast startup"
+    },
+    "在 BIOS 和网卡驱动中启用网络唤醒。建议使用网线。关机唤醒取决于硬件。": {
+      "fa": "Wake on LAN را در BIOS و درایور شبکه روشن کنید. از کابل شبکه استفاده کنید. روشن شدن از حالت خاموش به سخت‌افزار بستگی دارد.",
+      "en": "Enable Wake on LAN in the BIOS and network driver. Use Ethernet. Wake from shutdown depends on hardware."
+    },
+    "正在发送唤醒请求…": {
+      "fa": "در حال ارسال درخواست روشن شدن…",
+      "en": "Sending wake request…"
+    },
+    "已发送唤醒包，等待设备上线…": {
+      "fa": "بسته ارسال شد. در انتظار دستگاه…",
+      "en": "Packet sent. Waiting for the device…"
+    },
+    "无法发送，请检查网卡和所在子网。": {
+      "fa": "ارسال نشد. کارت شبکه و زیرشبکه را بررسی کنید.",
+      "en": "Send failed. Check the adapter and subnet."
+    },
+    "代理不可用，请检查授权和服务端版本。": {
+      "fa": "واسط در دسترس نیست. مجوزها و نسخهٔ سرور را بررسی کنید.",
+      "en": "Relay unavailable. Check permissions and server version."
+    },
+    "等待超时，请检查电源和网络唤醒设置。": {
+      "fa": "زمان تمام شد. برق و تنظیمات Wake on LAN را بررسی کنید.",
+      "en": "Timed out. Check power and Wake on LAN settings."
+    },
+    "请检查 MAC、IPv4 和设备 ID。": {
+      "fa": "MAC، IPv4 و شناسهٔ دستگاه‌ها را بررسی کنید.",
+      "en": "Check MAC, IPv4 and device IDs."
+    },
+    "请先将此主控端添加到可信设备。": {
+      "fa": "ابتدا این کنترل‌کننده را به دستگاه‌های مورد اعتماد اضافه کنید.",
+      "en": "Add this controller to trusted devices first."
+    },
+    "在 iOS 上发送唤醒包需要允许访问本地网络，且应用签名须具备组播权限。": {
+      "fa": "روشن کردن محلی در iOS به دسترسی شبکهٔ محلی و برنامه‌ای با مجوز multicast نیاز دارد.",
+      "en": "Local wake on iOS requires Local Network access and an app signed with the multicast entitlement."
+    },
+    "等待控制端打开文件传输": {
+      "fa": "در انتظار باز شدن انتقال فایل در کنترل‌کننده",
+      "en": "Waiting for the controller to open File transfers"
+    },
+    "请让控制端展开远控窗口的工具栏，点击文件夹按钮。": {
+      "fa": "از کنترل‌کننده بخواهید نوار ابزار نشست را باز کند و روی دکمهٔ پوشه بزند.",
+      "en": "Ask the controller to expand the session toolbar and click the folder button."
+    },
+    "本次连接只需打开一次，无需指定接收目录。": {
+      "fa": "فقط یک بار در هر نشست. نیازی به انتخاب پوشهٔ دریافت نیست.",
+      "en": "Only once per session. No need to choose a receiving folder."
+    },
+    "控制端打开文件传输后即可发送": {
+      "fa": "وقتی کنترل‌کننده انتقال فایل را باز کند، می‌توانید فایل بفرستید",
+      "en": "You can send files once the controller opens File transfers"
+    },
+    "刷新控制端目录": {
+      "fa": "بازخوانی پوشه‌های کنترل‌کننده",
+      "en": "Refresh controller folders"
+    },
+    "发送到控制端": {
+      "fa": "ارسال به کنترل‌کننده",
+      "en": "Send to controller"
+    },
+    "远端响应超时，请检查连接后重试。": {
+      "fa": "دستگاه راه دور به‌موقع پاسخ نداد. اتصال را بررسی و دوباره تلاش کنید.",
+      "en": "The remote device timed out. Check the connection and try again."
+    },
+    "打开后，对方可在本次连接中浏览本机目录并发送文件。": {
+      "fa": "با باز کردن این بخش، طرف مقابل در این نشست می‌تواند پوشه‌های شما را ببیند و فایل بفرستد.",
+      "en": "Opening this allows the other device to browse your folders and send files during this session."
+    },
+    "对方希望传输文件，请点击文件夹按钮。": {
+      "fa": "طرف مقابل می‌خواهد فایل منتقل کند. روی دکمهٔ پوشه بزنید.",
+      "en": "The other device wants to transfer files. Click the folder button."
+    },
+    "控制端尚未打开文件传输": {
+      "fa": "کنترل‌کننده هنوز انتقال فایل را باز نکرده است.",
+      "en": "The controller has not opened File transfers yet."
+    },
+    "电源管理": {
+      "fa": "مدیریت خاموش و روشن",
+      "en": "Power management"
+    },
+    "重启": {
+      "fa": "راه‌اندازی دوباره",
+      "en": "Restart"
+    },
+    "关机": {
+      "fa": "خاموش کردن",
+      "en": "Shut down"
+    },
+    "需使用本机固定连接密码，临时密码无效。": {
+      "fa": "از رمز اتصال ثابت استفاده کنید. رمز موقت کار نمی‌کند.",
+      "en": "Use the permanent connection password. Temporary passwords won’t work."
+    },
+    "设备身份已变化，请核实目标设备。": {
+      "fa": "هویت دستگاه تغییر کرده است. دستگاه مقصد را بررسی کنید.",
+      "en": "Device identity changed. Check the target device."
+    },
+    "已启用「仅允许可信设备控制」。可信设备仍需提供本机固定连接密码。": {
+      "fa": "«فقط دستگاه‌های مورد اعتماد» روشن است. دستگاه‌های مورد اعتماد هم به رمز اتصال ثابت این رایانه نیاز دارند.",
+      "en": "Trusted devices only is enabled. Trusted devices also need this computer’s permanent connection password."
+    },
+    "请先用固定密码直连一次，以确认设备身份。": {
+      "fa": "برای تأیید این دستگاه، یک بار با رمز ثابت مستقیم وصل شوید.",
+      "en": "Connect directly once with the permanent password to verify this device."
+    },
+    "关机后，需重新开机才能连接。未保存的工作可能丢失。": {
+      "fa": "تا دستگاه دوباره روشن نشود نمی‌توانید وصل شوید. کارهای ذخیره‌نشده ممکن است از بین برود.",
+      "en": "You won’t be able to reconnect until the device is turned back on. Unsaved work may be lost."
+    },
+    "未保存的工作可能丢失。": {
+      "fa": "کارهای ذخیره‌نشده ممکن است از بین برود.",
+      "en": "Unsaved work may be lost."
+    },
+    "正在验证…": {
+      "fa": "در حال بررسی…",
+      "en": "Verifying…"
+    },
+    "正在提交…": {
+      "fa": "در حال ارسال…",
+      "en": "Submitting…"
+    },
+    "目标已接受，等待系统回执…": {
+      "fa": "دستگاه پذیرفت. در انتظار سیستم‌عامل…",
+      "en": "Accepted by device. Waiting for OS…"
+    },
+    "系统已受理": {
+      "fa": "سیستم‌عامل پذیرفت",
+      "en": "Accepted by OS"
+    },
+    "已发送给系统，无法确认结果": {
+      "fa": "به سیستم‌عامل فرستاده شد. نتیجه تأیید نشده است.",
+      "en": "Sent to OS. Result unconfirmed."
+    },
+    "结果未知，请先核实设备状态。": {
+      "fa": "نتیجه نامشخص است. ابتدا دستگاه را بررسی کنید.",
+      "en": "Result unknown. Check the device first."
+    },
+    "未获授权": {
+      "fa": "اجازه داده نشد",
+      "en": "Permission denied"
+    },
+    "设备忙，请稍后重试。": {
+      "fa": "دستگاه مشغول است. بعداً دوباره تلاش کنید.",
+      "en": "Device busy. Try again later."
+    },
+    "系统拒绝或阻止了操作。": {
+      "fa": "سیستم‌عامل درخواست را رد یا مسدود کرد.",
+      "en": "The OS denied or blocked the request."
+    },
+    "当前设备或连接不支持此操作。": {
+      "fa": "در این دستگاه یا اتصال در دسترس نیست.",
+      "en": "Unavailable on this device or connection."
+    },
+    "设备已重新上线": {
+      "fa": "دستگاه دوباره آنلاین شد",
+      "en": "Device back online"
+    },
+    "正在观察设备状态…": {
+      "fa": "در حال پیگیری وضعیت دستگاه…",
+      "en": "Watching device status…"
+    },
+    "已观察到设备离线": {
+      "fa": "دستگاه آفلاین شد",
+      "en": "Device went offline"
+    },
+    "停止等待": {
+      "fa": "توقف انتظار",
+      "en": "Stop waiting"
+    },
+    "允许远程关机和重启": {
+      "fa": "اجازهٔ خاموش کردن و راه‌اندازی دوباره از راه دور",
+      "en": "Allow remote shutdown and restart"
+    },
+    "仅可在本机授予权限。": {
+      "fa": "مجوز فقط روی همین دستگاه داده می‌شود.",
+      "en": "Grant permissions locally only."
+    },
+    "未提交": {
+      "fa": "ارسال نشد",
+      "en": "Not submitted"
+    },
+    "确认操作": {
+      "fa": "تأیید عملیات",
+      "en": "Confirm action"
+    },
+    "连接密码不正确。": {
+      "fa": "رمز اتصال نادرست است.",
+      "en": "Incorrect connection password."
+    },
+    "没有已保存的密码": {
+      "fa": "رمز ذخیره‌شده‌ای نیست",
+      "en": "No saved password"
+    },
+    "重复设备": {
+      "fa": "دستگاه تکراری",
+      "en": "Duplicate device"
+    },
+    "唤醒代理": {
+      "fa": "واسط روشن کردن",
+      "en": "Wake proxy"
+    },
+    "停止后续操作": {
+      "fa": "توقف عملیات باقی‌مانده",
+      "en": "Stop remaining actions"
+    },
+    "一次最多选择 32 台设备。": {
+      "fa": "حداکثر ۳۲ دستگاه انتخاب کنید.",
+      "en": "Select up to 32 devices."
+    },
+    "观察超时": {
+      "fa": "زمان پیگیری تمام شد",
+      "en": "Observation timed out"
+    },
+    "已跳过": {
+      "fa": "رد شد",
+      "en": "Skipped"
+    },
+    "正在等待": {
+      "fa": "در انتظار",
+      "en": "Waiting"
+    },
+    "启用开机自启且服务运行时，登录 Windows 前也可操作。": {
+      "fa": "اگر اجرای خودکار روشن و سرویس در حال اجرا باشد، پیش از ورود به ویندوز هم کار می‌کند.",
+      "en": "With autostart on and the service running, this also works before Windows sign-in."
+    },
+    "跟随控制端窗口": {
+      "fa": "هماهنگ با پنجره",
+      "en": "Match window"
+    },
+    "请输入连接密码": {
+      "fa": "رمز اتصال را وارد کنید",
+      "en": "Enter the connection password"
+    },
+    "按下新快捷键": {
+      "fa": "میانبر جدید را فشار دهید",
+      "en": "Press new shortcut"
+    },
+    "请使用组合键或 F1–F12。": {
+      "fa": "از ترکیب کلیدها یا F1 تا F12 استفاده کنید.",
+      "en": "Use a key combination or F1–F12."
+    },
+    "切换窗口可退出游戏模式": {
+      "fa": "برای خروج از حالت بازی، پنجره را عوض کنید",
+      "en": "Switch windows to exit game mode"
+    },
+    "未设置": {
+      "fa": "تنظیم نشده",
+      "en": "Not set"
+    },
+    "上一个显示器标签": {
+      "fa": "برگهٔ نمایشگر قبلی",
+      "en": "Previous display tab"
+    },
+    "下一个显示器标签": {
+      "fa": "برگهٔ نمایشگر بعدی",
+      "en": "Next display tab"
+    },
+    "隐藏或恢复窗口": {
+      "fa": "پنهان کردن یا بازگرداندن پنجره",
+      "en": "Hide or restore window"
+    },
+    "无法注册窗口恢复快捷键，请在设置中更换组合键。": {
+      "fa": "میانبر بازگرداندن پنجره ثبت نشد. در تنظیمات میانبر دیگری انتخاب کنید.",
+      "en": "Cannot register the restore shortcut. Choose another shortcut in Settings."
+    },
+    "松开以在独立窗口显示": {
+      "fa": "رها کنید تا در پنجرهٔ جدا باز شود",
+      "en": "Release to open in a separate window"
+    },
+    "松开以合并到此窗口": {
+      "fa": "رها کنید تا به این پنجره برگردد",
+      "en": "Release to dock back into this window"
+    },
+    "仅文件传输": {
+      "fa": "فقط فایل",
+      "en": "Files only"
+    },
+    "对方不支持仅文件传输，请更新对方客户端。": {
+      "fa": "این دستگاه نشست «فقط فایل» را پشتیبانی نمی‌کند. برنامهٔ آن را به‌روز کنید.",
+      "en": "This device does not support file-only sessions. Update its client."
+    },
+    "文件传输暂不可用，请稍后重试。": {
+      "fa": "انتقال فایل در دسترس نیست. بعداً دوباره تلاش کنید.",
+      "en": "File transfer is unavailable. Try again later."
+    },
+    "正在打开文件传输…": {
+      "fa": "در حال باز کردن انتقال فایل…",
+      "en": "Opening file transfers…"
+    },
+    "关闭文件传输窗口？": {
+      "fa": "پنجرهٔ انتقال فایل بسته شود؟",
+      "en": "Close the file transfer window?"
+    },
+    "关闭后将断开连接，并取消正在传输和排队的任务。": {
+      "fa": "با بستن این پنجره، اتصال قطع و همهٔ انتقال‌های جاری و در صف لغو می‌شود.",
+      "en": "Closing this window will disconnect from this device and cancel all active and queued transfers."
+    },
+    "下次不再提示": {
+      "fa": "دیگر نپرس",
+      "en": "Don’t ask again"
+    },
+    "关闭独立文件传输窗口前确认": {
+      "fa": "پرسش پیش از بستن پنجرهٔ جدای انتقال فایل",
+      "en": "Confirm before closing standalone file transfers"
+    },
+    "记住屏幕共享授权（含鼠标和触控）": {
+      "fa": "به خاطر سپردن مجوز صفحه (ماوس و لمس)",
+      "en": "Remember screen access (mouse and touch)"
+    },
+    "记住键盘输入授权": {
+      "fa": "به خاطر سپردن مجوز صفحه‌کلید",
+      "en": "Remember keyboard permission"
+    },
+    "全部忘记": {
+      "fa": "فراموش کردن همه",
+      "en": "Forget all"
+    },
+    "仅在系统允许时复用。关闭即忘记，不影响当前共享。": {
+      "fa": "در صورت اجازهٔ سیستم، تغییرات فوری اعمال می‌شود. خاموش کردن هر گزینه مجوز آن را فراموش می‌کند ولی نشست را پایان نمی‌دهد.",
+      "en": "Changes apply immediately if the system allows. Turning a switch off forgets that permission without ending the session."
+    },
+    "未能完成授权设置。请检查系统密钥环后重试。": {
+      "fa": "به‌روزرسانی مجوزها کامل نشد. دسته‌کلید سیستم را بررسی و دوباره تلاش کنید.",
+      "en": "Could not finish updating permissions. Check the system keyring and try again."
+    },
+    "记住屏幕共享授权（仅观看）": {
+      "fa": "به خاطر سپردن اشتراک صفحه (فقط مشاهده)",
+      "en": "Remember screen sharing (view only)"
+    },
+    "接受无密码的连接请求（每次由我确认）": {
+      "fa": "پذیرفتن درخواست اتصال بدون رمز (با تأیید من)",
+      "en": "Accept connection requests without a password (I approve each)"
+    },
+    "连接请求": {
+      "fa": "درخواست اتصال",
+      "en": "Connection request"
+    },
+    "以下设备请求连接本机：": {
+      "fa": "این دستگاه می‌خواهد به رایانهٔ شما وصل شود:",
+      "en": "This device wants to connect to your computer:"
+    },
+    "允许连接": {
+      "fa": "اجازه",
+      "en": "Allow"
+    },
+    "拒绝连接": {
+      "fa": "رد",
+      "en": "Deny"
+    },
+    "{0} 秒后自动拒绝": {
+      "fa": "اگر پاسخ ندهید، تا {0} ثانیهٔ دیگر رد می‌شود",
+      "en": "Denied automatically in {0} s"
+    },
+    "正在等待对方确认连接…": {
+      "fa": "در انتظار تأیید میزبان…",
+      "en": "Waiting for the host to accept…"
+    },
+    "对方拒绝了连接请求。": {
+      "fa": "میزبان درخواست اتصال را رد کرد.",
+      "en": "The host declined the connection request."
+    },
+    "对方未在规定时间内确认连接请求。": {
+      "fa": "میزبان به‌موقع به درخواست اتصال پاسخ نداد.",
+      "en": "The host did not answer the connection request in time."
+    },
+    "向对方请求允许连接（无需密码）": {
+      "fa": "درخواست اجازه از میزبان (بدون رمز)",
+      "en": "Ask the host to let me in (no password)"
+    },
+    "正在向对方请求允许连接…": {
+      "fa": "در حال ارسال درخواست به میزبان…",
+      "en": "Asking the host…"
+    },
+    "对方未开启无密码连接请求，请输入密码。": {
+      "fa": "میزبان درخواست بدون رمز را نمی‌پذیرد. رمز عبور را وارد کنید.",
+      "en": "The host does not accept requests without a password. Enter the password."
     }
   },
   "desktop": {
@@ -5622,11 +6190,16 @@
     "remote_update_title": "建议升级被控端",
     "remote_update": "新版本包含功能改进和性能优化，建议将被控端升级至最新版本。",
     "remote_update_dismiss": "知道了",
+    "screen_size_adjusting": "屏幕尺寸自适应调整中",
     "video_settings_pending": "正在应用…",
     "video_settings_failed": "调整失败，请重试。",
     "video_settings_unavailable": "连接建立后可调整，需被控端支持。",
     "video_quality": "画面质量",
     "video_frame_rate": "画面采集帧率",
+    "video_adaptation_policy": "画面偏好",
+    "video_priority_frame_rate": "帧率优先",
+    "video_priority_quality": "画质优先",
+    "video_priority_balanced": "平衡",
     "video_quality_high": "高",
     "video_quality_medium": "中",
     "video_quality_low": "低",
@@ -5688,7 +6261,9 @@
     "auto_download_updates": "自动下载更新",
     "auto_download_updates_hint": "发现新版本时在后台下载并校验安装包。安装时需手动确认并按系统提示授权。",
     "windows_auto_download_updates_hint": "发现新版本时在后台下载并校验安装包。若未开启自动安装，需手动确认安装。",
-    "update_download_retry": "更新下载中断，稍后将自动重试。",
+    "update_download_retry": "等待自动重试",
+    "update_verifying": "正在校验更新…",
+    "update_downloading_manual": "正在下载更新…",
     "update_downloading": "正在后台下载更新…",
     "update_downloaded": "更新已下载并通过校验。",
     "auto_install_updates": "空闲时自动安装更新",
@@ -5713,6 +6288,7 @@
     "lock_on_disconnect": "连接断开后锁屏",
     "takes_effect_after_restart": "重启后生效",
     "select_file": "选择文件发送",
+    "file_receive_limit_reached": "接收端已达并发上限，请稍后重试",
     "file_transfer_progress": "文件传输进度",
     "file_sending_progress": "文件发送进度",
     "file_receiving_progress": "文件接收进度",
@@ -5755,10 +6331,10 @@
     "permission_required_message": "该应用需要授权以下权限:",
     "wayland_notice_title": "Wayland 会话提示",
     "wayland_notice_subtitle": "检测到当前桌面会话使用 Wayland。",
-    "wayland_permission_title": "每次共享均需本机授权",
-    "wayland_notice_message": "受 Wayland 安全机制限制，每次启动远程桌面共享时，均需在本机手动授权屏幕共享与远程控制，授权后方可正常使用。",
-    "wayland_recommendation_title": "建议使用 X11（Xorg）",
-    "wayland_recommendation_message": "为便于持续使用远程桌面，建议注销当前桌面会话，在登录界面选择 X11（Xorg）会话后重新登录。",
+    "wayland_permission_title": "启动时在本机确认",
+    "wayland_notice_message": "屏幕共享和键盘输入需分别授权。系统可能要求再次确认。",
+    "wayland_recommendation_title": "已记住的授权",
+    "wayland_recommendation_message": "系统支持时，CrossDesk 默认记住授权。可在“设置 → 常规 → Wayland”中分别关闭或全部忘记。",
     "wayland_notice_acknowledge": "我知道了",
     "show_main_window": "显示主界面",
     "privacy_local_unlock": "允许被控时解锁隐私屏",
@@ -5785,7 +6361,21 @@
     "windows_service_repairing": "正在修复 Windows 服务…",
     "windows_service_repair_success": "服务已修复并启动",
     "windows_service_repair_failed": "修复失败，请检查管理员权限和便携版文件后重试",
+    "windows_shared_service_prompt": "要使用共享设备 ID，CrossDesk 需要运行当前目录下的 Windows 服务。\n\n是否使用以下程序重新注册并启动服务？",
+    "windows_shared_service_start_failed": "CrossDesk 服务未能启动或没有响应。",
+    "windows_shared_service_query_failed": "无法查询 CrossDesk 服务的注册信息（Windows 错误代码 {0}）。",
+    "windows_shared_service_busy": "另一个程序正在配置 CrossDesk 服务，请等待配置完成。",
+    "windows_shared_service_lock_failed": "无法开始配置 CrossDesk 服务。请查看日志了解详情。",
+    "windows_shared_service_cancelled": "已取消服务修复，服务路径未更改。",
+    "windows_shared_service_repair_failed": "无法注册或启动 CrossDesk 服务。请检查管理员权限和服务程序文件。",
+    "windows_shared_service_repair_hint": "如需修复服务，请在当前目录下以管理员身份运行以下命令。",
+    "windows_shared_config_save_failed": "无法保存共享主机配置。请检查配置目录的写入权限。",
+    "windows_shared_config_invalid": "共享主机配置无效。",
+    "windows_shared_identity_load_failed": "无法加载共享设备信息。请检查管理员权限，并确认没有其他用户正在使用此设备 ID。详情请查看日志。",
+    "windows_shared_identity_failed": "CrossDesk 无法使用此电脑的共享设备 ID。",
+    "windows_shared_identity_retry": "请解决上述问题后重新打开 CrossDesk。",
     "remote_service_unavailable_message": "远端 Windows 服务不可用，锁屏时无法操作。请在远端安装或修复 CrossDesk 服务。",
+    "remote_elevated_input_blocked": "当前窗口以管理员权限运行，无法远程操作。请在被控端启动或修复 CrossDesk 服务。",
     "auto_virtual_display": "未连接显示器时自动创建虚拟屏",
     "immersive_fullscreen": "沉浸式全屏",
     "immersive_fullscreen_hint": "下次将远程会话切换到全屏时，Mac 的菜单栏和程序坞会保持隐藏，即使指针移到屏幕边缘。",
@@ -5823,14 +6413,17 @@
     "ip_only_save_failed": "无法保存仅 IP 直连设置，请重试。",
     "ip_only_requires_ip": "请先启用 IP 直连。",
     "ip_only_save_separately": "请单独保存仅 IP 直连设置。",
+    "x11_login_id_busy": "登录界面远控结束后才能发起 ID 连接。",
     "ip_only_id_disabled": "仅 IP 直连模式下不能通过 ID 连接。",
     "console_ip_only_unsupported": "此配置已启用仅 IP 直连；Linux 无头模式不支持 IP 直连，已停止启动，不会回退到 ID。",
     "ip_only_apply_failed": "尚未确认 ID 已停止。",
     "mute_local_audio": "仅在控制端播放音频",
+    "auto_switch_microphone_input": "接收远端麦克风时切换系统默认输入",
+    "auto_switch_microphone_input_hint": "收到远端麦克风音频时自动切换，停止共享后恢复原输入。共享期间手动选择的输入会保留。",
+    "microphone_input_switch_failed": "无法自动切换系统默认输入，请在声音设置中选择麦克风。",
     "capture_all_audio_outputs": "采集所有音频输出设备",
     "capture_all_audio_outputs_hint": "关闭时只采集系统默认播放设备的声音。开启后也会采集其他输出，可能包括混音软件转发的麦克风声音。",
     "mute_local_audio_failed": "本机音频输出静音失败。请检查输出设备和系统音频录制权限。",
-    "use_remote_cursor": "使用远程光标",
     "clipboard_sync": "剪贴板同步",
     "clipboard_sync_hint": "允许双向同步复制的文本和文件，可在控制栏按设备关闭。",
     "clipboard_enable": "为此设备开启剪贴板同步",
@@ -5885,7 +6478,8 @@
     "server_switch_failed": "连接失败",
     "server_tls": "服务器证书无效或已过期",
     "server_recovery": "请先在原服务器完成密码修改。",
-    "invert_wheel": "翻转滚轮方向"
+    "invert_wheel": "翻转滚轮方向",
+    "follow_controller_resolution": "跟随控制端窗口"
   },
   "slint": [
     "此端口已被占用，",
@@ -6181,7 +6775,94 @@
     "被控端",
     "采集方式",
     "翻转滚轮方向",
-    "此账号未设置密码"
+    "此账号未设置密码",
+    "远程开机",
+    "唤醒代理 ID（留空则本地发送）",
+    "为此设备代理唤醒",
+    "获准发起唤醒的可信设备 ID",
+    "",
+    "允许向已连接的主控端共享唤醒网卡信息",
+    "快速启动",
+    "在 BIOS 和网卡驱动中启用网络唤醒。建议使用网线。关机唤醒取决于硬件。",
+    "正在发送唤醒请求…",
+    "已发送唤醒包，等待设备上线…",
+    "无法发送，请检查网卡和所在子网。",
+    "代理不可用，请检查授权和服务端版本。",
+    "等待超时，请检查电源和网络唤醒设置。",
+    "请检查 MAC、IPv4 和设备 ID。",
+    "请先将此主控端添加到可信设备。",
+    "开启",
+    "未启用",
+    "开机自启",
+    "刷新",
+    "电源管理",
+    "重启",
+    "关机",
+    "需使用本机固定连接密码，临时密码无效。",
+    "设备身份已变化，请核实目标设备。",
+    "已启用「仅允许可信设备控制」。可信设备仍需提供本机固定连接密码。",
+    "请先用固定密码直连一次，以确认设备身份。",
+    "关机后，需重新开机才能连接。未保存的工作可能丢失。",
+    "未保存的工作可能丢失。",
+    "",
+    "正在验证…",
+    "正在提交…",
+    "目标已接受，等待系统回执…",
+    "系统已受理",
+    "已发送给系统，无法确认结果",
+    "结果未知，请先核实设备状态。",
+    "未获授权",
+    "设备忙，请稍后重试。",
+    "系统拒绝或阻止了操作。",
+    "当前设备或连接不支持此操作。",
+    "设备已重新上线",
+    "正在观察设备状态…",
+    "已观察到设备离线",
+    "停止等待",
+    "允许远程关机和重启",
+    "仅可在本机授予权限。",
+    "未提交",
+    "确认操作",
+    "可信设备",
+    "暂无可信设备",
+    "复制配对信息",
+    "被控端未开启远程关机和重启。",
+    "配对信息已复制。",
+    "无法保存电源设置，请重试。",
+    "连接密码不正确。",
+    "没有已保存的密码",
+    "重复设备",
+    "唤醒代理",
+    "停止后续操作",
+    "一次最多选择 32 台设备。",
+    "观察超时",
+    "已跳过",
+    "正在等待",
+    "启用开机自启且服务运行时，登录 Windows 前也可操作。",
+    "请输入连接密码",
+    "快捷键",
+    "退出游戏模式",
+    "恢复默认",
+    "按下新快捷键",
+    "请使用组合键或 F1–F12。",
+    "已有相同组合的快捷键",
+    "未设置",
+    "上一个显示器标签",
+    "下一个显示器标签",
+    "隐藏或恢复窗口",
+    "关闭隐私屏",
+    "切换光标模式",
+    "仅文件传输",
+    "对方不支持仅文件传输，请更新对方客户端。",
+    "文件传输",
+    "当前处于仅观看模式",
+    "打开后，对方可在本次连接中浏览本机目录并发送文件。",
+    "记住屏幕共享授权（含鼠标和触控）",
+    "记住键盘输入授权",
+    "全部忘记",
+    "仅在系统允许时复用。关闭即忘记，不影响当前共享。",
+    "未能完成授权设置。请检查系统密钥环后重试。",
+    "记住屏幕共享授权（仅观看）"
   ],
   "platforms": {
     "desktop": [
@@ -6218,7 +6899,7 @@
       "中",
       "中继",
       "中继模式",
-      "为便于持续使用远程桌面，建议注销当前桌面会话，在登录界面选择 X11（Xorg）会话后重新登录。",
+      "系统支持时，CrossDesk 默认记住授权。可在“设置 → 常规 → Wayland”中分别关闭或全部忘记。",
       "为支持该设备在锁屏状态下被远程控制，需要以管理员权限安装 CrossDesk Service。\n未安装该服务不影响 CrossDesk 正常使用，仅无法在锁屏状态下控制本机。",
       "从当前分组移除此设备？",
       "从桌面墙移除",
@@ -6287,7 +6968,7 @@
       "取消",
       "取消全选",
       "取消静音",
-      "受 Wayland 安全机制限制，每次启动远程桌面共享时，均需在本机手动授权屏幕共享与远程控制，授权后方可正常使用。",
+      "屏幕共享和键盘输入需分别授权。系统可能要求再次确认。",
       "只读预览",
       "台设备",
       "启动与后台",
@@ -6309,7 +6990,9 @@
       "自动下载更新",
       "发现新版本时在后台下载并校验安装包。安装时需手动确认并按系统提示授权。",
       "发现新版本时在后台下载并校验安装包。若未开启自动安装，需手动确认安装。",
-      "更新下载中断，稍后将自动重试。",
+      "等待自动重试",
+      "正在校验更新…",
+      "正在下载更新…",
       "正在后台下载更新…",
       "更新已下载并通过校验。",
       "空闲时自动安装更新",
@@ -6361,9 +7044,11 @@
       "已连接设备 ",
       "已选 ",
       "帧率",
+      "帧率优先",
       "常规",
+      "平衡",
       "建立连接后，网络和画面信息将在此显示",
-      "建议使用 X11（Xorg）",
+      "已记住的授权",
       "建议升级被控端",
       "开启群控",
       "开启隐私屏",
@@ -6397,6 +7082,7 @@
       "收起控制栏",
       "数据",
       "文件传输:",
+      "接收端已达并发上限，请稍后重试",
       "文件传输进度",
       "文件保存目录",
       "文件发送进度",
@@ -6485,6 +7171,8 @@
       "正在加载…",
       "正在取消",
       "正在安装服务...",
+      "屏幕尺寸自适应调整中",
+      "被控端无法启用虚拟显示驱动（VDD），分辨率可能受限。",
       "正在应用…",
       "正在建立对等连接...",
       "正在接收",
@@ -6497,7 +7185,7 @@
       "正在重新连接...",
       "此端口已被占用，",
       "此设备被控中",
-      "每次共享均需本机授权",
+      "启动时在本机确认",
       "消息",
       "添加",
       "添加并连接",
@@ -6510,8 +7198,10 @@
       "爱发电",
       "版本",
       "状态",
+      "画质优先",
       "画面",
       "画面传输",
+      "画面偏好",
       "画面已停留",
       "画面接收中...",
       "远端 H.265 硬件编码超时。请在被控端切换为 AV1 后重新连接。",
@@ -6697,14 +7387,16 @@
       "信任此设备",
       "移除信任",
       "无法读取设备身份或可信列表，请修复后再启用。",
-      "无法保存可信设备设置，请重试。",
+      "无法保存电源设置，请重试。",
       "粘贴",
       "粘贴控制端的配对信息",
       "已在可信列表中",
       "无法访问剪贴板，请重试。",
-      "配对信息无效，请从控制端重新复制。",
+      "被控端未开启远程关机和重启。",
       "已加入可信设备。",
       "无法更新可信设备，请检查列表容量和存储权限后重试。",
+      "未能确认可信设备更新。请检查 CrossDesk 后台服务和可信列表后重试。",
+      "可信列表已更改，但同步失败。请检查存储权限后重试。",
       "复制配对信息",
       "添加可信设备",
       "已信任的设备",
@@ -6737,8 +7429,21 @@
       "正在修复 Windows 服务…",
       "服务已修复并启动",
       "修复失败，请检查管理员权限和便携版文件后重试",
+      "要使用共享设备 ID，CrossDesk 需要运行当前目录下的 Windows 服务。\n\n是否使用以下程序重新注册并启动服务？",
+      "CrossDesk 服务未能启动或没有响应。",
+      "无法查询 CrossDesk 服务的注册信息（Windows 错误代码 {0}）。",
+      "另一个程序正在配置 CrossDesk 服务，请等待配置完成。",
+      "无法开始配置 CrossDesk 服务。请查看日志了解详情。",
+      "已取消服务修复，服务路径未更改。",
+      "无法注册或启动 CrossDesk 服务。请检查管理员权限和服务程序文件。",
+      "如需修复服务，请在当前目录下以管理员身份运行以下命令。",
+      "无法保存共享主机配置。请检查配置目录的写入权限。",
+      "共享主机配置无效。",
+      "无法加载共享设备信息。请检查管理员权限，并确认没有其他用户正在使用此设备 ID。详情请查看日志。",
+      "CrossDesk 无法使用此电脑的共享设备 ID。",
+      "请解决上述问题后重新打开 CrossDesk。",
       "远端 Windows 服务不可用，锁屏时无法操作。请在远端安装或修复 CrossDesk 服务。",
-      "开机自启需要安装版 Release；便携版和 Debug 不支持无人值守服务。",
+      "当前窗口以管理员权限运行，无法远程操作。请在被控端启动或修复 CrossDesk 服务。",
       "Connect once to obtain a device ID before enabling unattended startup",
       "The Windows service or session helper is missing. Repair the installation",
       "Administrator privileges are required to configure boot startup",
@@ -6747,7 +7452,7 @@
       "Could not configure the user-session login task",
       "Could not save the unattended startup preference",
       "Cannot save local settings",
-      "开机后无需登录即可连接；登录后继续使用同一 ID、密码和完整功能。建议为无人值守设备开启“连接断开后锁屏”。",
+      "开启后可用本机 ID 和连接密码远控 X11 登录界面。使用本账号登录 X11 桌面后，画面和控制会自动恢复。",
       "前往 GitHub 反馈",
       "反馈与建议",
       "导出诊断日志",
@@ -6764,8 +7469,12 @@
       "正在接收剪贴板文件",
       "剪贴板文件接收完成",
       "剪贴板文件接收失败",
+      "剪贴板文件粘贴失败",
       "已取消文件接收",
       "{0} / {1} 个文件",
+      "正在准备",
+      "{0} 个待传",
+      "预计剩余 {0}",
       "文件粘贴暂不可用",
       "请检查 FUSE 安装和挂载权限。",
       "可使用文件传输窗口发送文件。",
@@ -6809,8 +7518,6 @@
       "正在检查连接状态…",
       "请切换到管理此连接的 Windows 会话后重试。",
       "通过 IP 添加",
-      "显示帧率",
-      "解码帧率",
       "目标帧率",
       "转发系统快捷键（全局键盘钩子）",
       "互换 Ctrl 与 Command",
@@ -6845,10 +7552,14 @@
       "无法保存仅 IP 直连设置，请重试。",
       "请先启用 IP 直连。",
       "请单独保存仅 IP 直连设置。",
+      "登录界面远控结束后才能发起 ID 连接。",
       "仅 IP 直连模式下不能通过 ID 连接。",
       "此配置已启用仅 IP 直连；Linux 无头模式不支持 IP 直连，已停止启动，不会回退到 ID。",
       "尚未确认 ID 已停止。",
       "仅在控制端播放音频",
+      "接收远端麦克风时切换系统默认输入",
+      "收到远端麦克风音频时自动切换，停止共享后恢复原输入。共享期间手动选择的输入会保留。",
+      "无法自动切换系统默认输入，请在声音设置中选择麦克风。",
       "采集所有音频输出设备",
       "关闭时只采集系统默认播放设备的声音。开启后也会采集其他输出，可能包括混音软件转发的麦克风声音。",
       "本机音频输出静音失败。请检查输出设备和系统音频录制权限。",
@@ -6857,7 +7568,13 @@
       "纯黑画面",
       "关闭实体显示器",
       "隐私屏已关闭实体显示器，请在主窗口查看桌面。",
-      "使用远程光标",
+      "主控端光标",
+      "被控端光标",
+      "隐藏光标",
+      "使用主控端光标",
+      "使用被控端光标",
+      "光标已隐藏",
+      "切换光标模式",
       "剪贴板同步",
       "允许双向同步复制的文本和文件，可在控制栏按设备关闭。",
       "为此设备开启剪贴板同步",
@@ -6902,6 +7619,9 @@
       "请在远端登录界面完成解锁。",
       "macOS 被控端暂不支持自动解锁。",
       "此设备暂不支持自动解锁。",
+      "创建虚拟屏",
+      "正在创建虚拟屏…",
+      "无法创建虚拟屏，请稍后重试。",
       "虚拟屏",
       "在独立窗口中打开",
       "无法将此屏幕分离为独立窗口。",
@@ -6983,18 +7703,6 @@
       "到期或次数用完后失效，可随时撤销。",
       "控制端",
       "被控端",
-      "接受无密码的连接请求（每次由我确认）",
-      "连接请求",
-      "以下设备请求连接本机：",
-      "允许连接",
-      "拒绝连接",
-      "{0} 秒后自动拒绝",
-      "正在等待对方确认连接…",
-      "对方拒绝了连接请求。",
-      "对方未在规定时间内确认连接请求。",
-      "向对方请求允许连接（无需密码）",
-      "正在向对方请求允许连接…",
-      "对方未开启无密码连接请求，请输入密码。",
       "信令服务器",
       "公共服务器",
       "管理",
@@ -7007,7 +7715,10 @@
       "连接失败",
       "服务器证书无效或已过期",
       "请先在原服务器完成密码修改。",
-      "键盘",
+      "添加替代规则",
+      "左 {0}",
+      "右 {0}",
+      "这个本地按键已有替代规则",
       "按键映射",
       "本地按键",
       "远端按键",
@@ -7018,17 +7729,129 @@
       "映射方案",
       "快捷键习惯",
       "物理位置",
-      "自定义"
+      "自定义",
+      "网络连接中断，正在重新连接…",
+      "正在等待远端设备响应…",
+      "等待远端画面超时，请重新连接。",
+      "远程开机",
+      "唤醒代理 ID（留空则本地发送）",
+      "为此设备代理唤醒",
+      "获准发起唤醒的可信设备 ID",
+      "允许向已连接的主控端共享唤醒网卡信息",
+      "快速启动",
+      "在 BIOS 和网卡驱动中启用网络唤醒。建议使用网线。关机唤醒取决于硬件。",
+      "正在发送唤醒请求…",
+      "已发送唤醒包，等待设备上线…",
+      "无法发送，请检查网卡和所在子网。",
+      "代理不可用，请检查授权和服务端版本。",
+      "等待超时，请检查电源和网络唤醒设置。",
+      "请检查 MAC、IPv4 和设备 ID。",
+      "请先将此主控端添加到可信设备。",
+      "开启",
+      "未启用",
+      "刷新",
+      "文件传输",
+      "等待控制端打开文件传输",
+      "请让控制端展开远控窗口的工具栏，点击文件夹按钮。",
+      "本次连接只需打开一次，无需指定接收目录。",
+      "控制端打开文件传输后即可发送",
+      "刷新控制端目录",
+      "发送到控制端",
+      "远端响应超时，请检查连接后重试。",
+      "打开后，对方可在本次连接中浏览本机目录并发送文件。",
+      "对方希望传输文件，请点击文件夹按钮。",
+      "控制端尚未打开文件传输",
+      "电源管理",
+      "重启",
+      "关机",
+      "需使用本机固定连接密码，临时密码无效。",
+      "设备身份已变化，请核实目标设备。",
+      "已启用「仅允许可信设备控制」。可信设备仍需提供本机固定连接密码。",
+      "请先用固定密码直连一次，以确认设备身份。",
+      "关机后，需重新开机才能连接。未保存的工作可能丢失。",
+      "未保存的工作可能丢失。",
+      "正在验证…",
+      "正在提交…",
+      "目标已接受，等待系统回执…",
+      "系统已受理",
+      "已发送给系统，无法确认结果",
+      "结果未知，请先核实设备状态。",
+      "未获授权",
+      "设备忙，请稍后重试。",
+      "系统拒绝或阻止了操作。",
+      "当前设备或连接不支持此操作。",
+      "设备已重新上线",
+      "正在观察设备状态…",
+      "已观察到设备离线",
+      "停止等待",
+      "允许远程关机和重启",
+      "仅可在本机授予权限。",
+      "未提交",
+      "确认操作",
+      "连接密码不正确。",
+      "没有已保存的密码",
+      "重复设备",
+      "唤醒代理",
+      "停止后续操作",
+      "一次最多选择 32 台设备。",
+      "观察超时",
+      "已跳过",
+      "正在等待",
+      "启用开机自启且服务运行时，登录 Windows 前也可操作。",
+      "跟随控制端窗口",
+      "请输入连接密码",
+      "快捷键",
+      "按下新快捷键",
+      "请使用组合键或 F1–F12。",
+      "已有相同组合的快捷键",
+      "未设置",
+      "切换窗口可退出游戏模式",
+      "上一个显示器标签",
+      "下一个显示器标签",
+      "隐藏或恢复窗口",
+      "无法注册窗口恢复快捷键，请在设置中更换组合键。",
+      "松开以在独立窗口显示",
+      "松开以合并到此窗口",
+      "仅文件传输",
+      "对方不支持仅文件传输，请更新对方客户端。",
+      "文件传输暂不可用，请稍后重试。",
+      "正在打开文件传输…",
+      "关闭文件传输窗口？",
+      "关闭后将断开连接，并取消正在传输和排队的任务。",
+      "下次不再提示",
+      "关闭独立文件传输窗口前确认",
+      "记住屏幕共享授权（含鼠标和触控）",
+      "记住键盘输入授权",
+      "全部忘记",
+      "仅在系统允许时复用。关闭即忘记，不影响当前共享。",
+      "未能完成授权设置。请检查系统密钥环后重试。",
+      "记住屏幕共享授权（仅观看）",
+      "接受无密码的连接请求（每次由我确认）",
+      "连接请求",
+      "以下设备请求连接本机：",
+      "允许连接",
+      "拒绝连接",
+      "{0} 秒后自动拒绝",
+      "正在等待对方确认连接…",
+      "对方拒绝了连接请求。",
+      "对方未在规定时间内确认连接请求。",
+      "向对方请求允许连接（无需密码）",
+      "正在向对方请求允许连接…",
+      "对方未开启无密码连接请求，请输入密码。"
     ],
     "android": [
       "主题模式",
       "跟随系统主题",
       "亮色",
       "暗色",
+      "使用摄像头挖孔区域",
       "切换应用时进入画中画",
       "实体按键替代",
-      "右 Ctrl → 远端 Win",
+      "添加替代规则",
+      "左 {0}",
+      "右 {0}",
       "Alt+Caps Lock → 远端 Alt+Tab",
+      "鼠标返回键 → 远端右键",
       "仅在前台远控时替代应用收到的实体按键，不拦截系统保留键。本机 Caps Lock 状态仍可能改变。",
       " · 已完成",
       " 传输失败",
@@ -7050,6 +7873,7 @@
       "下拉刷新",
       "丢包率",
       "中",
+      "优先保持画面流畅，带宽或编码压力较大时会更积极地降低分辨率。",
       "低",
       "使用自定义服务器",
       "保存密码",
@@ -7068,6 +7892,7 @@
       "关闭",
       "关闭控制栏",
       "关闭隐私屏",
+      "兼顾清晰度和流畅度，只在持续压力下逐步降低分辨率。",
       "分辨率",
       "删除",
       "删除公告",
@@ -7076,7 +7901,7 @@
       "刷新公告",
       "剪贴板",
       "双向自动同步文本剪贴板",
-      "仅本次会话。返回前台时会发送新复制的文本。远端复制的文本会覆盖本机剪贴板。",
+      "默认开启。返回前台时会发送新复制的文本。远端复制的文本会覆盖本机剪贴板。",
       "剪贴板中没有文本",
       "加载中…",
       "加载更多",
@@ -7102,6 +7927,7 @@
       "填写主机名或 IPv4 地址，不含协议和路径",
       "声音",
       "复制远端文本",
+      "始终保持较高分辨率，带宽不足时通过降低帧率来保证画面清晰度。",
       "媒体加密",
       "字母数字",
       "安全存储或证书初始化失败，请重试或清除应用数据",
@@ -7129,6 +7955,8 @@
       "已连接 ",
       "已连接服务器",
       "帧率",
+      "帧率优先",
+      "平衡",
       "应用中的许可文件缺失或损坏，请重新安装应用。",
       "开发版本包含尚未发布的修改，以下链接为基础版本源码。",
       "开启保存",
@@ -7226,6 +8054,8 @@
       "版本",
       "版权与许可声明",
       "电脑键盘",
+      "画质优先",
+      "画面偏好",
       "画面延时",
       "画面设置",
       "画面质量",
@@ -7260,6 +8090,8 @@
       "跟随指针",
       "虚拟鼠标按键跟随指针",
       "翻转滚轮方向",
+      "全屏时自动捕获外接鼠标",
+      "捕获后更容易点击桌面边缘，但鼠标速度可能改变。按 Ctrl+Alt+Enter 可切换捕获。",
       "互换 Ctrl 与 Cmd",
       "拖动虚拟鼠标",
       "被控端已通过组合键解除隐私屏。点击“锁定”将重新开启隐私屏，并禁止本机使用组合键解锁。",
@@ -7354,8 +8186,11 @@
       "，已保存密码",
       "，接收 ",
       "，点击重试",
+      "跟随本机屏幕",
       "被控端分辨率",
       "设备不支持",
+      "屏幕尺寸自适应调整中",
+      "被控端无法启用虚拟显示驱动（VDD），分辨率可能受限。",
       "等待电脑端确认…",
       "将配对信息添加到被控端的可信设备列表，并核对指纹。",
       "本机配对信息",
@@ -7482,9 +8317,11 @@
       "轻点选中，双指缩放，再点编辑",
       "调整大小",
       "原生触控",
+      "点击输入框自动弹出键盘",
       "显示",
       "隐藏",
       "控制模式",
+      "偏好模式",
       "会话设置",
       "全局默认设置",
       "使用设备专属设置",
@@ -7550,6 +8387,7 @@
       "传输记录",
       "暂无传输记录",
       "已选 {0} 项",
+      "这个本地按键已有替代规则",
       "按键映射",
       "本地按键",
       "远端按键",
@@ -7565,7 +8403,15 @@
       "正在准备安装…",
       "更新包校验失败。请从官网下载安装。",
       "请允许 CrossDesk 安装未知应用，然后返回重试。",
-      "更新未完成，可重试或手动安装。"
+      "更新未完成，可重试或手动安装。",
+      "远程开机",
+      "唤醒代理 ID（留空则本地发送）",
+      "正在发送唤醒请求…",
+      "已发送唤醒包，等待设备上线…",
+      "无法发送，请检查网卡和所在子网。",
+      "代理不可用，请检查授权和服务端版本。",
+      "等待超时，请检查电源和网络唤醒设置。",
+      "请检查 MAC、IPv4 和设备 ID。"
     ],
     "ios": [
       "双击笔身",
@@ -7583,7 +8429,7 @@
       "%1$@ 条未读",
       "%1$@键盘页",
       "%1$@，接收 %2$@，发送 %3$@，丢包率 %4$@",
-      "CrossDesk 使用局域网发现并建立原生 P2P 远程控制连接。",
+      "CrossDesk 使用本地网络发现并连接局域网内的电脑。",
       "Ctrl+Alt+Del 需要远端启用 Windows 系统服务",
       "GNU GPL 第 3 版",
       "OpenFEC 告知",
@@ -7596,6 +8442,7 @@
       "轻点可单击中键，上下滑动可滚动，长按后可拖动",
       "丢包率",
       "中",
+      "优先保持画面流畅，带宽或编码压力较大时会更积极地降低分辨率。",
       "低",
       "使用自定义服务器",
       "保存密码",
@@ -7605,6 +8452,7 @@
       "信令服务重连中",
       "信令连接失败",
       "信令连接已关闭",
+      "偏好模式",
       "像触控板一样滑动光标，点击时操作当前光标位置。",
       "全部已读",
       "公告加载失败，请重试。",
@@ -7616,6 +8464,7 @@
       "关闭",
       "关闭控制栏",
       "关闭隐私屏",
+      "兼顾清晰度和流畅度，只在持续压力下逐步降低分辨率。",
       "分辨率",
       "切换到电脑键盘",
       "切换到系统键盘",
@@ -7626,7 +8475,7 @@
       "刷新公告",
       "剪贴板",
       "双向自动同步文本剪贴板",
-      "仅本次会话。返回前台时会发送新复制的文本。远端复制的文本会覆盖本机剪贴板。",
+      "默认开启。返回前台时会发送新复制的文本。远端复制的文本会覆盖本机剪贴板。",
       "无法访问剪贴板，请重试。",
       "剪贴板中没有文本",
       "剪贴板文本超过 128 KiB",
@@ -7648,6 +8497,7 @@
       "填写端口",
       "声音",
       "失败",
+      "始终保持较高分辨率，带宽不足时通过降低帧率来保证画面清晰度。",
       "媒体加密",
       "字母数字",
       "完成",
@@ -7672,6 +8522,8 @@
       "已连接",
       "已连接服务器",
       "帧率",
+      "帧率优先",
+      "平衡",
       "应用中的许可文件缺失或损坏，请重新安装应用。",
       "开发版本包含尚未发布的修改，以下链接为基础版本源码。",
       "开启保存",
@@ -7765,6 +8617,8 @@
       "版权与许可声明",
       "电脑键盘",
       "画中画未能开启，请保持应用在前台后重试。",
+      "画质优先",
+      "画面偏好",
       "%1$@（推荐）",
       "光标贴边时画面行为",
       "自动平移",
@@ -7875,8 +8729,11 @@
       "App Store 暂无可用更新",
       "暂时无法在当前地区的 App Store 查询到此应用",
       "新版本需要 iOS %1$@ 或更高版本",
+      "跟随本机屏幕",
       "被控端分辨率",
       "设备不支持",
+      "屏幕尺寸自适应调整中",
+      "被控端无法启用虚拟显示驱动（VDD），分辨率可能受限。",
       "等待电脑端确认…",
       "将配对信息添加到被控端的可信设备列表，并核对指纹。",
       "本机配对信息",
@@ -7999,6 +8856,7 @@
       "轻点选中，双指缩放，再点编辑",
       "调整大小",
       "原生触控",
+      "点击输入框自动弹出键盘",
       "显示",
       "隐藏",
       "会话设置",
@@ -8073,6 +8931,10 @@
       "传输记录",
       "暂无传输记录",
       "已选 {0} 项",
+      "添加替代规则",
+      "左 {0}",
+      "右 {0}",
+      "这个本地按键已有替代规则",
       "按键映射",
       "本地按键",
       "远端按键",
@@ -8082,7 +8944,16 @@
       "仅此设备",
       "映射方案",
       "快捷键习惯",
-      "物理位置"
+      "物理位置",
+      "远程开机",
+      "唤醒代理 ID（留空则本地发送）",
+      "正在发送唤醒请求…",
+      "已发送唤醒包，等待设备上线…",
+      "无法发送，请检查网卡和所在子网。",
+      "代理不可用，请检查授权和服务端版本。",
+      "等待超时，请检查电源和网络唤醒设置。",
+      "请检查 MAC、IPv4 和设备 ID。",
+      "在 iOS 上发送唤醒包需要允许访问本地网络，且应用签名须具备组播权限。"
     ],
     "harmony": [
       "主题模式",
@@ -8122,6 +8993,9 @@
       "删除记录？",
       "刷新公告",
       "剪贴板",
+      "双向自动同步文本剪贴板",
+      "默认开启。返回前台时会发送新复制的文本。远端复制的文本会覆盖本机剪贴板。",
+      "未获剪贴板读取权限，仍可手动粘贴。",
       "剪贴板中没有文本",
       "加载失败，点击重试",
       "加载更多",
@@ -8166,6 +9040,8 @@
       "已读或删除状态保存失败，请重试",
       "已连接",
       "帧率",
+      "帧率优先",
+      "平衡",
       "开发版本包含尚未发布的修改，以下链接为基础版本源码。",
       "开启",
       "开源组件",
@@ -8241,6 +9117,8 @@
       "版本",
       "电脑",
       "画中画已关闭",
+      "画质优先",
+      "画面偏好",
       "{0}（推荐）",
       "光标贴边时画面行为",
       "自动平移",
@@ -8255,6 +9133,8 @@
       "确认",
       "离线",
       "空格",
+      "屏幕尺寸自适应调整中",
+      "被控端无法启用虚拟显示驱动（VDD），分辨率可能受限。",
       "等待电脑端确认…",
       "等待电脑返回隐私屏状态；旧版电脑端可能不支持",
       "等待远端屏幕信息",
@@ -8344,6 +9224,7 @@
       "鼠标右键，按住拖动",
       "鼠标左键，按住拖动",
       "鼠标控制",
+      "跟随本机屏幕",
       "被控端分辨率",
       "设备不支持",
       "将配对信息添加到被控端的可信设备列表，并核对指纹。",
@@ -8466,7 +9347,9 @@
       "轻点选中，双指缩放，再点编辑",
       "调整大小",
       "原生触控",
+      "点击输入框自动弹出键盘",
       "控制模式",
+      "偏好模式",
       "显示",
       "隐藏",
       "会话设置",
@@ -8541,6 +9424,10 @@
       "传输记录",
       "暂无传输记录",
       "已选 {0} 项",
+      "添加替代规则",
+      "左 {0}",
+      "右 {0}",
+      "这个本地按键已有替代规则",
       "按键映射",
       "本地按键",
       "远端按键",
@@ -8550,11 +9437,19 @@
       "仅此设备",
       "映射方案",
       "快捷键习惯",
-      "物理位置"
+      "物理位置",
+      "远程开机",
+      "唤醒代理 ID（留空则本地发送）",
+      "正在发送唤醒请求…",
+      "已发送唤醒包，等待设备上线…",
+      "无法发送，请检查网卡和所在子网。",
+      "代理不可用，请检查授权和服务端版本。",
+      "等待超时，请检查电源和网络唤醒设置。",
+      "请检查 MAC、IPv4 和设备 ID。"
     ]
   },
   "installer": {
-    "WelcomeDrivers": "安装程序将安装 CrossDesk，并准备 Amyuni 虚拟显示驱动和 VB-Audio 的 VB-CABLE 虚拟声卡。已有驱动将直接复用。\n\nVB-CABLE 是捐赠软件，欢迎在 www.vb-cable.com 支持作者或购买许可。",
+    "WelcomeDrivers": "安装程序将安装 CrossDesk，并准备 VirtualDrivers 虚拟显示驱动和 VB-Audio 的 VB-CABLE 虚拟声卡。已有驱动将直接复用。\n\nVB-CABLE 是捐赠软件，欢迎在 www.vb-cable.com 支持作者或购买许可。",
     "WindowsVersion": "CrossDesk 需要 Windows 10 或更高版本。",
     "UseX86": "请在 32 位 Windows 上使用 CrossDesk x86 安装包。",
     "CloseToInstall": "CrossDesk 正在运行。是否关闭并继续安装？",
@@ -8571,11 +9466,9 @@
     "DriverFailed": "{0} 驱动准备失败（错误码 {1}）。",
     "DriverRetry": "CrossDesk 将继续安装。可以重新运行安装包重试。",
     "DriverInstalled": "{0} 驱动已安装。",
-    "DriverMarkerFailed": "无法记录 usbmmidd 的待卸载状态，已保留驱动。",
-    "RemoveDriver": "正在移除 CrossDesk 安装的 usbmmidd 虚拟显示驱动",
-    "RestartToRemove": "移除 usbmmidd 驱动需要重启，已保留安装标记。",
-    "DriverRemovalFailed": "移除 usbmmidd 返回 {0}，已保留安装标记。若设备仍在，请在设备管理器中移除“USB Mobile Monitor Virtual Display”。",
-    "DriverRemovalUnknown": "无法确认 usbmmidd 已移除（查询返回 {0}），已保留安装标记。",
+    "RemoveDriver": "正在移除 CrossDesk 安装的 VDD 虚拟显示驱动",
+    "RestartToRemove": "移除 VDD 驱动需要重启，已保留安装标记。",
+    "DriverRemovalFailed": "移除 VDD 驱动返回 {0}，已保留安装标记。",
     "UnlockPending": "CrossDesk 已安装。请在方便时重启 Windows，以完成远程解锁组件的更新。",
     "UnlockFailed": "CrossDesk 已安装，但远程解锁组件安装失败。请查看安装详情，排除问题后重新运行完整安装包。",
     "StopService": "正在停止 CrossDesk 服务",

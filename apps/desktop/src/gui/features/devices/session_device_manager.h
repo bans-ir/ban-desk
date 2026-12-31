@@ -13,6 +13,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <future>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -48,6 +49,9 @@ class GuiRuntime;
 class DeviceControllerFactory;
 class ScreenCapturerFactory;
 class ScreenCapturer;
+#ifdef __APPLE__
+struct MacWindowKeyMonitor;
+#endif
 
 // Owns media capture/playback and remote input devices for the active GUI
 // session. GuiRuntime supplies application intent; this class handles device
@@ -68,21 +72,36 @@ public:
 
   int InitializeScreenCapturer();
   int EnsureCaptureReady();
+  // The X11 desktop can have fewer active outputs than the greeter negotiated.
+  size_t DisplayStreamCount() const { return registered_display_stream_count_.load(); }
   int StartScreenCapturer();
+#ifdef __APPLE__
+  RemoteDisplayBinding CaptureBinding(int slot) const;
+  void UpdateLiveDisplays(const std::vector<std::string>& controllers, bool force);
+#endif
+#if defined(__APPLE__) || defined(_WIN32)
+  bool CancelRemoteDrag(const std::string& id) { return remote_mouse_buttons_.CancelDrag(id); }
+#endif
+#if defined(__APPLE__) || (defined(__linux__) && !defined(__OHOS__))
+  void CommitViewport() {
+    SyncDisplayInfo();
+    capture_restart_pending_ = true;
+  }
+#endif
   int StopScreenCapturer();
   bool ReleaseRemoteMouseButtons();
   bool ReleaseRemoteMouseButtons(const std::string& remote_id,
-                                 unsigned mask = kAllMouseButtons);
+                                 unsigned mask = kAllMouseButtons, int stale_target = -1);
   template <typename Send>
-  InputOutcome ApplyRemoteMouse(const std::string& remote_id, MouseFlag flag,
+  InputOutcome ApplyRemoteMouse(const std::string& remote_id, MouseFlag flag, int display,
                                  Send send) {
 #ifdef _WIN32
     // Focus can change between down and up. Clear both injection paths on
     // every release, even for buttons that do not need native reconciliation.
     if (flag == MouseFlag::right_down || IsMouseButtonUp(flag) || IsSideButton(flag))
-      return ApplyWindowsButton(remote_id, flag, std::move(send));
+      return ApplyWindowsButton(remote_id, flag, display, std::move(send));
 #endif
-    return remote_mouse_buttons_.Apply(remote_id, flag, std::move(send));
+    return remote_mouse_buttons_.Apply(remote_id, flag, std::move(send), [] { return false; }, display);
   }
   void SetKeyboardLayoutMode(KeyboardLayoutMode mode, const MappedTypingKeys& keys) {
     if (keyboard_capturer_) keyboard_capturer_->SetMappedKeys(keys);
@@ -108,6 +127,7 @@ public:
   // during final destruction after the input dispatcher has been stopped.
   int StopMouseController(bool force = false);
 #if defined(__linux__) && !defined(__OHOS__)
+  void PreauthorizeWayland();
   void SetXWaylandKeyboardWindow(unsigned long xid) { xwayland_keyboard_window_ = xid; }
 #endif
   int StartKeyboardCapturer();
@@ -137,6 +157,10 @@ public:
   void PushAudio(const std::string& remote_id, const char *data, size_t size);
 
   bool SupportsTextInput() const;
+#if defined(__linux__) && !defined(__OHOS__)
+  bool NeedsKeyRepeatRelease() const;
+  void FinishWaylandKeyboardSession();
+#endif
 #ifdef __APPLE__
   bool MacInputMethodActive() const { return mac_keyboard_source_.UsesInputMethod(); }
   bool SendMacKeyboardCommand(const KeyboardKey& key, bool down, uint64_t modifiers);
@@ -154,6 +178,9 @@ public:
   }
   bool SupportsNativeTouch() const { return native_touch_available_; }
   const char* CaptureMethod() const { return capture_method_.load(); }
+#if defined(__linux__) && !defined(__OHOS__)
+  bool HasX11Backend() const { return x11_backend_.load(); }
+#endif
   bool WaylandShareEnded() const { return wayland_share_ended_.load(); }
   bool UsesWaylandPointer() const { return uses_wayland_pointer_; }
   InputOutcome ApplyTouch(const std::string& id, const RemoteAction& action, int display);
@@ -161,6 +188,10 @@ public:
   bool SendMouseCommand(const RemoteAction &action, int selected_display,
                         uint64_t modifier_flags = 0);
   bool SupportsDisplayWindows() const;
+  // One additional negotiated stream, populated only after the OS has
+  // published an independent output. Keep the primary backend's slots intact.
+  bool SetExtendedDisplay(std::optional<DisplayInfo> display);
+  int ExtendedDisplaySlot() const;
   int SwitchDisplay(const std::string& remote_id, int display_id);
   InputOutcome ResetToInitialDisplay();
 
@@ -174,7 +205,15 @@ public:
 private:
 #if defined(__linux__) && !defined(__OHOS__)
   bool TryDetachEndedWaylandPointer();
+  bool WaylandInputBlocked() const;
+  void UpdateWaylandKeyboardAuthorization();
   std::atomic<uint64_t> wayland_failed_epoch_{0};
+  std::atomic<bool> wayland_portal_capture_{false};
+  std::atomic<bool> wayland_share_reset_{false};
+  std::atomic<bool> wayland_keyboard_reset_{false};
+  std::atomic<bool> wayland_keyboard_pending_{false};
+  std::future<void> wayland_keyboard_request_;
+  uint64_t wayland_mouse_failed_epoch_ = 0;
   unsigned long xwayland_keyboard_window_ = 0;
 #endif
   int InitializeAudioOutput();
@@ -182,7 +221,7 @@ private:
   bool ShouldSendCapturedFrame(std::chrono::steady_clock::time_point now,
                                int fps);
   bool ShouldCaptureCursor() const;
-  bool SyncDisplayInfo();
+  std::vector<DisplayInfo> SyncDisplayInfo();
   void RefreshIdleDisplays();
   void UpdateSpeakerCaptureOptions(const std::vector<std::string>& controllers);
   std::vector<std::string> DisplayViewers(int slot, std::optional<bool> separate_cursor = {}) const;
@@ -233,13 +272,20 @@ private:
   ScreenCapturerFactory *screen_capturer_factory_ = nullptr;
   ScreenCapturer *screen_capturer_ = nullptr;
   std::atomic<const char*> capture_method_{""};
+#if defined(__linux__) && !defined(__OHOS__)
+  // Host information can be requested before capture starts and between sessions.
+  std::atomic<bool> x11_backend_{false};
+#endif
   std::atomic<bool> wayland_share_ended_{false};
   bool capture_stop_pending_ = false;  // Device thread only.
   ScreenSharingPower screen_sharing_power_;
 #ifdef __APPLE__
   MacHeadlessDisplay headless_display_;
+  uint64_t extension_binding_ = 0;
+  // Device thread only. Callbacks signal live_displays_dirty_.
+  std::chrono::steady_clock::time_point next_live_update_{};
+  uint64_t mac_permission_epoch_ = 0;
   MacKeyboardInputSource mac_keyboard_source_;
-  struct MacWindowKeyMonitor;
   std::shared_ptr<MacWindowKeyMonitor> window_key_monitor_;
   void MonitorMacWindowKeys();
 #endif
@@ -260,6 +306,7 @@ private:
   // Guards display_info_list_ (UI thread writes, transport threads read).
   mutable std::mutex display_info_mutex_;
   std::vector<DisplayInfo> display_info_list_;
+  std::optional<DisplayInfo> extended_display_;  // display_info_mutex_
   std::atomic<size_t> registered_display_stream_count_{0};
   CapturedKeyboardQueue captured_keyboard_inputs_;
   std::function<void()> keyboard_wakeup_;  // Installed before capture starts.
@@ -268,7 +315,7 @@ private:
   std::chrono::steady_clock::time_point next_keyboard_capture_retry_{};
 #endif
 #ifdef _WIN32
-  InputOutcome ApplyWindowsButton(const std::string& id, MouseFlag flag,
+  InputOutcome ApplyWindowsButton(const std::string& id, MouseFlag flag, int display,
                                   const std::function<InputOutcome()>& send);
   bool ReconcileWindowsButton(unsigned index);
   void ForgetWindowsButton(unsigned bit);

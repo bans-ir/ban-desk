@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <iterator>
 #include <mutex>
 #include <nlohmann/json.hpp>
 #include <optional>
@@ -38,7 +39,6 @@ namespace {
 constexpr uint32_t kHeartbeatIntervalMs = 500;
 constexpr uint32_t kRemoteReleaseTimeoutMs = 2500;
 constexpr uint32_t kReleaseRetryIntervalMs = 250;
-constexpr int kVkReturn = 0x0D;
 
 #if defined(__linux__) && !defined(__OHOS__)
 bool IsSingleLayoutCharacter(const std::string& text) {
@@ -91,20 +91,6 @@ void PopulateWindowsKeyMetadataFromVk(int key_code, uint32_t* scan_code_out,
 }
 
 #if _WIN32
-constexpr uint32_t kSecureDesktopInputLogIntervalMs = 2000;
-
-void LogSecureDesktopInputBlocked(uint32_t* last_tick, const char* stage) {
-  const uint32_t now = static_cast<uint32_t>(SDL_GetTicks());
-  if (*last_tick != 0 && now - *last_tick < kSecureDesktopInputLogIntervalMs) {
-    return;
-  }
-  *last_tick = now;
-  LOG_WARN(
-      "local secure-desktop input blocked, stage={}, normal SendInput path "
-      "cannot drive the Windows password UI",
-      stage ? stage : "");
-}
-
 bool IsTransientSecureDesktopInputFailure(const nlohmann::json& response,
                                           bool is_down) {
   return response.is_object() &&
@@ -128,7 +114,7 @@ void KeyboardController::TrackPressedKey(int key_code, bool is_down,
 
 bool KeyboardController::HasPressedKeys() {
   std::lock_guard lock(pressed_keys_mutex_);
-  return !pressed_keys_.empty() || consumed_game_enter_.any();
+  return !pressed_keys_.empty() || !consumed_shortcuts_.empty();
 }
 
 bool KeyboardController::IsKeyPressed(int key_code) {
@@ -140,10 +126,11 @@ bool KeyboardController::HasWindowPress(int key_code) {
   // pressed_keys_ only includes forwarded keys. A pending paste and the
   // keystrokes queued behind it must still receive their window releases.
   for (auto it = paste_queue_.rbegin(); it != paste_queue_.rend(); ++it) {
+    if (std::holds_alternative<DeferredKeyRelease>(*it)) return false;
     const auto* event = std::get_if<CapturedKeyboardQueue::Event>(&*it);
     if (event && event->key.key_code == key_code) return event->key.is_down;
   }
-  return (key_code == kVkReturn && consumed_game_enter_[0]) ||
+  return consumed_shortcuts_.count({key_code, false}) ||
          key_code == suppressed_paste_key_ || IsKeyPressed(key_code);
 }
 
@@ -200,6 +187,7 @@ void KeyboardController::SendCapturedEvent(const CapturedKeyboardQueue::Event& e
 }
 
 void KeyboardController::SendText(const std::string& text, const std::string& relay_target) {
+  file_paste_.reset();
   if (!paste_queue_.empty()) {
     QueueAfterPaste(CapturedKeyboardQueue::Event{{}, text, relay_target});
     return;
@@ -211,30 +199,63 @@ void KeyboardController::SendText(const std::string& text, const std::string& re
   owner_.SendRemoteInput(std::move(action), 0, false, relay_target);
 }
 
-void KeyboardController::ForceReleasePressedKeys() {
+void KeyboardController::ReleaseKeysOnPointerLeave() {
+  // Finishing a cross-display drop leaves the source window without changing
+  // focus. Keep its modifiers, endpoint and up in order behind the paste.
+  if (std::any_of(paste_queue_.begin(), paste_queue_.end(), [](const DeferredInput& event) {
+        const auto* pointer = std::get_if<DeferredPointer>(&event);
+        return pointer && pointer->drop_ready;
+      })) {
+    QueueAfterPaste(DeferredKeyRelease{});
+  } else {
+    ForceReleasePressedKeys();
+  }
+}
+
+void KeyboardController::ForceReleasePressedKeys(bool switching_display) {
+  file_paste_.reset();
   auto cancelled = std::exchange(paste_queue_, {});
   paste_receipt_.reset();
   suppressed_paste_key_ = 0;
-  consumed_game_enter_.reset();
+  if (!switching_display) {
+    consumed_shortcuts_.clear();
+    window_shift_ = {};
+  }
+  // Only a press sent before the paste needs a matching release. Never send
+  // the drop point of an entirely unsent gesture during a focus reset.
+  unsigned unsent = 0;
   for (const auto& event : cancelled) {
     const auto* pointer = std::get_if<DeferredPointer>(&event);
-    if (pointer && IsMouseButtonUp(pointer->mouse.flag)) ReplayPointer(*pointer);
+    if (!pointer) continue;
+    const int index = MouseButtonIndex(pointer->mouse.flag);
+    if (index < 0) continue;
+    const unsigned bit = 1u << index;
+    if (!IsMouseButtonUp(pointer->mouse.flag)) {
+      unsent |= bit;
+    } else if (unsent & bit) {
+      unsent &= ~bit;
+    } else {
+      ReplayPointer(*pointer, /*reset=*/true);
+    }
   }
 #if defined(__linux__) && !defined(__OHOS__)
   wayland_keyboard_.ClearPressed();
 #endif
-  window_shift_ = {};  // The inferred key, if any, is in pressed_keys_ too.
   PressedKeys pressed_keys;
   {
     std::lock_guard<std::mutex> lock(pressed_keys_mutex_);
     pressed_keys.swap(pressed_keys_);
 #ifdef __APPLE__
-    window_option_keys_.clear();
+    window_typing_keys_.clear();
     modifier_holds_ = {};
 #endif
   }
 
-  for (const auto& [_, key] : pressed_keys) {
+  for (const auto& [id, key] : pressed_keys) {
+    // Release the old display's keys, but keep a held Ctrl local so another
+    // Tab cycles again. A focus change still clears all shortcut state.
+    if (switching_display && !key.preserve_metadata && IsKeyboardModifier(key.key_code))
+      consumed_shortcuts_.insert(id);
     ForwardKey({key.key_code, false, key.scan_code, key.extended,
                 key.preserve_metadata});
   }
@@ -242,11 +263,8 @@ void KeyboardController::ForceReleasePressedKeys() {
 }
 
 void KeyboardController::RecoverCapturedState(const CapturedKeyboardQueue::Batch& batch) {
-  // A locally consumed Enter is absent from pressed_keys_. Its release may
-  // have been dropped along with the rest of the captured event queue.
-  for (bool extended : {false, true}) {
-    if (!batch.pressed.count({kVkReturn, extended})) consumed_game_enter_[extended] = false;
-  }
+  // A local release can be lost when the captured input queue overflows.
+  std::erase_if(consumed_shortcuts_, [&](const auto& key) { return !batch.pressed.count(key); });
   std::vector<KeyboardInput> changes;
   {
     std::lock_guard lock(pressed_keys_mutex_);
@@ -303,13 +321,15 @@ void KeyboardController::SendHeartbeat(bool force, KeyboardLocks locks) {
 
 WindowShiftState::Held KeyboardController::HeldShift() {
   std::lock_guard lock(pressed_keys_mutex_);
+  const auto held = [&](int key) {
+    if (consumed_shortcuts_.count({key, false})) return true;
 #ifdef __APPLE__
-  return {modifier_holds_.Local(WindowShiftState::kLeft),
-          modifier_holds_.Local(WindowShiftState::kRight)};
+    return modifier_holds_.Local(key);
 #else
-  return {pressed_keys_.count({WindowShiftState::kLeft, false}) != 0,
-          pressed_keys_.count({WindowShiftState::kRight, false}) != 0};
+    return pressed_keys_.count({key, false}) != 0;
 #endif
+  };
+  return {held(WindowShiftState::kLeft), held(WindowShiftState::kRight)};
 }
 
 #if defined(__linux__) && !defined(__OHOS__)
@@ -360,7 +380,7 @@ void KeyboardController::SendWindowKey(int key_code, bool is_down, bool shift,
   if (prefer_key && is_down && !HasWindowPress(VK_RMENU)) send_text = false;
 #elif defined(__APPLE__)
   if (!IsKeyboardModifier(key_code)) {
-    const auto key = MacWindowOptionKey(is_down, send_text);
+    const auto key = MacWindowTypingKey(is_down, send_text);
     if (key.key_code > 0) {
       key_code = key.key_code;
       scan_code = key.scan_code;
@@ -373,9 +393,13 @@ void KeyboardController::SendWindowKey(int key_code, bool is_down, bool shift,
     return;
   }
   if (key_code < 0) return;
-  window_shift_.Forward(key_code, is_down, shift, HeldShift(),
-                        [this, key_code, scan_code](int key, bool down) {
-                          SendKeyCommand(key, down, key == key_code ? scan_code : 0);
+  ForwardWindowKey(key_code, scan_code, is_down, shift);
+}
+
+void KeyboardController::ForwardWindowKey(int key_code, uint32_t scan_code, bool down, bool shift) {
+  window_shift_.Forward(key_code, down, shift, HeldShift(),
+                        [this, key_code, scan_code](int key, bool pressed) {
+                          SendKeyCommand(key, pressed, key == key_code ? scan_code : 0);
                         });
 }
 
@@ -407,10 +431,20 @@ int KeyboardController::SendKeyCommand(int key_code, bool is_down,
     if (!is_down) suppressed_paste_key_ = 0;
     return 0;
   }
-  if (key_code == kVkReturn && !preserve_metadata && HandleGameModeEnter(is_down, extended))
+  if (is_down) file_paste_.reset();
+  if (!preserve_metadata && HandleLocalShortcut(key_code, is_down, extended))
     return 0;
   if (is_down && IsPasteShortcut(key_code)) {
-    const auto sample = owner_.clipboard_.PreparePaste();
+    auto step = ClipboardController::PasteStep::Sample;
+#ifdef __OHOS__
+    // Only a physical Ctrl+V can authorize a one-time pasteboard read.
+    // Mapped shortcuts, held-key repeats and receipt polls are not gestures.
+    if (key_code == 'V' && !IsKeyPressed('V') &&
+        (IsKeyPressed(0x11) || IsKeyPressed(0xA2) || IsKeyPressed(0xA3)))
+      step = ClipboardController::PasteStep::CtrlV;
+#endif
+    const auto sample = owner_.clipboard_.PreparePaste(step);
+    if (sample.files && StartFilePaste(key_code, sample.copy_sequence)) return 0;
     if (sample.send_failed) {
       suppressed_paste_key_ = key_code;
       return 0;
@@ -443,28 +477,45 @@ int KeyboardController::SendKeyCommand(int key_code, bool is_down,
   return 0;
 }
 
-bool KeyboardController::HandleGameModeEnter(bool down, bool extended) {
-  // Keep repeats and the matching release local even after game mode ends.
-  if (consumed_game_enter_[extended]) {
-    if (!down) consumed_game_enter_[extended] = false;
+bool KeyboardController::HandleLocalShortcut(int key, bool down, bool extended) {
+  // Keep repeats and the release local even after the setting or mode changes.
+  const auto id = KeyboardKey{key, 0, extended}.Id();
+  if (consumed_shortcuts_.count(id)) {
+    if (!down) consumed_shortcuts_.erase(id);
     return true;
   }
-  if (!down || !exit_game_mode_) return false;
+  if (!down || !local_shortcut_ || !owner_.config_center_ || key <= 0 || key > 255) return false;
+  const auto& bindings = owner_.config_center_->LocalShortcuts();
+  constexpr shortcuts::Action actions[]{
+      shortcuts::ExitGame, shortcuts::CycleCursor, shortcuts::PreviousTab,
+      shortcuts::NextTab, shortcuts::ToggleWindow,
+#if !defined(_WIN32) && !defined(__APPLE__)
+      // Windows and macOS handle fullscreen before IME / text conversion.
+      shortcuts::Fullscreen,
+#endif
+  };
+  if (std::none_of(std::begin(actions), std::end(actions), [&](auto action) {
+        return (bindings[action] & shortcuts::kKeyMask) == key;
+      })) return false;
+  int chord;
   {
     std::lock_guard lock(pressed_keys_mutex_);
-    const auto held = [&](int vk) { return pressed_keys_.count({vk, false}) != 0; };
-    const bool ctrl = held(0x11) || held(0xA2) || held(0xA3);
-    const bool alt = held(0x12) || held(0xA4) || held(0xA5);
-    const bool shift = held(0x10) || held(0xA0) || held(0xA1);
-    if (!ctrl || !alt || shift || held(0x5B) || held(0x5C) ||
-        pressed_keys_.count({kVkReturn, extended})) return false;
+    if (pressed_keys_.count(id)) return false;
+    const auto held = [&](int vk) {
+      return pressed_keys_.count({vk, false}) || consumed_shortcuts_.count({vk, false});
+    };
+    chord = shortcuts::HeldModifiers(held) | key;
   }
-  if (!exit_game_mode_()) return false;
-  consumed_game_enter_[extended] = true;
-  return true;
+  for (auto action : actions) {
+    if (chord == bindings[action] && local_shortcut_(action)) {
+      consumed_shortcuts_.insert(id);
+      return true;
+    }
+  }
+  return false;
 }
 
-bool KeyboardController::IsPasteShortcut(int key_code) {
+bool KeyboardController::IsPasteShortcut(int key_code, bool plain_only) {
   const auto session = owner_.FindRemoteSession(owner_.controlled_remote_id_);
   if (!session || !session->CanSyncClipboard()) return false;
   std::lock_guard lock(session->remote_version_mutex_);
@@ -479,6 +530,10 @@ bool KeyboardController::IsPasteShortcut(int key_code) {
   for (auto key : preview.Held()) mods |= KeyChord::Bit(key.key_value);
   for (const auto& edge : edges) {
     if (!edge.down) continue;
+    if (plain_only) {
+      if (edge.key.key_value == 'V' && mods == KeyChord::Bit(mac ? 91 : 17)) return true;
+      continue;
+    }
     if (!mac && edge.key.key_value == 0x2D && (mods & KeyChord::Bit(0x10))) return true;
     if (edge.key.key_value == 'V' && (mods & (KeyChord::Bit(17) | KeyChord::Bit(91))) ==
         KeyChord::Bit(mac ? 91 : 17)) return true;
@@ -486,25 +541,124 @@ bool KeyboardController::IsPasteShortcut(int key_code) {
   return false;
 }
 
-bool KeyboardController::DeferPointerForPaste(const RemoteAction& action, float wheel_delta, bool precise) {
-  if (paste_queue_.empty()) return false;
-  DeferredPointer pointer{action.m, action.mouse_display, wheel_delta, precise};
-  auto* last = std::get_if<DeferredPointer>(&paste_queue_.back());
-  if (last && last->display == pointer.display && !last->mouse.relative && !pointer.mouse.relative &&
-      last->mouse.flag == MouseFlag::move && pointer.mouse.flag == MouseFlag::move) {
-    *last = pointer;
-  } else {
-    QueueAfterPaste(pointer);
-  }
+bool KeyboardController::StartFilePaste(int key_code, uint64_t sequence) {
+  const auto session = owner_.FindRemoteSession(owner_.controlled_remote_id_);
+  if (!session || owner_.gallery_group_control_id_ == session->remote_id_ ||
+      !IsPasteShortcut(key_code, true)) return false;
+  auto receipt = owner_.clipboard_.RequestFilePaste();
+  if (!receipt) return false;  // Legacy peer or a platform using filesystem URLs.
+  // Consume just this key and its release. Never hold Ctrl/Cmd or queue
+  // unrelated keyboard and pointer events behind an arbitrarily long download.
+  suppressed_paste_key_ = key_code;
+  file_paste_ = PendingFilePaste{session, std::move(receipt), session->input_generation_.load(), sequence};
   return true;
 }
 
-void KeyboardController::ReplayPointer(const DeferredPointer& pointer) {
+void KeyboardController::FlushFilePaste() {
+  if (!file_paste_) return;
+  const auto& paste = *file_paste_;
+  const auto session = paste.session.lock();
+  using State = ClipboardWriteReceipt::State;
+  const auto state = paste.receipt->state.load();
+  if (!session || session->input_generation_ != paste.input_generation ||
+      session != owner_.FindRemoteSession(owner_.controlled_remote_id_) ||
+      owner_.gallery_group_control_id_ == session->remote_id_ || !session->IsFileClipboardTarget() ||
+      !session->CanSyncClipboard() || !session->control_mouse_ || session->view_only_ ||
+      session->closing_ || session->connection_status_ != MiniRtcConnectionConnected ||
+      !owner_.clipboard_.FilePasteCurrent(*paste.receipt, paste.sequence)) {
+    file_paste_.reset();
+    return;
+  }
+  if (state == State::Pending) return;
+  file_paste_.reset();
+  if (state != State::Applied) return;
+
+  // The physical modifier may have been released while waiting. Recreate
+  // only the missing edge in the target layout, without changing the mapper.
+  bool mac = false, held = false;
+  {
+    std::lock_guard lock(session->remote_version_mutex_);
+    mac = session->remote_platform_ == HostPlatform::MacOS;
+    for (const auto& key : session->key_mapper_.Held()) {
+      if (KeyChord::Family(key.key_value) != (mac ? 0x5B : 0x11)) return;
+      held = true;
+    }
+  }
+  const auto send = [this](size_t key, uint32_t scan, bool down) {
+    RemoteAction action{};
+    action.type = ControlType::keyboard;
+    action.k = {key, scan, false, down ? KeyFlag::key_down : KeyFlag::key_up};
+    owner_.SendRemoteInput(action, 0, false, {}, GuiRuntime::InputSource::RemoteCommand);
+  };
+  if (!held) send(mac ? 0x5B : 0xA2, mac ? 0 : 0x1D, true);
+  send('V', 0x2F, true);
+  send('V', 0x2F, false);
+  if (!held) send(mac ? 0x5B : 0xA2, mac ? 0 : 0x1D, false);
+}
+
+bool KeyboardController::DeferPointerForPaste(const RemoteAction& action, float wheel_delta,
+                                              bool precise, std::function<bool()> drop_ready) {
+  if (action.m.flag != MouseFlag::move) file_paste_.reset();
+  if (paste_queue_.empty()) return false;
+  DeferredPointer pointer{action.m, action.mouse_display, action.display_revision,
+                          wheel_delta, precise, std::move(drop_ready)};
+  auto* last = std::get_if<DeferredPointer>(&paste_queue_.back());
+  if (last && last->display == pointer.display && last->revision == pointer.revision &&
+      !last->mouse.relative && !pointer.mouse.relative &&
+      last->mouse.flag == MouseFlag::move) {
+    if (pointer.mouse.flag == MouseFlag::move) {
+      *last = std::move(pointer);
+      return true;
+    }
+    // Replay sends the final position over the reliable channel with the up.
+    if (pointer.drop_ready && last->mouse.x == pointer.mouse.x && last->mouse.y == pointer.mouse.y)
+      paste_queue_.pop_back();
+  }
+  QueueAfterPaste(std::move(pointer));
+  return true;
+}
+
+bool KeyboardController::MarkDeferredDragDiscarded(std::deque<DeferredInput>::iterator end) {
+  // Keep earlier completed gestures and intervening keyboard input in order.
+  while (end != paste_queue_.begin()) {
+    --end;
+    auto* pointer = std::get_if<DeferredPointer>(&*end);
+    if (!pointer) continue;
+    if (pointer->mouse.flag == MouseFlag::left_up) break;
+    if (pointer->mouse.flag != MouseFlag::left_down && pointer->mouse.flag != MouseFlag::move) continue;
+    pointer->replay = DeferredPointer::Replay::Discard;
+    if (pointer->mouse.flag == MouseFlag::left_down) return true;
+  }
+  return false;
+}
+
+bool KeyboardController::DiscardDeferredDrag() {
+  const bool deferred_down = MarkDeferredDragDiscarded(paste_queue_.end());
+  std::erase_if(paste_queue_, [](const DeferredInput& event) {
+    const auto* pointer = std::get_if<DeferredPointer>(&event);
+    return pointer && pointer->replay == DeferredPointer::Replay::Discard;
+  });
+  return deferred_down;
+}
+
+void KeyboardController::ReplayPointer(const DeferredPointer& pointer, bool reset) {
+  if (pointer.replay == DeferredPointer::Replay::Discard) return;
   RemoteAction action{};
   action.type = ControlType::mouse;
   action.m = pointer.mouse;
   action.mouse_display = pointer.display;
-  owner_.SendRemoteInput(action, pointer.wheel_delta, pointer.precise);
+  action.display_revision = pointer.revision;
+  if (!pointer.drop_ready) {
+    owner_.SendRemoteInput(action, pointer.wheel_delta, pointer.precise);
+  } else if (reset || pointer.replay == DeferredPointer::Replay::Cancel) {
+    owner_.SendDragEscape(pointer.revision);
+    owner_.SendRemoteInput(action, 0, false, {}, GuiRuntime::InputSource::RemoteCommand);
+  } else if (PastePending()) {
+    // A second paste started during replay. Keep the original window check.
+    QueueAfterPaste(pointer);
+  } else {
+    owner_.SendDisplayDrop(action);
+  }
 }
 
 void KeyboardController::QueueAfterPaste(DeferredInput event) {
@@ -519,7 +673,8 @@ void KeyboardController::QueueAfterPaste(DeferredInput event) {
 
 void KeyboardController::FlushPendingPaste() {
   if (paste_queue_.empty()) return;
-  const auto sample = owner_.clipboard_.PreparePaste(!paste_receipt_);
+  const auto sample = owner_.clipboard_.PreparePaste(paste_receipt_ ?
+      ClipboardController::PasteStep::AwaitWrite : ClipboardController::PasteStep::Sample);
   if (!paste_receipt_) paste_receipt_ = sample.receipt;
   // A pending read or transport retry can precede the write receipt.
   if (!paste_sequence_) paste_sequence_ = sample.copy_sequence;
@@ -542,6 +697,15 @@ void KeyboardController::FlushPendingPaste() {
       state = State::TimedOut;
   }
 
+  // Validate the destination before replaying even the press. If the host
+  // already owns it, replace the drop with an ordered cancellation.
+  for (auto it = paste_queue_.begin(); it != paste_queue_.end(); ++it) {
+    auto* pointer = std::get_if<DeferredPointer>(&*it);
+    if (pointer && pointer->drop_ready && !pointer->drop_ready())
+      pointer->replay = MarkDeferredDragDiscarded(it) ? DeferredPointer::Replay::Discard
+                                                     : DeferredPointer::Replay::Cancel;
+  }
+
   // Heartbeats describe only forwarded keys. On failure suppress the source
   // press and repeats until release, then deliver subsequent typing in order.
   auto queued = std::exchange(paste_queue_, {});
@@ -557,15 +721,20 @@ void KeyboardController::FlushPendingPaste() {
             state == State::Rejected ? "write rejected" : "acknowledgment timed out");
       }
     }
-  } else {
+  } else if (!sample.files || !StartFilePaste(paste_key.key_code, sample.copy_sequence)) {
     ForwardKey(paste_key);
   }
   queued.pop_front();
   for (const auto& event : queued) {
     if (const auto* key_event = std::get_if<CapturedKeyboardQueue::Event>(&event)) {
       SendCapturedEvent(*key_event);
+    } else if (const auto* pointer = std::get_if<DeferredPointer>(&event)) {
+      ReplayPointer(*pointer);
+    } else if (paste_queue_.empty()) {
+      ForceReleasePressedKeys();
     } else {
-      ReplayPointer(std::get<DeferredPointer>(event));
+      // An earlier event in this batch started another pending paste.
+      QueueAfterPaste(DeferredKeyRelease{});
     }
   }
 }
@@ -748,19 +917,14 @@ bool KeyboardController::InjectRemoteKey(int key_code, bool is_down,
   if (owner_.is_server_mode_ || !owner_.WindowsInputStage().empty()) {
     return DispatchDesktopInput(
         [&] {
-          return ShouldTryUserDesktopInput(owner_.windows_consent_ui_.load(),
-                                           owner_.local_service_available_.load());
+          return SelectWindowsInputRoute(owner_.windows_consent_ui_.load(),
+                                         owner_.local_service_available_.load());
         },
         [&] {
           SetLastError(ERROR_SUCCESS);
           const bool sent = owner_.devices_.SendKeyboardCommand(
               key_code, is_down, scan_code, extended);
-          const DWORD error = GetLastError();
-          const bool blocked =
-              error == ERROR_ACCESS_DENIED || error == ERROR_GEN_FAILURE ||
-              error == ERROR_REQUIRES_INTERACTIVE_WINDOWSTATION;
-          return DesktopInputResult{
-              sent, IsDesktopTransitionInputError(error) || blocked, blocked};
+          return LocalInputResult(sent, 1, GetLastError());
         },
         [&]() -> DesktopInputResult {
           const std::string response = SendCrossDeskSecureDesktopKeyInput(
@@ -769,9 +933,8 @@ bool KeyboardController::InjectRemoteKey(int key_code, bool is_down,
           if (!json.is_object() || !json.value("ok", false)) {
             const std::string error =
                 json.is_object() ? json.value("error", "") : "";
-            if (IsDesktopInputSetupPending(error)) {
-              return {false, true};
-            }
+            const auto failure = DesktopInputResult::ServiceFailure(error);
+            if (failure.retry == DesktopInputRetry::on_change) return failure;
             if (IsTransientSecureDesktopInputFailure(json, is_down)) {
               LOG_INFO(
                   "Secure desktop keyboard injection transient failure, "
@@ -779,20 +942,15 @@ bool KeyboardController::InjectRemoteKey(int key_code, bool is_down,
                   key_code, is_down, response);
               // The release was not injected. Keep it tracked so cleanup can
               // retry on the ordinary desktop after the transition.
-              return {false, false};
+              return {};
             }
 
-            LogSecureDesktopInputBlocked(
-                &owner_.last_local_secure_input_block_log_tick_,
-                owner_.WindowsInputStage().c_str());
-            LOG_WARN(
-                "Secure desktop keyboard injection failed, key_code={}, "
-                "is_down={}, "
-                "response={}",
-                key_code, is_down, response);
-            return {};
+            if (ShouldLogWindowsInputFailure())
+              LOG_WARN("Windows service keyboard injection failed, stage={}, "
+                       "is_down={}, response={}", owner_.WindowsInputStage(), is_down, response);
+            return failure;
           }
-          return {true, false};
+          return {true};
         });
   }
 #endif
@@ -821,7 +979,25 @@ InputOutcome KeyboardController::ApplyRemoteEvent(const std::string& remote_id,
   }
   state.packet.Reset();
 #endif
-#ifdef __APPLE__
+#if defined(__linux__) && !defined(__OHOS__)
+  // Only an explicit down from the same peer can repeat a press. Heartbeats
+  // reconcile held keys separately and must never generate extra keystrokes.
+  if (is_down && !IsKeyboardModifier(key.key_code) &&
+      !IsKeyboardLock(key.key_code)) {
+    const auto held = state.pressed_keys.find(key.Id());
+    if (held != state.pressed_keys.end() &&
+        owner_.devices_.NeedsKeyRepeatRelease()) {
+      const auto& previous = held->second;
+      if (!InjectRemoteKey(previous.key_code, false, previous.scan_code,
+                           previous.extended)) {
+        state.last_seen_tick = static_cast<uint32_t>(SDL_GetTicks());
+        return InputOutcome::failed;
+      }
+      // If the new down fails, the next heartbeat can restore the press.
+      state.pressed_keys.erase(held);
+    }
+  }
+#elif defined(__APPLE__)
   // macOS toggles its HID lock explicitly. Deduplicate against this peer's
   // reconciled keys, which are also cleared on disconnect.
   if (key.key_code == kVkCapsLock &&
@@ -887,34 +1063,45 @@ InputOutcome KeyboardController::ApplyRemoteTextLocked(const std::string& remote
   // into a host shortcut. Restore the controller's held keys afterward.
   auto& state = remote_states_[remote_id];
   state.last_seen_tick = static_cast<uint32_t>(SDL_GetTicks());
-  std::vector<KeyboardKey> released;
-  bool ready = true;
-  for (const auto& [id, key] : state.pressed_keys) {
-    if (!IsKeyboardModifier(key.key_code)) continue;
+  bool keep_shift = false;
 #if defined(__linux__) && !defined(__OHOS__)
-    // X11 resolves the character with the active XKB modifiers. Releasing
-    // and restoring Shift here turns one chord into two Shift taps for IMEs.
-    if (!wayland && KeyChord::Family(key.key_code) == 0x10 &&
-        IsSingleLayoutCharacter(text)) continue;
+  // Releasing and restoring XKB Shift turns one chord into two Shift taps for IMEs.
+  keep_shift = !wayland && IsSingleLayoutCharacter(text);
 #endif
+  auto outcome = InputOutcome::failed;
+  const bool restored = WithModifiersReleased(state.pressed_keys, keep_shift,
+      [&] { outcome = InjectRemoteText(text); });
+  return restored ? outcome : InputOutcome::failed;
+#else
+  return InjectRemoteText(text);
+#endif
+}
+
+#if defined(_WIN32) || (defined(__linux__) && !defined(__OHOS__))
+bool KeyboardController::WithModifiersReleased(PressedKeys& held, bool keep_shift,
+                                               const std::function<void()>& send) {
+  std::vector<KeyboardKey> released;
+  released.reserve(held.size());
+  bool ready = true;
+  for (const auto& [id, key] : held) {
+    if (!IsKeyboardModifier(key.key_code)) continue;
+    if (keep_shift && KeyChord::Family(key.key_code) == 0x10) continue;
     if (!InjectRemoteKey(key.key_code, false, key.scan_code, key.extended)) {
       ready = false;
       break;
     }
     released.push_back(key);
   }
-  auto outcome = ready ? InjectRemoteText(text) : InputOutcome::failed;
+  if (ready) send();
   for (const auto& key : released) {
     if (!InjectRemoteKey(key.key_code, true, key.scan_code, key.extended)) {
-      state.pressed_keys.erase(key.Id());
-      outcome = InputOutcome::failed;
+      held.erase(key.Id());
+      ready = false;
     }
   }
-  return outcome;
-#else
-  return InjectRemoteText(text);
-#endif
+  return ready;
 }
+#endif
 
 InputOutcome KeyboardController::InjectRemoteText(const std::string& text) {
 #if _WIN32
@@ -924,33 +1111,26 @@ InputOutcome KeyboardController::InjectRemoteText(const std::string& text) {
     owner_.privacy_.SuspendForDesktop();
   const bool injected = DispatchDesktopInput(
       [&] {
-        return ShouldTryUserDesktopInput(owner_.windows_consent_ui_.load(),
-                                         owner_.local_service_available_.load());
+        return SelectWindowsInputRoute(owner_.windows_consent_ui_.load(),
+                                       owner_.local_service_available_.load());
       },
       [&] {
         const UINT sent = SendWindowsTextInputs(
             inputs, [](INPUT* batch, UINT count) {
               return SendInputOnUserDesktop(batch, count);
             });
-        const DWORD error = GetLastError();
-        const bool blocked =
-            error == ERROR_ACCESS_DENIED || error == ERROR_GEN_FAILURE ||
-              error == ERROR_REQUIRES_INTERACTIVE_WINDOWSTATION;
-        // A text commit is a batch: only zero insertion permits a retry.
-        return DesktopInputResult{
-            sent == inputs.size(),
-            sent == 0 && (IsDesktopTransitionInputError(error) || blocked),
-            sent == 0 && blocked};
+        return LocalInputResult(sent, inputs.size(), GetLastError());
       },
       [&]() -> DesktopInputResult {
         const auto response = SendCrossDeskSecureDesktopTextInput(text, 1000);
         const auto json = nlohmann::json::parse(response, nullptr, false);
-        if (json.is_object() && json.value("ok", false)) return {true, false};
+        if (json.is_object() && json.value("ok", false)) return {true};
         const std::string error =
             json.is_object() ? json.value("error", "") : "invalid_response";
         // No text or raw reply in diagnostics; commits may be passwords.
-        LOG_WARN("Secure desktop text injection failed: error={}", error);
-        return {false, IsDesktopInputSetupPending(error)};
+        if (ShouldLogWindowsInputFailure())
+          LOG_WARN("Secure desktop text injection failed: error={}", error);
+        return DesktopInputResult::ServiceFailure(error);
       });
   return injected ? InputOutcome::applied : InputOutcome::failed;
 #else
@@ -1037,6 +1217,45 @@ InputOutcome KeyboardController::ApplyRemoteState(const std::string& remote_id,
   return applied ? InputOutcome::applied : InputOutcome::failed;
 }
 
+#if defined(__APPLE__) || defined(_WIN32)
+bool KeyboardController::CancelLocalDrag(const std::string& remote_id) {
+  // Cancel on the host that owns the drag, even when typing is relayed.
+  std::lock_guard lock(remote_input_mutex_);
+  const KeyboardKey escape{0x1b, 0x01, false};
+  for (const auto& [_, state] : remote_states_) {
+#ifdef __APPLE__
+    if (state.local_keys.count(escape.Id())) return true;
+#else
+    if (state.pressed_keys.count(escape.Id())) return true;
+#endif
+  }
+  bool cancelled = false;
+  const auto send = [&] {
+    if (!InjectRemoteKey(escape.key_code, true, escape.scan_code, false)) return;
+    cancelled = true;
+    pending_key_releases_.Supersede(escape.Id());
+    if (!InjectRemoteKey(escape.key_code, false, escape.scan_code, false))
+      pending_key_releases_.Queue(remote_id, escape, {});
+  };
+#ifdef _WIN32
+  // Ctrl+Escape opens Start and Alt+Escape switches windows. Never release a
+  // local user's modifiers. Retry cleanup when their chord has ended.
+  PressedKeys empty;
+  const auto it = remote_states_.find(remote_id);
+  auto& held = it == remote_states_.end() ? empty : it->second.pressed_keys;
+  unsigned owned = 0;
+  for (const auto& [_, key] : held) owned |= KeyChord::Bit(key.key_code);
+  for (int vk : {VK_CONTROL, VK_SHIFT, VK_MENU, VK_LWIN, VK_RWIN})
+    if (!(owned & KeyChord::Bit(vk)) && GetAsyncKeyState(vk) < 0) return false;
+  // Once Escape was posted, a failed modifier restore must not post it twice.
+  WithModifiersReleased(held, false, send);
+#else
+  send();
+#endif
+  return cancelled;
+}
+#endif
+
 #ifdef __APPLE__
 uint64_t KeyboardController::RemotePointerModifierFlags(
     const std::string& remote_id) {
@@ -1071,10 +1290,14 @@ bool KeyboardController::ReleaseRemotePressedKeysLocked(
     pending_key_releases_.Queue(remote_id, keys);
     remote_states_.erase(state_it);
   }
-  return pending_key_releases_.ReleaseController(
+  const bool released = pending_key_releases_.ReleaseController(
       remote_id, [this](const KeyboardKey& key) {
         return InjectRemoteKey(key.key_code, false, key.scan_code, key.extended);
       });
+#if defined(__linux__) && !defined(__OHOS__)
+  owner_.devices_.FinishWaylandKeyboardSession();
+#endif
+  return released;
 }
 
 void KeyboardController::ReleaseAllRemotePressedKeys(const char* reason) {

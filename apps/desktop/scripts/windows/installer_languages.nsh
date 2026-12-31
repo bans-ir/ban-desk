@@ -2,8 +2,8 @@
 !insertmacro MUI_LANGUAGE "Farsi"
 !insertmacro MUI_LANGUAGE "English"
 
-LangString WelcomeDrivers ${LANG_FARSI} "این برنامه BanDesk را نصب می‌کند و درایور نمایشگر مجازی Amyuni و کارت صدای مجازی VB-CABLE از VB-Audio را آماده می‌کند. اگر این درایورها از قبل نصب باشند، از همان‌ها استفاده می‌شود.$\r$\n$\r$\nVB-CABLE نرم‌افزاری اهدایی است؛ می‌توانید در www.vb-cable.com از سازندهٔ آن حمایت کنید یا مجوز آن را بخرید."
-LangString WelcomeDrivers ${LANG_ENGLISH} "Setup will install BanDesk and prepare the Amyuni virtual display driver and VB-Audio’s VB-CABLE virtual audio device. Existing drivers will be reused.$\r$\n$\r$\nVB-CABLE is donationware. To donate or buy a license, visit www.vb-cable.com."
+LangString WelcomeDrivers ${LANG_FARSI} "این برنامه BanDesk را نصب می‌کند و درایور نمایشگر مجازی VDD و کارت صدای مجازی VB-CABLE از VB-Audio را آماده می‌کند. از درایورهای موجود دوباره استفاده می‌شود.$\r$\n$\r$\nVB-CABLE با کمک مالی کاربران ارائه می‌شود. برای کمک یا خرید مجوز به www.vb-cable.com بروید."
+LangString WelcomeDrivers ${LANG_ENGLISH} "Setup will install BanDesk and prepare Virtual Display Driver (VDD) and VB-Audio’s VB-CABLE virtual audio device. Existing drivers will be reused.$\r$\n$\r$\nVB-CABLE is donationware. To donate or buy a license, visit www.vb-cable.com."
 
 LangString WindowsVersion ${LANG_FARSI} "BanDesk به ویندوز ۱۰ یا جدیدتر نیاز دارد."
 LangString WindowsVersion ${LANG_ENGLISH} "BanDesk requires Windows 10 or later."
@@ -53,20 +53,14 @@ LangString DriverRetry ${LANG_ENGLISH} "BanDesk setup will continue. Run the ins
 LangString DriverInstalled ${LANG_FARSI} "درایور $DriverName نصب شد."
 LangString DriverInstalled ${LANG_ENGLISH} "The $DriverName driver is installed."
 
-LangString DriverMarkerFailed ${LANG_FARSI} "ثبت حذفِ در انتظارِ usbmmidd ممکن نشد؛ درایور دست‌نخورده ماند."
-LangString DriverMarkerFailed ${LANG_ENGLISH} "Could not record pending removal of usbmmidd. The driver was left in place."
+LangString RemoveDriver ${LANG_FARSI} "در حال حذف درایور نمایشگر مجازی VDD که BanDesk نصب کرده است"
+LangString RemoveDriver ${LANG_ENGLISH} "Removing the VDD virtual display driver installed by BanDesk"
 
-LangString RemoveDriver ${LANG_FARSI} "در حال حذف درایور نمایشگر مجازی usbmmidd که BanDesk نصب کرده بود"
-LangString RemoveDriver ${LANG_ENGLISH} "Removing the usbmmidd virtual display driver installed by BanDesk"
+LangString RestartToRemove ${LANG_FARSI} "حذف VDD به راه‌اندازی دوباره نیاز دارد. نشانهٔ نصب آن نگه داشته شد."
+LangString RestartToRemove ${LANG_ENGLISH} "Removing VDD requires a restart. Its installation marker was kept."
 
-LangString RestartToRemove ${LANG_FARSI} "حذف usbmmidd به راه‌اندازی دوباره نیاز دارد؛ نشانگر نصب آن نگه داشته شد."
-LangString RestartToRemove ${LANG_ENGLISH} "Removing usbmmidd requires a restart. Its installation marker was kept."
-
-LangString DriverRemovalFailed ${LANG_FARSI} "حذف usbmmidd مقدار $2 را برگرداند؛ نشانگر نصب آن نگه داشته شد. اگر «USB Mobile Monitor Virtual Display» هنوز وجود دارد، آن را در Device Manager حذف کنید."
-LangString DriverRemovalFailed ${LANG_ENGLISH} "Removing usbmmidd returned $2. Its installation marker was kept. If “USB Mobile Monitor Virtual Display” remains, remove it in Device Manager."
-
-LangString DriverRemovalUnknown ${LANG_FARSI} "حذف usbmmidd تأیید نشد (پرس‌وجو مقدار $2 را برگرداند)؛ نشانگر نصب آن نگه داشته شد."
-LangString DriverRemovalUnknown ${LANG_ENGLISH} "Could not confirm removal of usbmmidd (query returned $2). Its installation marker was kept."
+LangString DriverRemovalFailed ${LANG_FARSI} "حذف درایور VDD مقدار $2 را برگرداند. نشانهٔ نصب آن نگه داشته شد."
+LangString DriverRemovalFailed ${LANG_ENGLISH} "Removing the VDD driver returned $2. Its installation marker was kept."
 
 LangString UnlockPending ${LANG_FARSI} "BanDesk نصب شد. برای تکمیل به‌روزرسانی مؤلفهٔ باز کردن قفل از راه دور، هر وقت مناسب بود ویندوز را دوباره راه‌اندازی کنید."
 LangString UnlockPending ${LANG_ENGLISH} "BanDesk is installed. Restart Windows when convenient to finish updating the remote unlock component."

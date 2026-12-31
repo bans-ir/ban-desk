@@ -39,6 +39,9 @@ int PlatformMouseController::Init(std::vector<DisplayInfo> display_info_list) {
       return 0;
     }
     if (require_shared_wayland_session_) return 1;
+#if defined(CROSSDESK_HAS_WAYLAND_CAPTURER) && CROSSDESK_HAS_WAYLAND_CAPTURER
+    if (!wayland_portal_unavailable_) return kPortalRefused;
+#endif
     LOG_WARN(
         "Wayland mouse control init failed, falling back to X11/XTest backend");
   }
@@ -126,6 +129,7 @@ int PlatformMouseController::SendMouseCommand(RemoteAction remote_action,
   }
 
   Mouse& mouse = remote_action.m;
+  if (!ValidWheelSteps(mouse.s)) return -1;
   const int index = MouseButtonIndex(mouse.flag);
   const bool button = index >= 0;
   const bool down = button && !IsMouseButtonUp(mouse.flag);

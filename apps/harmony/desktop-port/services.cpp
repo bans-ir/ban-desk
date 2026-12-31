@@ -11,7 +11,6 @@
 #include <multimodalinput/oh_input_manager.h>
 #include <chrono>
 #include <atomic>
-#include <cstring>
 #include <deque>
 #include <mutex>
 #include <thread>
@@ -29,7 +28,8 @@ bool SetKeepScreenOn(bool active) {
   return false;
 }
 bool AudioFormat(const SDL_AudioSpec* spec) {
-  return spec && spec->freq == 48000 && spec->channels == 1 && spec->format == SDL_AUDIO_S16;
+  return spec && spec->freq == crossdesk::system_audio::kSampleRate &&
+         spec->channels == crossdesk::system_audio::kChannels && spec->format == SDL_AUDIO_S16;
 }
 }
 bool SDL_Init(uint32_t) { return true; }
@@ -55,21 +55,12 @@ int SDL_PeepEvents(SDL_Event* out, int count, int, uint32_t first, uint32_t last
   }
   return copied;
 }
-char* SDL_GetClipboardText() {
-  auto result = Request({{"op", "clipboardRead"}});
-  if (!result.value("ok", false)) {
-    service_error = result.value("message", "Harmony clipboard read failed");
-    return nullptr;
-  }
-  return strdup(result.value("text", "").c_str());
-}
 bool SDL_SetClipboardText(const char* text) {
   auto result = Request({{"op", "clipboardWrite"}, {"text", text ? text : ""}});
   if (result.value("ok", false)) return true;
   service_error = result.value("message", "Harmony clipboard write failed");
   return false;
 }
-bool SDL_HasClipboardText() { return Request({{"op", "clipboardHas"}}).value("ok", false); }
 const char* SDL_GetCurrentVideoDriver() { return "harmony"; }
 const SDL_DisplayMode* SDL_GetCurrentDisplayMode(SDL_DisplayID id) {
   static thread_local SDL_DisplayMode mode;
@@ -135,7 +126,7 @@ bool SDL_OpenURL(const char* url) { return Request({{"op", "openUrl"}, {"url", u
 struct SDL_AudioStream { crossdesk::harmony::AudioPlayer player; };
 uint32_t SDL_OpenAudioDevice(uint32_t, const SDL_AudioSpec* spec) {
   if (AudioFormat(spec)) return 1;
-  service_error = "Harmony playback requires 48 kHz mono PCM16"; return 0;
+  service_error = "Harmony playback requires 48 kHz stereo PCM16"; return 0;
 }
 bool SDL_ResumeAudioDevice(uint32_t id) { return id == 1; }
 void SDL_CloseAudioDevice(uint32_t) {}
@@ -164,6 +155,22 @@ const char* tinyfd_openFileDialog(const char* title, const char*, int, const cha
   return result.empty() ? nullptr : result.c_str();
 }
 namespace crossdesk {
+std::optional<std::string> Clipboard::TryGetText(bool* permission_denied) {
+  const auto result = Request({{"op", "clipboardRead"}});
+  if (permission_denied) *permission_denied = result.value("permissionDenied", false);
+  if (!result.value("ok", false)) {
+    service_error = result.value("message", "Harmony clipboard read failed");
+    return std::nullopt;
+  }
+  return result.value("text", "");
+}
+
+std::optional<std::string> Clipboard::ReadPasteText() {
+  const auto result = Request({{"op", "clipboardPaste"}});
+  if (!result.value("ok", false)) return std::nullopt;
+  return result.value("text", "");
+}
+
 // Only metadata is needed on the transport thread. Do not ask the ArkTS
 // thread to read clipboard data or wait for its queued update notification.
 uint64_t Clipboard::ChangeCount() {

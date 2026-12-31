@@ -3,19 +3,23 @@
 #include "audio.h"
 #include "key_mapping.h"
 #include <app_version.h>
+#include <system_audio_stream.h>
 #include <mobile_controller_protocol.h>
 #include <mobile_game_input.h>
 #include <mobile_game_layout.h>
 #include <mobile_keyboard_mapping.h>
 #include <mobile_id_proxy.h>
 #include <mobile_cursor_presentation.h>
+#include <mobile_focus_tap.h>
 #include <mobile_device_trust.h>
+#include <mobile_wake.h>
 #include <mobile_windows_unlock.h>
 #include <mobile_direct_connection.h>
 #include <mobile_file_transfer_session.h>
 #include <mobile_file_browser.h>
 #include <mobile_video_timing.h>
-#include <display_stream_id.h>
+#include <web_clipboard_protocol.h>
+#include <display_receiver.h>
 #include <first_frame_retry.h>
 #include <display_resolution_preferences.h>
 #include <libyuv.h>
@@ -181,7 +185,8 @@ class MobileSession {
         return;
       }
       if (!s->online_) return;
-      if (type == "announcements" || type == "announcements_changed" || type == "presence" || type == "presence_update")
+      if (type == "wake_device_result") s->wake_.Receive(value.dump());
+      else if (type == "announcements" || type == "announcements_changed" || type == "presence" || type == "presence_update")
         s->Event({{"type", "signalMessage"}, {"message", value}, {"generation", s->signal_generation_}});
     });
   }
@@ -209,6 +214,7 @@ class MobileSession {
         auto info = MakeHostInformation("CrossDesk HarmonyOS Mobile", {}, true, s->version_, HostPlatform::HarmonyOS);
         info.i.supports_video_codec_status = true;
         info.i.supports_cursor_image = true;
+        info.display_updates_version = 1;
         info.preferred_display_resolutions = s->preferred_display_resolutions_;
         const auto message = mobile_controller::DeviceTrustIdentity::Advertise(info.to_json());
         MiniRtcSendReliableDataFrame(s->controller_, message.data(), message.size(), kControlStream);
@@ -246,7 +252,7 @@ class MobileSession {
       if (!controller || (!s->connected_ && !s->connecting_)) return;
       if (name == kFileStream && s->files_) s->files_->Receive(bytes.data(), bytes.size());
       else if (name == kFileFeedbackStream && s->files_) s->files_->Ack(bytes.data(), bytes.size());
-      else if (name == kClipboardStream && bytes.size() <= kMaxClipboardBytes)
+      else if (name == kClipboardStream && !s->view_only_ && web_clipboard::ValidText(bytes, kMaxClipboardBytes))
         s->Event({{"type", "clipboard"}, {"text", bytes}}, true);
       else if (name == kMouseStream || name == kCursorImageStream) {
         if (bytes.size() > kMaxCursorImageBase64 + 1024) return;
@@ -282,6 +288,7 @@ class MobileSession {
             return;
           }
           if (action.type == host_infomation) {
+            if (!s->displays_.Update(action)) { FreeRemoteAction(action); return; }
             if (!IsValidAppVersion(action.i.app_version)) action.i.app_version[0] = '\0';
             if (s->browser_) s->browser_->SetSupported(action.i.supports_file_browser);
             s->microphone_windows_ = action.i.platform == HostPlatform::Windows;
@@ -291,7 +298,12 @@ class MobileSession {
             s->cursor_.platform = action.i.platform;
             s->PublishCursor();
           }
-          const auto value = json::parse(action.to_json()); FreeRemoteAction(action);
+          auto value = json::parse(action.to_json());
+          if (action.type == host_infomation) {
+            auto offer = mobile_controller::MobileWake::Offer(bytes);
+            if (!offer.empty()) value["host_info"]["wake_on_lan"] = json::parse(offer);
+          }
+          FreeRemoteAction(action);
           s->Event({{"type", "data"}, {"message", value}}, true);
         }
       }
@@ -301,10 +313,11 @@ class MobileSession {
     auto* c = static_cast<Context*>(user); auto* s = c->owner;
     const auto generation = s->video_generation_.load();
     if (c->controller && c->generation == s->connection_ && s->connected_ && !s->suspended_ && frame && stream &&
-        std::string(stream,size) == MakeDisplayStreamId(s->display_)) s->renderer_.Video(*frame, generation);
+        std::string_view(stream,size) == s->displays_.Stream(s->display_) &&
+        s->displays_.AcceptFrame(std::string_view(stream,size))) s->renderer_.Video(*frame, generation);
   }
   static void Audio(const char* data, size_t size, const char*, size_t, const char* stream, size_t length, void* user) {
-    if (stream && std::string_view(stream, length) == kMicrophoneStream) return;
+    if (!system_audio::IsSystemStream(stream, length)) return;
     auto* c = static_cast<Context*>(user); auto* s = c->owner;
     if (c->controller && c->generation == s->connection_ && s->connected_ && !s->muted_ && !s->suspended_) s->audio_.Push(data,size);
   }
@@ -314,9 +327,10 @@ class MobileSession {
     std::snprintf(p.log_path,sizeof(p.log_path),"%s",logs_.c_str());
     p.signal_server_port = port_; p.enable_srtp = true; p.turn_mode = MiniRtcTurnAutoUdpTcp;
     p.video_content_type = MiniRtcVideoContentTypeScreenContent; p.video_quality = MiniRtcVideoQualityMedium; p.video_frame_rate = 30;
-    p.video_degradation_preference = MiniRtcVideoDegradationPreferenceBalanced;
+    p.video_degradation_preference = MiniRtcVideoDegradationPreferenceMaintainResolution;
     p.hardware_acceleration = true;
     p.native_video_output = controller;
+    if (controller) EnableDisplayReception(p);
     p.user_id = controller ? controller_login_.c_str() : login_.c_str();
     p.user_data = controller ? control_context_.get() : identity_context_.get();
     p.on_signal_status = Signal; p.on_signal_message = SignalMessage; p.on_connection_status = Connection;
@@ -327,7 +341,7 @@ class MobileSession {
     if (!controller_) return;
     // Includes the periodic keyboard-state packet, even when no keys are held.
     if (view_only_ && (std::string_view(stream) == kKeyboardStream || std::string_view(stream) == kMouseStream)) return;
-    const auto bytes = action.to_json(); MiniRtcSendReliableDataFrame(controller_,bytes.data(),bytes.size(),stream);
+    SendDisplayAction(controller_, displays_, action, stream);
   }
   void UpdateAudioPlayback() {
     if (!connected_) return;
@@ -345,6 +359,7 @@ class MobileSession {
     });
   }
   void Release() {
+    focus_tap_.Reset();
     GameEvent(mobile_controller::GameControl::reset);
     for (int key : keys_) { RemoteAction a{}; a.type=keyboard; a.k={size_t(key),0,false,key_up}; Send(a,kKeyboardStream); }
     for (int i=0;i<3;i++) if (buttons_ & (1u<<i)) {
@@ -379,6 +394,7 @@ class MobileSession {
     browser_.reset(); files_.reset(); audio_.Stop();
     preferred_display_resolutions_.clear();
     if (active) Event({{"type","ended"},{"reason",reason}},true);
+    displays_.Reset();
     ++connection_; display_=0; frame_id_=0;
   }
   void Stop() {
@@ -440,7 +456,7 @@ class MobileSession {
       if ((!direct && (remote_.size()!=9 || !std::all_of(remote_.begin(),remote_.end(),::isdigit))) ||
           password.size()>128 || password.find('@')!=std::string::npos)
         throw std::runtime_error("Invalid remote credentials");
-      muted_=false; suspended_=false; controller_login_="C-"+login_.substr(0,login_.find('@'));
+      muted_=v.value("muted", false); suspended_=false; controller_login_="C-"+login_.substr(0,login_.find('@'));
       control_context_=std::make_unique<Context>(Context{this,true,connection_});
       auto p=Parameters(true);
       if (!direct && v.value("forceRelay", false)) p.turn_mode = MiniRtcTurnForceUdpTcp;
@@ -448,7 +464,7 @@ class MobileSession {
       if (!direct) MiniRtcSetDiagnosticDirectory(controller_, (directory_ + "/diagnostics").c_str());
       connecting_=true; connection_started_=Clock::now();
       if (!controller_) throw std::runtime_error("Peer creation failed");
-      MiniRtcAddAudioStream(controller_,kAudioStream);
+      system_audio::Register(controller_, kAudioStream);
       MiniRtcAddAudioStream(controller_,kMicrophoneStream);
       MiniRtcAddDataStream(controller_,kDataStream,false);
       for (auto stream : {kMouseStream,kCursorImageStream,kKeyboardStream,kControlStream,kClipboardStream,kFileStream,kFileFeedbackStream})
@@ -484,7 +500,15 @@ class MobileSession {
       if (controller_ && remote_.find(':') == std::string::npos) verify(controller_);
     } else if (op=="disconnect") Disconnect("");
     else if (op=="release") Release();
-    else if (op=="signal" && online_ && identity_) {
+    else if (op=="wake") {
+      const auto session = v.at("session").get<uint64_t>();
+      const bool active = session == session_ && identity_;
+      auto result = wake_.Run(v.at("message").dump(), active ? login_.substr(0, login_.find('@')) : "",
+          active ? trust_.get() : nullptr, [this, active](const std::string& bytes) {
+            return active && online_ && MiniRtcSendSignalMessage(identity_, bytes.data(), bytes.size()) == 0;
+          });
+      Event({{"type","wake"},{"message",json::parse(result)},{"session",session}});
+    } else if (op=="signal" && online_ && identity_) {
       auto request=v.at("message"); const auto type=request.value("type","");
       if (type!="announcements_list"&&type!="recent_connections_presence") return;
       request["user_id"]=login_.substr(0,login_.find('@'));
@@ -494,8 +518,8 @@ class MobileSession {
       if (v.at("session").get<uint64_t>() != session_ || v.at("connection").get<uint64_t>() != connection_) return;
       const auto& text = v.at("text").get_ref<const std::string&>();
       const auto id = remote_.find(':') == std::string::npos ? remote_ : direct_.RemotePeerId();
-      const bool ok = connected_ && controller_ && !id.empty() && !text.empty() &&
-          text.size() <= kMaxClipboardBytes && text.find('\0') == std::string::npos &&
+      const bool ok = connected_ && !view_only_ && !suspended_ && controller_ && !id.empty() &&
+          web_clipboard::ValidText(text, kMaxClipboardBytes) &&
           MiniRtcSendReliableDataFrameToPeer(controller_, text.data(), text.size(), kClipboardStream,
                                              id.data(), id.size()) == 0;
       Event({{"type", "clipboardSent"}, {"ok", ok}}, true);
@@ -549,7 +573,10 @@ class MobileSession {
         if (v.at("connection").get<uint64_t>() != connection_) return;
         RemoteAction frame{};
         const nlohmann::json message = {{"type", touch_frame}, {"display", v.at("displayId")}, {"contacts", v.at("contacts")}};
-        if (frame.from_json(message.dump()) && (!suspended_ || frame.contacts.empty())) Send(frame, kMouseStream);
+        if (frame.from_json(message.dump()) && (!suspended_ || frame.contacts.empty())) {
+          focus_tap_.Observe(frame, v.value("request", 0u));
+          Send(frame, kMouseStream);
+        }
       } else if (op=="pointer") {
         const int flag=v.at("flag").get<int>(); const float x=v.at("x").get<float>(),y=v.at("y").get<float>();
         if (flag<0||flag>8||!std::isfinite(x)||!std::isfinite(y)) return;
@@ -557,7 +584,9 @@ class MobileSession {
         PublishCursor();
         game_pointer_.x=std::clamp(x,0.f,1.f); game_pointer_.y=std::clamp(y,0.f,1.f);
         if (flag>=1&&flag<=6) { unsigned bit=1u<<((flag-1)/2); if (flag&1) buttons_|=bit; else buttons_&=~bit; }
-        RemoteAction a{}; a.type=mouse; a.m={game_pointer_.x,game_pointer_.y,std::clamp(v.value("scroll",0),-120,120),static_cast<MouseFlag>(flag)}; Send(a,kMouseStream);
+        RemoteAction a{}; a.type=mouse; a.m={game_pointer_.x,game_pointer_.y,std::clamp(v.value("scroll",0),-120,120),static_cast<MouseFlag>(flag)};
+        focus_tap_.Observe(a, v.value("request", 0u));
+        Send(a,kMouseStream);
       } else if (op == "text") {
         if (suspended_ || v.at("connection").get<uint64_t>() != connection_) return;
         const auto& text = v.at("text").get_ref<const std::string&>();
@@ -597,11 +626,19 @@ class MobileSession {
         for (const int modifier : ordered) stroke(modifier,true);
         stroke(key,true); stroke(key,false);
         for (auto it=ordered.rbegin();it!=ordered.rend();++it) stroke(*it,false);
-      } else if (op=="display") {
-        const int index=v.at("index").get<int>(); if(index<0||index>=32)return;
-        Release(); display_=index; renderer_.Clear(++video_generation_);
-        first_frame_retry_ = {};
-        RemoteAction a{}; a.type=display_id; a.d=index; Send(a);
+      } else if (op=="display" || op=="followDisplay") {
+        const int index = v.at("index").get<int>();
+        if (index >= 32 || index < (op == "followDisplay" ? -1 : 0) ||
+            (op == "display" && displays_.Stream(index).empty())) return;
+        Release();
+        if (op == "followDisplay" || !displays_.Live()) {
+          display_ = index;
+          renderer_.Clear(++video_generation_);
+          first_frame_retry_ = {};
+        }
+        if (op=="display") {
+          RemoteAction a{}; a.type=display_id; a.d=index; Send(a);
+        }
       } else if (op=="visible") {
         suspended_=!v.at("visible").get<bool>();
         if (suspended_) {
@@ -613,9 +650,9 @@ class MobileSession {
         muted_=v.at("muted").get<bool>();
         UpdateAudioPlayback();
       } else if (op=="videoSettings") {
-        const int q=v.at("quality"),fps=v.at("frameRate");
-        if(q<0||q>2||!crossdesk::IsVideoFrameRate(fps))return;
-        auto bytes=mobile_controller::VideoSettingsMessage(q,fps,crossdesk::kAutomaticVideoPreference,v.at("request").get<uint32_t>());
+        const int q=v.at("quality"),fps=v.at("frameRate"),pref=v.at("preference");
+        if(q<0||q>2||!crossdesk::IsVideoFrameRate(fps)||pref<0||pref>2)return;
+        auto bytes=mobile_controller::VideoSettingsMessage(q,fps,pref,v.at("request").get<uint32_t>());
         if(MiniRtcSendReliableDataFrame(controller_,bytes.data(),bytes.size(),kControlStream)!=0)
           Event({{"type","settingsFailed"},{"request",v.at("request")}},true);
       } else if (op=="disconnectLock") {
@@ -626,13 +663,14 @@ class MobileSession {
                 controller_, bytes.data(), bytes.size(), kControlStream) != 0)
           Event({{"type", "disconnectLockFailed"}, {"request", request}}, true);
       } else if (op=="displayResolution") {
+        if (view_only_ || v.at("connection").get<uint64_t>() != connection_) return;
         const auto request = v.at("request").get<int64_t>();
         if (request <= 0 || request > UINT32_MAX) return;
-        const auto bytes = mobile_controller::DisplayResolutionMessage(
+        auto action = mobile_controller::DisplayResolutionAction(
             v.at("displayId").get<int>(), v.at("displayKey").get<std::string>(),
-            v.at("width").get<int>(), v.at("height").get<int>(), uint32_t(request));
-        if (bytes.empty() || MiniRtcSendReliableDataFrame(
-                controller_, bytes.data(), bytes.size(), kControlStream) != 0)
+            v.value("width", 0), v.value("height", 0), uint32_t(request),
+            v.value("virtualFollow", false), v.value("viewportScale", 0), v.value("scalePercent", 0));
+        if (!SendDisplayAction(controller_, displays_, std::move(action)))
           Event({{"type", "resolutionFailed"}, {"request", request}}, true);
       } else if (op=="privacy") {
         const auto bytes = mobile_controller::PrivacyMessage(
@@ -662,7 +700,7 @@ class MobileSession {
     microphone_.Tick();
     if (first_frame_retry_.Due(surface_id_ && !suspended_ && rendered_generation_ != video_generation_.load(), now)) {
       const auto id = remote_.find(':') == std::string::npos ? remote_ : direct_.RemotePeerId();
-      const auto stream = MakeDisplayStreamId(display_.load());
+      const auto stream = displays_.Stream(display_.load());
       MiniRtcRequestRemoteVideoKeyFrame(controller_, id.data(), id.size(), stream.c_str());
     }
     if (browser_) browser_->Tick(now);
@@ -712,6 +750,7 @@ class MobileSession {
   std::atomic<bool> connected_{false},muted_{false},suspended_{false};
   std::atomic<uint64_t> session_{0},connection_{0},video_generation_{1},frame_id_{0};
   std::atomic<int64_t> clock_offset_{0};
+  RemoteDisplayCatalog displays_;
   std::atomic<int> display_{0};
   std::atomic<uint64_t> rendered_generation_{0};
   uint64_t surface_id_ = 0;
@@ -725,6 +764,7 @@ class MobileSession {
   std::unique_ptr<mobile_controller::MobileFileBrowser> browser_;
   mobile_controller::DirectConnection direct_;
   mobile_controller::WindowsUnlock windows_unlock_;
+  mobile_controller::MobileWake wake_;
   std::unique_ptr<mobile_controller::DeviceTrustIdentity> trust_;
   std::string server_,proxy_,logs_,login_,controller_login_,remote_,directory_,preview_directory_,preview_path_,version_;
   std::vector<DisplayResolutionPreference> preferred_display_resolutions_;
@@ -761,6 +801,7 @@ class MobileSession {
     }
   }
   mobile_controller::GameInput game_;
+  mobile_controller::MobileFocusTap focus_tap_;
   mobile_controller::GamePointer game_pointer_;
   mobile_controller::MobileKeyboardMapping keyboard_mapping_;
   std::set<int> keys_;
@@ -788,6 +829,9 @@ std::shared_ptr<const std::vector<uint8_t>> MobileCursorPixels() {
   return mobile ? mobile->CursorPixels() : nullptr;
 }
 void MobileShutdown() { std::lock_guard lock(mobile_mutex); mobile.reset(); }
+std::string MobileMatchDisplayResolution(const std::string& request) {
+  return mobile_controller::MatchDisplayResolution(request);
+}
 std::string MobileKeyboardMapping(const std::string& request) {
   return mobile_controller::UpdateKeyboardMapping(request, false, [](int key) { return FromVirtualKey(key); });
 }

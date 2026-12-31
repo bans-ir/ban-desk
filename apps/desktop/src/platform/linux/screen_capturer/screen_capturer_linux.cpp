@@ -79,6 +79,7 @@ int ScreenCapturerLinux::Init(const int fps, cb_desktop_data cb) {
     }
   };
 
+  if (require_x11_) return InitX11();
   const char* force_backend = getenv("CROSSDESK_SCREEN_BACKEND");
   if (force_backend && force_backend[0] != '\0') {
     if (strcmp(force_backend, "drm") == 0) {
@@ -112,32 +113,12 @@ int ScreenCapturerLinux::Init(const int fps, cb_desktop_data cb) {
              force_backend);
   }
 
-  const bool wayland_session = IsWaylandSession();
-  if (wayland_session) {
-    if (kDrmBuildEnabled) {
-      LOG_INFO("Wayland session detected, prefer DRM -> X11 -> Wayland");
-      if (InitDrm() == 0) {
-        return 0;
-      }
-    } else {
-      LOG_INFO("Wayland session detected, DRM disabled, prefer X11 -> Wayland");
-    }
-
-    if (InitX11() == 0) {
-      return 0;
-    }
-
-    if (kDrmBuildEnabled) {
-      LOG_WARN(
-          "DRM and X11 init failed in Wayland session, trying Wayland portal");
-    } else {
-      LOG_WARN("X11 init failed in Wayland session, trying Wayland portal");
-    }
-    if (kWaylandBuildEnabled) {
-      return InitWayland();
-    }
-    LOG_ERROR("Wayland session detected but Wayland backend is disabled");
-    return -1;
+  if (IsWaylandSession()) {
+    // XWayland can expose a readable root without the native windows.
+    // Choose a backend before asking for consent, never after a refusal.
+    if (kWaylandBuildEnabled && InitWayland() == 0) return 0;
+    if (kDrmBuildEnabled && InitDrm() == 0) return 0;
+    return InitX11();
   }
 
   if (InitX11() == 0) {
@@ -183,12 +164,33 @@ const char* ScreenCapturerLinux::CaptureMethod() const {
   }
 }
 
+void ScreenCapturerLinux::PreauthorizeWayland() {
+#if defined(CROSSDESK_HAS_WAYLAND_CAPTURER) && CROSSDESK_HAS_WAYLAND_CAPTURER
+  if (UsesWaylandPortal()) static_cast<ScreenCapturerWayland*>(impl_.get())->Preauthorize();
+#endif
+}
+
 bool ScreenCapturerLinux::WaylandWorkerExited() const {
 #if defined(CROSSDESK_HAS_WAYLAND_CAPTURER) && CROSSDESK_HAS_WAYLAND_CAPTURER
   return UsesWaylandPortal() &&
          static_cast<ScreenCapturerWayland*>(impl_.get())->WorkerExited();
 #else
   return false;
+#endif
+}
+
+bool ScreenCapturerLinux::KeepWaylandShare() const {
+#if defined(CROSSDESK_HAS_WAYLAND_CAPTURER) && CROSSDESK_HAS_WAYLAND_CAPTURER
+  return UsesWaylandPortal() &&
+         static_cast<ScreenCapturerWayland*>(impl_.get())->KeepActiveShare();
+#else
+  return false;
+#endif
+}
+
+void ScreenCapturerLinux::RequestWaylandStop() {
+#if defined(CROSSDESK_HAS_WAYLAND_CAPTURER) && CROSSDESK_HAS_WAYLAND_CAPTURER
+  if (UsesWaylandPortal()) static_cast<ScreenCapturerWayland*>(impl_.get())->RequestStop();
 #endif
 }
 
@@ -203,8 +205,7 @@ int ScreenCapturerLinux::Start(bool show_cursor) {
     capture_paused_ = false;
   }
 
-  // X11 output names, DRM connectors and Wayland stream handles may all change
-  // after an HDMI hotplug, so rebuild the current backend before each session.
+  // Refresh the display layout before each session, including hotplug since Init.
   const int refresh_ret = RefreshCurrentBackend();
   if (refresh_ret != 0) {
     LOG_WARN("Linux screen capturer backend refresh failed: {}", refresh_ret);
@@ -226,6 +227,7 @@ int ScreenCapturerLinux::Start(bool show_cursor) {
 
   LOG_WARN("Linux screen capturer backend {} start failed: {}", backend_name,
            ret);
+  if (require_x11_) return ret;
 
   if (backend_ == BackendType::kX11 && kDrmBuildEnabled &&
       TryFallbackToDrm(show_cursor)) {
@@ -243,15 +245,6 @@ int ScreenCapturerLinux::Start(bool show_cursor) {
       return 0;
     }
   }
-  if (backend_ == BackendType::kWayland && kWaylandBuildEnabled) {
-    if (kDrmBuildEnabled && TryFallbackToDrm(show_cursor)) {
-      return 0;
-    }
-    if (TryFallbackToX11(show_cursor)) {
-      return 0;
-    }
-  }
-
   return ret;
 }
 
@@ -455,13 +448,17 @@ int ScreenCapturerLinux::InitWayland() {
 }
 
 int ScreenCapturerLinux::RefreshCurrentBackend() {
+  const int requested_monitor = current_monitor_index_.load(std::memory_order_relaxed);
   std::unique_ptr<ScreenCapturer> backend;
   const char* backend_name = "unknown";
   switch (backend_) {
     case BackendType::kX11:
-      backend = std::make_unique<ScreenCapturerX11>();
-      backend_name = "X11";
-      break;
+      // Reopening X11 with no active outputs would replace the negotiated
+      // connectors with a single anonymous root and lose every stream alias.
+      if (!static_cast<ScreenCapturerX11*>(impl_.get())->RefreshDisplays()) return -1;
+      UpdateAliasesFromBackend(impl_.get());
+      SelectBackendMonitor(impl_.get(), requested_monitor);
+      return 0;
     case BackendType::kDrm:
 #if defined(CROSSDESK_HAS_DRM) && CROSSDESK_HAS_DRM
       backend = std::make_unique<ScreenCapturerDrm>();
@@ -472,6 +469,8 @@ int ScreenCapturerLinux::RefreshCurrentBackend() {
 #endif
     case BackendType::kWayland:
 #if defined(CROSSDESK_HAS_WAYLAND_CAPTURER) && CROSSDESK_HAS_WAYLAND_CAPTURER
+      // Replacing this backend would discard the startup portal session.
+      if (static_cast<ScreenCapturerWayland*>(impl_.get())->WaitingForController()) return 0;
       backend = std::make_unique<ScreenCapturerWayland>(on_wayland_share_ended_);
       backend_name = "Wayland";
       break;
@@ -488,8 +487,6 @@ int ScreenCapturerLinux::RefreshCurrentBackend() {
     return ret;
   }
 
-  const int requested_monitor =
-      current_monitor_index_.load(std::memory_order_relaxed);
   UpdateAliasesFromBackend(backend.get());
   SelectBackendMonitor(backend.get(), requested_monitor);
 

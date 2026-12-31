@@ -79,7 +79,7 @@ bool VerifyStreamPopups(RenderTestPlatform& platform) {
   // New sessions start with only the logo. Reveal the toolbar through its
   // normal gesture before testing the buttons to the right of the logo.
   screen.Click(19, top + 19);
-  constexpr int file_x = 139, video_x = 203;
+  constexpr int file_x = 139, video_x = 235;
   for (int repeat = 0; repeat < 2; ++repeat) {
     screen.Click(124, top / 2, 4);
     if (!Check(selected_display == 1, "Title bar display selection must survive live refresh")) return false;

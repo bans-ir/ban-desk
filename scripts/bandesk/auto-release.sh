@@ -71,6 +71,8 @@ for language in ("fa", "en-US"):
     print(f"## {title}\n")
     for item in items: print(f"- {item}")
     print()' > "$dir/notes.md"
+  scripts/bandesk/login-check.sh "$dir/files/bandesk-linux-amd64-$tag.deb" ||
+    fail "$tag cannot log in to the signaling server; not published. Files: $dir"
   scripts/bandesk/publish-release.sh "$tag" "$dir/notes.md" "$dir/files"
   rm -rf -- "$dir"
   [ "v$(published)" = "$tag" ] || fail "$tag was published, but version.json does not show it."

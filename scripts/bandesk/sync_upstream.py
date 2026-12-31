@@ -98,6 +98,10 @@ class Rules:
             if after.startswith('.cn'):
                 return token  # Upstream's own servers: never guess a replacement.
             quoted = len(re.findall(r'(?<!\\)"', before)) % 2 == 1
+            # Signed protocol labels ("crossdesk.device-login.v1"): the server and
+            # other clients check the exact text.
+            if quoted and re.match(r'(\.[\w-]+)*\.(v\d+)?"', after):
+                return token
             if token in ('crossdesk', 'CrossDesk'):
                 return swap(token) if quoted or not code else token
             in_ours, in_brand = token in self.kept, swap(token) in self.renamed

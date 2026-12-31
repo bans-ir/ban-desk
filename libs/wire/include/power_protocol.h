@@ -160,7 +160,7 @@ inline std::string Transcript(const Json &intent, const std::string &domain,
                               const std::string &nonce = {},
                               const std::string &state = {},
                               const std::string &code = {}) {
-  auto j = Json::array({"bandesk.power." + domain + ".v1", 1});
+  auto j = Json::array({"crossdesk.power." + domain + ".v1", 1});
   for (auto k : {"route", "channel", "source", "target", "source_key",
                  "target_key", "request_id", "action"})
     j.push_back(intent.at(k));

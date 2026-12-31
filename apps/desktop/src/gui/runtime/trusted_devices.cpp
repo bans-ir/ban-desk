@@ -161,7 +161,7 @@ TrustedDevices::TrustedDevices(const std::filesystem::path& directory,
 std::string TrustedDevices::SignLogin(const std::string& device_id, const std::string& nonce) const {
   if (!IsHex(nonce, 32)) return {};
   const auto transcript = nlohmann::json::array(
-      {"bandesk.device-login.v1", device_id, public_key_, nonce}).dump();
+      {"crossdesk.device-login.v1", device_id, public_key_, nonce}).dump();
   return Sign(transcript);
 }
 

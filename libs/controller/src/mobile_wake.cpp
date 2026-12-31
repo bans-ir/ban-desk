@@ -97,7 +97,7 @@ std::string MobileWake::Run(std::string_view packet, const std::string& self,
         const auto request = lan::RandomHex(32);
         const auto expires = std::time(nullptr) + 30;
         const auto transcript =
-            Json::array({"bandesk.wake.v1", self, proxy, target, request, expires}).dump();
+            Json::array({"crossdesk.wake.v1", self, proxy, target, request, expires}).dump();
         const Json wire = {{"type", "wake_device"}, {"proxy", proxy},
                            {"target", target},      {"request_id", request},
                            {"expires_at", expires}, {"signature", identity->Sign(transcript)}};

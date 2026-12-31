@@ -27,7 +27,7 @@ std::optional<Endpoint> Decode(const Json& obj) {
 }
 std::string Transcript(const std::string& controller, const std::string& proxy,
                        const std::string& target, const std::string& request, int64_t expires) {
-  return Json::array({"bandesk.wake.v1", controller, proxy, target, request, expires}).dump();
+  return Json::array({"crossdesk.wake.v1", controller, proxy, target, request, expires}).dump();
 }
 bool Permitted(const Profile& p, const TrustedDevices* trusted) {
   return trusted && Device(p.controller) && !p.public_key.empty() && trusted->Contains(p.public_key);

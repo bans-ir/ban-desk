@@ -7,6 +7,9 @@ known=$(grep -v '^#' scripts/bandesk/known-test-failures.txt || true)
 jobs=${JOBS:-2} mode=build/linux/x86_64/release bad=0 passed=0
 work=$(mktemp -d); trap 'rm -rf -- "$work"' EXIT
 
+# The interface tests need a display.
+if [ -z "${DISPLAY:-}" ]; then exec xvfb-run -a "$PWD/scripts/bandesk/build-and-test.sh"; fi
+xmake f -y -m release --USE_CUDA=false --USE_WAYLAND=false > "$work/conf" 2>&1 || { tail -40 "$work/conf"; echo "FAILED: configure"; exit 1; }
 echo "APP $(date +%T)"
 xmake b -j"$jobs" -y bandesk > "$work/app" 2>&1 || { tail -40 "$work/app"; echo "FAILED: app build"; exit 1; }
 echo "TESTS $(date +%T)"

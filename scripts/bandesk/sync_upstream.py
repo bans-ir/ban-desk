@@ -154,6 +154,19 @@ def mirror(lines, index):
         if 'horizontal-alignment' not in body:
             line = re.sub(r'\bText \{', lambda m: m.group() + RTL_TEXT, line, count=1)
     line = line.replace('horizontal-alignment: right;', RTL_RIGHT)
+    # A width that reads self.x would loop with the mirrored x, which reads the
+    # width: use the left offset itself.
+    if re.search(r'\bwidth: [^;]*\bself\.x\b', line):
+        for text in [line] + lines[max(0, index - 3):index][::-1]:
+            left = re.search(r'(?:^\s*|\{ )x: ([^;{}]+);', text)
+            if left:
+                if 'UiDirection' not in left[1] and not re.search(r'\.x\b|absolute|mouse', left[1]):
+                    line = re.sub(r'(\bwidth: [^;]*;)',
+                                  lambda m: re.sub(r'\bself\.x\b', lambda _: f'({left[1]})', m[1]),
+                                  line, count=1)
+                break
+            if '{' in text or '}' in text:
+                break
     match = re.search(r'(^\s*|\{ )x: ([^;{}]+);', line)
     if match and 'UiDirection' not in match[2] and not re.search(r'\.x\b|absolute|mouse', match[2]):
         line = (line[:match.start(2)] + f'UiDirection.mx(parent.width, self.width, {match[2]})'

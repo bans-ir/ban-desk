@@ -71,7 +71,7 @@ component GalleryMenuPanel inherits FlatSurface {
         }
         Text { horizontal-alignment: UiDirection.rtl ? TextHorizontalAlignment.right : TextHorizontalAlignment.left;
             x: UiDirection.mx(parent.width, self.width, parent.has-icon ? (root.compact-menu ? 28px : 34px) : 10px);
-            width: parent.width - self.x - (parent.has-submenu ? 22px : 10px); height: parent.height;
+            width: parent.width - (parent.has-icon ? (root.compact-menu ? 28px : 34px) : 10px) - (parent.has-submenu ? 22px : 10px); height: parent.height;
             text: item.label; color: parent.foreground; overflow: elide;
             font-size: root.compact-menu ? 11px : 12px; vertical-alignment: center;
         }

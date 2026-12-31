@@ -349,6 +349,9 @@ def main():
     left = [x for x in git('diff', '--name-only', '--diff-filter=U').decode().splitlines()
             if not any(c.startswith(x) for c in conflicts)]
     conflicts += left
+    # BanDesk builds with its own workflow, and actions.lock must match it exactly.
+    git('rm', '-rqf', '--ignore-unmatch', '--', '.github/workflows')
+    git('checkout', 'HEAD', '--', '.github/workflows')
     if modules:
         # Otherwise a later `git add -A` would put the old revision back.
         git('submodule', 'update', '--init', '--recursive', '--', *modules)

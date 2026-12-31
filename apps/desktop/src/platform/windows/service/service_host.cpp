@@ -37,6 +37,7 @@
 #include "unattended_config.h"
 #include "shared_identity.h"
 #include "rdp_session_handoff.h"
+#include "update_install.h"
 
 namespace crossdesk {
 
@@ -2314,6 +2315,19 @@ std::string CrossDeskServiceHost::HandleIpcCommand(const std::string& command,
     if (!ParseSecureTextInputCommand(command, request))
       return BuildErrorJson("invalid_text_input");
     return SendSecureDesktopTextInput(client_session_id, request.text);
+  }
+  if (command.rfind(kInstallUpdateCommandPrefix, 0) == 0) {
+    DWORD pid = 0, code = 0;
+    std::string error;
+    if (!StartUpdateInstall(client_session_id,
+                            command.substr(sizeof(kInstallUpdateCommandPrefix) - 1),
+                            &pid, &error, &code)) {
+      LOG_WARN("Update install not started: session_id={}, error={}, code={}",
+               client_session_id, error, code);
+      return BuildErrorJson(error.c_str(), code);
+    }
+    LOG_INFO("Update install started: session_id={}, pid={}", client_session_id, pid);
+    return Json{{"ok", true}, {"pid", pid}}.dump();
   }
   std::string normalized = ToLower(Trim(command));
   if (normalized == kRdpHandoffCommand) {

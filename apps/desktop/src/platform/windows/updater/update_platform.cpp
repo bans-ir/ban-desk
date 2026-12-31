@@ -7,6 +7,8 @@
 #include <aclapi.h>
 #include <tlhelp32.h>
 
+#include <nlohmann/json.hpp>
+
 #include <algorithm>
 #include <chrono>
 #include <cwctype>
@@ -215,7 +217,31 @@ int Run(const fs::path& executable, const std::vector<std::string>& arguments, b
   return static_cast<int>(code);
 }
 
+// The BanDesk service can start the installer for a signed-in administrator, so
+// that nobody has to be at the computer to accept a UAC prompt.
+static bool InstallThroughService(const fs::path& job, int* code) {
+  std::string request = "install-update:" + job.u8string();
+  char response[4096];
+  DWORD size = 0;
+  if (!CallNamedPipeW(L"\\\\.\\pipe\\BanDeskService", request.data(),
+      static_cast<DWORD>(request.size()), response, sizeof(response), &size, 5000)) return false;
+  const auto reply = nlohmann::json::parse(response, response + size, nullptr, false);
+  if (!reply.is_object() || !reply.value("ok", false)) return false;
+  // Once it has started, never fall back to a second installation.
+  HANDLE process = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE,
+                               reply.value("pid", DWORD{0}));
+  if (!process) throw std::runtime_error("Cannot follow the update installation");
+  WaitForSingleObject(process, INFINITE);
+  DWORD exit_code = 1;
+  GetExitCodeProcess(process, &exit_code);
+  CloseHandle(process);
+  *code = static_cast<int>(exit_code);
+  return true;
+}
+
 int RunElevated(const fs::path& executable, const fs::path& job) {
+  int code = 1;
+  if (!IsPrivileged() && InstallThroughService(job, &code)) return code;
   return Run(executable, {"--install", job.u8string()}, true);
 }
 

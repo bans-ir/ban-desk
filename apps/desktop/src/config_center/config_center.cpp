@@ -180,6 +180,8 @@ int ConfigCenter::Load(LoadMode mode) {
   persist_config_migration |=
       ini_->Delete(section_, "enable_minimize_to_tray");
   persist_config_migration |= ini_->Delete(section_, "silent_autostart");
+  // Renamed when BanDesk turned this on by default; the old key held "false" everywhere.
+  persist_config_migration |= ini_->Delete(section_, "auto_install_updates");
   // The legacy global flag carries no release identity.
   persist_config_migration |=
       ini_->Delete(section_, "sponsorship_prompt_dismissed");
@@ -449,7 +451,8 @@ int ConfigCenter::Load(LoadMode mode) {
       ini_->GetValue(section_, "sponsorship_prompt_dismissed_version", ""));
   auto_download_updates_ = ini_->GetBoolValue(
       section_, "auto_download_updates", kDefaultAutoDownloadUpdates);
-  auto_install_updates_ = ini_->GetBoolValue(section_, "auto_install_updates", false);
+  auto_install_updates_ = ini_->GetBoolValue(
+      section_, "install_updates_when_idle", kDefaultAutoInstallUpdates);
 
   confirm_file_transfer_close_ =
       ini_->GetBoolValue(section_, "confirm_file_transfer_close", true);
@@ -598,7 +601,7 @@ int ConfigCenter::Save() {
   ini_->SetValue(section_, "last_presented_release",
                 last_presented_release_.c_str());
   ini_->SetBoolValue(section_, "auto_download_updates", auto_download_updates_);
-  ini_->SetBoolValue(section_, "auto_install_updates", auto_install_updates_);
+  ini_->SetBoolValue(section_, "install_updates_when_idle", auto_install_updates_);
 
   ini_->SetBoolValue(section_, "confirm_file_transfer_close", confirm_file_transfer_close_);
   ini_->SetValue(section_, "file_transfer_save_path",
@@ -1500,7 +1503,7 @@ int ConfigCenter::SetPortableServicePromptSuppressed(bool suppressed) {
 int ConfigCenter::SetUpdatePreferences(bool download, bool install) {
   if (auto_download_updates_ == download && auto_install_updates_ == install) return 0;
   if (StoreValues({{"auto_download_updates", download ? "true" : "false"},
-                   {"auto_install_updates", install ? "true" : "false"}}) != 0)
+                   {"install_updates_when_idle", install ? "true" : "false"}}) != 0)
     return -1;
   auto_download_updates_ = download;
   auto_install_updates_ = install;

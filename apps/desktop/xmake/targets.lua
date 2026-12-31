@@ -997,7 +997,8 @@ function setup_targets()
             add_deps("windows_virtual_display")
             add_files("apps/desktop/src/platform/windows/service/main.cpp",
                 "apps/desktop/src/platform/windows/service/service_host.cpp",
-                "apps/desktop/src/platform/windows/service/rdp_session_handoff.cpp")
+                "apps/desktop/src/platform/windows/service/rdp_session_handoff.cpp",
+                "apps/desktop/src/platform/windows/service/update_install.cpp")
             add_files("apps/desktop/resources/windows/bandesk_service.rc",
                 {defines = windows_resource_defines})
             add_includedirs("apps/desktop/src/platform/windows/service",

@@ -335,7 +335,8 @@ class ConfigCenter {
   std::string last_presented_release_;
   static constexpr bool kDefaultAutoDownloadUpdates = true;
   bool auto_download_updates_ = kDefaultAutoDownloadUpdates;
-  bool auto_install_updates_ = false;
+  static constexpr bool kDefaultAutoInstallUpdates = true;  // BanDesk default
+  bool auto_install_updates_ = kDefaultAutoInstallUpdates;
   std::string file_transfer_save_path_ = "";
   bool confirm_file_transfer_close_ = true;
 };

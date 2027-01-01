@@ -5,10 +5,11 @@ set -uo pipefail
 cd "$(dirname "$0")/../.."
 known=$(grep -v '^#' scripts/bandesk/known-test-failures.txt || true)
 jobs=${JOBS:-2} mode=build/linux/x86_64/release bad=0 passed=0
-work=$(mktemp -d); trap 'rm -rf -- "$work"' EXIT
+work=$(mktemp -d); trap 'rm -rf -- "$work"; python3 scripts/bandesk/patch_deps.py --revert' EXIT
 
 # The interface tests need a display.
 if [ -z "${DISPLAY:-}" ]; then exec xvfb-run -a "$PWD/scripts/bandesk/build-and-test.sh"; fi
+python3 scripts/bandesk/patch_deps.py || { echo "FAILED: MiniRTC patch"; exit 1; }
 xmake f -y -m release --USE_CUDA=false --USE_WAYLAND=false > "$work/conf" 2>&1 || { tail -40 "$work/conf"; echo "FAILED: configure"; exit 1; }
 echo "APP $(date +%T)"
 xmake b -j"$jobs" -y bandesk > "$work/app" 2>&1 || { tail -40 "$work/app"; echo "FAILED: app build"; exit 1; }

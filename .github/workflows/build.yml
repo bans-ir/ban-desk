@@ -113,6 +113,9 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
+      - name: Apply BanDesk's MiniRTC change
+        run: python3 scripts/bandesk/patch_deps.py
+
       - name: Ensure minimum Xmake version
         uses: $/.github/actions/ensure-xmake
         with:
@@ -269,6 +272,9 @@ jobs:
       - name: Initialize submodules
         run: git submodule update --init --recursive
 
+      - name: Apply BanDesk's MiniRTC change
+        run: python3 scripts/bandesk/patch_deps.py
+
       - name: Ensure minimum Xmake version
         uses: $/.github/actions/ensure-xmake
         with:
@@ -351,6 +357,9 @@ jobs:
 
       - name: Initialize submodules
         run: git submodule update --init --recursive
+
+      - name: Apply BanDesk's MiniRTC change
+        run: python scripts/bandesk/patch_deps.py
 
       - name: Ensure minimum Xmake version
         uses: $/.github/actions/ensure-xmake

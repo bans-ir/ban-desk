@@ -576,13 +576,16 @@ void PeerEventHandler::OnReceiveDataBuffer(
       };
     }
 #endif
-    const auto result = runtime->remote_input_.Push(remote_id, remote_action, completion);
+    std::string discarded;
+    const auto result =
+        runtime->remote_input_.Push(remote_id, remote_action, completion, &discarded);
     if (completion && result != RemoteInputDispatcher::Result::queued)
       completion(InputOutcome::failed);
     if (result == RemoteInputDispatcher::Result::overflow)
       LOG_WARN(
           "Remote input queue overflow: clearing stale input and releasing "
-          "keys/buttons");
+          "keys/buttons: {}",
+          discarded);
     return;
   }
   if (remote_action.type == ControlType::audio_capture) {

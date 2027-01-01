@@ -50,7 +50,8 @@ void RemoteInputDispatcher::Connect(const std::string& id) {
 }
 
 RemoteInputDispatcher::Result RemoteInputDispatcher::Push(
-    const std::string& id, const RemoteAction& action, Completion completion) {
+    const std::string& id, const RemoteAction& action, Completion completion,
+    std::string* discarded_kinds) {
   // HostInfo owns raw arrays; it must never enter this value-copy queue.
   if (!Accepts(action)) return Result::rejected;
   std::unique_lock lock(mutex_);
@@ -78,6 +79,8 @@ RemoteInputDispatcher::Result RemoteInputDispatcher::Push(
       return Result::coalesced;
     }
   }
+  // A trackpad sends scroll steps faster than a busy host can inject them.
+  if (!completion && MergeWheelLocked(id, action)) return Result::coalesced;
   // Replace only a matching set of moves. A finger entering or leaving the
   // surface must be delivered in order even if the native injector is busy.
   if (!completion && action.type == ControlType::touch_frame && !action.contacts.empty() &&
@@ -95,6 +98,7 @@ RemoteInputDispatcher::Result RemoteInputDispatcher::Push(
     }
   }
   if (pending_counts_[id] >= kMaxPendingPerController) {
+    if (discarded_kinds) *discarded_kinds = DescribePendingLocked(id);
     auto discarded = QueueReleaseLocked(id);
     lock.unlock();
     RejectDiscarded(discarded);
@@ -162,6 +166,77 @@ void RemoteInputDispatcher::Stop() {
 
 bool RemoteInputDispatcher::IsMove(const RemoteAction& action) {
   return action.type == ControlType::mouse && action.m.flag == MouseFlag::move;
+}
+
+// Adds a scroll step to the one still waiting at the end of the queue. Hovering
+// while scrolling alternates both kinds, so one absolute move may lie between
+// them. It then runs first and the whole scroll lands at the newer position.
+bool RemoteInputDispatcher::MergeWheelLocked(const std::string& id,
+                                             const RemoteAction& action) {
+  const auto is_wheel = [](const RemoteAction& a) {
+    return a.type == ControlType::mouse && (a.m.flag == MouseFlag::wheel_vertical ||
+                                            a.m.flag == MouseFlag::wheel_horizontal);
+  };
+  const auto is_hover = [&](const Item& item) {
+    return item.id == id && item.IsInput() && !item.completion &&
+           IsMove(*item.action) && !item.action->m.relative;
+  };
+  if (!is_wheel(action) || pending_.empty()) return false;
+  const bool hovered = is_hover(pending_.back());
+  if (hovered && pending_.size() < 2) return false;
+  auto wheel = pending_.end() - (hovered ? 2 : 1);
+  if (wheel->id != id || !wheel->IsInput() || wheel->completion || !is_wheel(*wheel->action))
+    return false;
+  const auto& old = *wheel->action;
+  const auto same_direction = [](int a, int b) { return (a > 0 && b > 0) || (a < 0 && b < 0); };
+  // Precise and legacy steps use different units; a pair of either must match.
+  const bool precise = action.m.wheel_delta != 0;
+  if (old.m.flag != action.m.flag || old.m.relative != action.m.relative ||
+      old.mouse_display != action.mouse_display || old.binding != action.binding ||
+      old.display_revision != action.display_revision || old.view_epoch != action.view_epoch ||
+      old.focus_request || action.focus_request || precise != (old.m.wheel_delta != 0) ||
+      !(precise ? same_direction(old.m.wheel_delta, action.m.wheel_delta)
+                : same_direction(old.m.s, action.m.s)))
+    return false;
+  Input merged{action};
+  merged.m.s += old.m.s;
+  merged.m.wheel_delta += old.m.wheel_delta;
+  if (!ValidWheelSteps(merged.m.s) || merged.m.wheel_delta > INT16_MAX ||
+      merged.m.wheel_delta < INT16_MIN)
+    return false;
+  const auto queued_at = wheel->queued_at;
+  if (hovered) {
+    wheel = pending_.erase(wheel);
+    // Removing the step can leave two moves side by side: keep the newer.
+    if (wheel != pending_.begin() && is_hover(*(wheel - 1))) {
+      pending_.erase(wheel - 1);
+      --pending_counts_.at(id);
+    }
+    pending_.push_back({id, std::move(merged), queued_at, ItemKind::input, 0, {}});
+  } else {
+    wheel->action = std::move(merged);
+  }
+  return true;
+}
+
+std::string RemoteInputDispatcher::DescribePendingLocked(const std::string& id) const {
+  size_t moves = 0, wheels = 0, buttons = 0, touches = 0, keys = 0, other = 0;
+  for (const auto& item : pending_) {
+    if (item.id != id) continue;
+    if (!item.IsInput()) { ++other; continue; }
+    const auto& action = *item.action;
+    if (action.type == ControlType::mouse) {
+      if (IsMove(action)) ++moves;
+      else if (MouseButtonIndex(action.m.flag) >= 0) ++buttons;
+      else ++wheels;
+    } else if (action.type == ControlType::touch_frame) ++touches;
+    else if (action.type == ControlType::keyboard ||
+             action.type == ControlType::keyboard_state) ++keys;
+    else ++other;
+  }
+  return "moves=" + std::to_string(moves) + " wheels=" + std::to_string(wheels) +
+         " buttons=" + std::to_string(buttons) + " touches=" + std::to_string(touches) +
+         " keys=" + std::to_string(keys) + " other=" + std::to_string(other);
 }
 
 unsigned RemoteInputDispatcher::MouseUpMask(const RemoteAction& action) {

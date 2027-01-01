@@ -1,4 +1,6 @@
+#include <condition_variable>
 #include <iostream>
+#include <mutex>
 #include <tuple>
 #include <vector>
 
@@ -112,8 +114,81 @@ bool CheckDelivery(int source, int target) {
   return ok;
 }
 
+// Scrolling faster than the host can inject must not fill the queue, lose a
+// step, or let a click or key run before the scroll that came first.
+bool CheckScrollBacklog() {
+  std::mutex mutex;
+  std::condition_variable changed;
+  bool open = false, busy = false;
+  std::vector<RemoteAction> injected;
+  RemoteInputDispatcher input(
+      [&](const std::string&, const RemoteAction& action) {
+        std::unique_lock lock(mutex);
+        busy = true;
+        changed.notify_all();
+        changed.wait(lock, [&] { return open; });
+        injected.push_back(action);
+        return InputOutcome::applied;
+      },
+      [](const std::string&) { return InputOutcome::applied; });
+  input.Connect("viewer");
+  uint64_t sequence = 0;
+  const auto push = [&](MouseFlag flag, float x, int steps = 0, int delta = 0) {
+    RemoteAction event{};
+    event.type = ControlType::mouse;
+    event.m = {};
+    event.m.flag = flag;
+    event.m.x = event.m.y = x;
+    event.m.s = steps;
+    event.m.wheel_delta = delta;
+    event.mouse_display = 0;
+    event.pointer_sequence = ++sequence;
+    return input.Push("viewer", event);
+  };
+  using Result = RemoteInputDispatcher::Result;
+  push(MouseFlag::move, 0);  // Occupies the worker while the rest is queued.
+  {
+    std::unique_lock lock(mutex);
+    changed.wait(lock, [&] { return busy; });
+  }
+  bool overflow = false;
+  for (int i = 1; i <= 1000; ++i) {
+    overflow |= push(wheel_vertical, i / 2000.f, 0, 3) == Result::overflow;
+    overflow |= push(MouseFlag::move, i / 2000.f) == Result::overflow;
+  }
+  push(left_down, .5f);
+  push(left_up, .5f);
+  push(wheel_vertical, .5f, 2);
+  push(wheel_vertical, .5f, 3);
+  push(wheel_vertical, .5f, -1);      // A reversal stays separate.
+  push(wheel_horizontal, .5f, -4);    // So does the other axis,
+  push(wheel_horizontal, .5f, 0, -60);  // and the other unit.
+  {
+    std::lock_guard lock(mutex);
+    open = true;
+  }
+  changed.notify_all();
+  input.WaitIdle();
+  int precise = 0;
+  size_t click = 0;
+  std::vector<int> after;
+  for (size_t i = 0; i < injected.size(); ++i) {
+    const auto& m = injected[i].m;
+    if (m.flag == left_down) click = i;
+    if (m.flag != wheel_vertical && m.flag != wheel_horizontal) continue;
+    if (!click) precise += m.wheel_delta;
+    else after.push_back(m.s ? m.s : m.wheel_delta);
+  }
+  return Expect(!overflow, "scrolling must not overflow the input queue") &
+         Expect(precise == 3000, "every scroll step must arrive before the click") &
+         Expect(click && click <= 4 && injected[click - 1].m.x == .5f,
+                "a scroll backlog must stay short and end at the newest position") &
+         Expect(after == std::vector<int>{5, -1, -4, -60},
+                "only steps of one axis, unit and direction can be combined");
+}
+
 }  // namespace
 
 int main() {
-  return CheckRouting() && CheckDelivery(0, 1) && CheckDelivery(1, 0) && CheckDelivery(1, 2) ? 0 : 1;
+  return CheckRouting() && CheckScrollBacklog() && CheckDelivery(0, 1) && CheckDelivery(1, 0) && CheckDelivery(1, 2) ? 0 : 1;
 }

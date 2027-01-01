@@ -53,8 +53,9 @@ class RemoteInputDispatcher {
   ~RemoteInputDispatcher();
   static bool Accepts(const RemoteAction& action);
   void Connect(const std::string& id);
+  // On overflow, discarded receives the number of dropped items of each kind.
   Result Push(const std::string& id, const RemoteAction& action,
-              Completion completion = {});
+              Completion completion = {}, std::string* discarded = nullptr);
   // A desktop handoff retires input but keeps the same viewer and video stream.
   void Disconnect(const std::string& id, bool reset_display = true);
   // Called by the worker between characters of an in-flight text commit.
@@ -94,6 +95,8 @@ class RemoteInputDispatcher {
   };
 
   static bool IsMove(const RemoteAction& action);
+  bool MergeWheelLocked(const std::string& id, const RemoteAction& action);
+  std::string DescribePendingLocked(const std::string& id) const;
   static unsigned MouseUpMask(const RemoteAction& action);
   void RemoveResetsLocked();
   std::vector<Completion> QueueReleaseLocked(const std::string& id);

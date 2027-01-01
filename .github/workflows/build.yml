@@ -155,9 +155,15 @@ jobs:
         run: |
           # Verbose mode serializes dependency installs in Xmake 3.1.1, avoiding
           # meson/meson~host self-test directory races and preserving full errors.
-          xmake f -v --CROSSDESK_VERSION=${LEGAL_VERSION} --USE_CUDA=true --USE_WAYLAND=true \
-            --cc=gcc-10 --cxx=g++-10 --root -y
-          xmake b -vy --root bandesk
+          configure() {
+            xmake f -v --CROSSDESK_VERSION=${LEGAL_VERSION} --USE_CUDA=true --USE_WAYLAND=true \
+              --cc=gcc-10 --cxx=g++-10 --root -y
+          }
+          # One retry: a dropped download must not cost the whole release.
+          configure || configure
+          # The generated interface code needs several GB per compiler; one job per
+          # core starves the runner until GitHub loses contact with it.
+          xmake b -j2 -vy --root bandesk || xmake b -j1 -vy --root bandesk
 
       - name: Install Linux headless runtime dependencies
         run: |
@@ -273,8 +279,12 @@ jobs:
 
       - name: Build BanDesk
         run: |
-          xmake f --target_minver=${MACOSX_DEPLOYMENT_TARGET} --CROSSDESK_VERSION=${VERSION_NUM} --USE_CUDA=false -vyD
-          xmake b -vy bandesk
+          configure() {
+            xmake f --target_minver=${MACOSX_DEPLOYMENT_TARGET} --CROSSDESK_VERSION=${VERSION_NUM} --USE_CUDA=false -vyD
+          }
+          # One retry: a dropped download must not cost the whole release.
+          configure || configure
+          xmake b -vy bandesk || xmake b -j2 -vy bandesk
 
       - name: Package BanDesk app
         id: macos_package

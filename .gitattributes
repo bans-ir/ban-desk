@@ -4,3 +4,4 @@
 deps/thirdparty/miniaudio/patches/*.patch text eol=lf whitespace=-blank-at-eol
 deps/thirdparty/slint/patches/*.patch text eol=lf whitespace=-blank-at-eol
 apps/harmony/desktop-port/*.patch text eol=lf whitespace=-blank-at-eol
+scripts/bandesk/*.patch text eol=lf whitespace=-blank-at-eol

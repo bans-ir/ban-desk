@@ -1,0 +1,31 @@
+--- a/socket/turn-tls.c
++++ b/socket/turn-tls.c
+@@ -12,6 +12,7 @@
+   SSL *ssl;
+   GByteArray *pending;
+   gboolean failed;
++  gboolean readable;
+   guint retry_length;
+ } TurnTls;
+ 
+@@ -32,6 +33,12 @@
+   TurnTls *p = BIO_get_data (bio);
+   gssize n;
+   BIO_clear_retry_flags (bio);
++  /* Windows reports an error, not "try again", when a socket that is still
++   * connecting is read. Wait until the agent has seen it readable. */
++  if (!p->readable) {
++    BIO_set_retry_read (bio);
++    return -1;
++  }
+   n = nice_socket_recv (p->base, NULL, size, out);
+   if (n == 0) {
+     BIO_set_retry_read (bio);
+@@ -142,6 +149,7 @@
+   NiceInputMessage *msg;
+   gint j;
+   if (!count) return 0;
++  p->readable = TRUE;
+   if (!flush (p)) return -1;
+   if (!SSL_is_init_finished (p->ssl)) return 0;
+   msg = messages;

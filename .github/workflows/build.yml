@@ -10,6 +10,8 @@ on:
   push:
     tags:
       - "v*"
+    branches:
+      - win-test
   workflow_dispatch:
     inputs:
       platforms:
@@ -89,7 +91,7 @@ jobs:
   build-linux:
     name: Build Linux (${{ matrix.arch }})
     needs: prepare-version
-    if: (inputs.platforms || 'all') == 'all' || inputs.platforms == 'linux'
+    if: false
     runs-on: ${{ matrix.runner }}
     env:
       LEGAL_VERSION: ${{ needs.prepare-version.outputs.version }}
@@ -221,7 +223,7 @@ jobs:
   build-macos:
     name: Build on macOS
     needs: prepare-version
-    if: (inputs.platforms || 'all') == 'all' || inputs.platforms == 'macos'
+    if: false
     runs-on: ${{ matrix.runner }}
     env:
       VERSION_NUM: ${{ needs.prepare-version.outputs.version }}

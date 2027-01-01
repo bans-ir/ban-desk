@@ -151,7 +151,7 @@ git submodule update -q --init --recursive
 
 # Build and test exactly what will be tagged.
 echo "Building and testing BanDesk $next"
-if ! flock "$LOCK" scripts/bandesk/build-and-test.sh > "$STATE/build.log" 2>&1; then
+if ! flock -o "$LOCK" scripts/bandesk/build-and-test.sh > "$STATE/build.log" 2>&1; then
   tail -40 "$STATE/build.log"
   git checkout -q --detach origin/main
   stop "the build or a test failed. See $STATE/build.log"

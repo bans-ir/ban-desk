@@ -985,6 +985,9 @@ inline constexpr TranslationRow kTranslationRows[] = {
   {"向对方请求允许连接（无需密码）", {"درخواست اجازه از میزبان (بدون رمز)", "Ask the host to let me in (no password)"}},
   {"正在向对方请求允许连接…", {"در حال ارسال درخواست به میزبان…", "Asking the host…"}},
   {"对方未开启无密码连接请求，请输入密码。", {"میزبان درخواست بدون رمز را نمی‌پذیرد. رمز عبور را وارد کنید.", "The host does not accept requests without a password. Enter the password."}},
+  {"口令", {"گذرواژه", "Passphrase"}},
+  {"请输入口令以继续。", {"برای ادامه گذرواژه را وارد کنید.", "Enter the passphrase to continue."}},
+  {"口令不正确，请重试。", {"گذرواژه درست نیست. دوباره امتحان کنید.", "That passphrase is not right. Try again."}},
 };
 
 struct NamedTranslation { const char* name; const char* literal; };
